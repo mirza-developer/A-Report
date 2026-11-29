@@ -7,7 +7,15 @@ namespace AReport.Designer;
 /// <summary>Creates and copies elements for the designer.</summary>
 public static class ElementFactory
 {
-    public static readonly IReadOnlyList<string> Kinds = ["text", "rectangle", "line", "image", "table"];
+    public static readonly IReadOnlyList<string> Kinds =
+    [
+        "text", "rectangle", "line", "image", "table", "repeater",
+        "barcode-qr", "barcode-datamatrix", "barcode-code128",
+        .. Enum.GetValues<ShapeKind>().Select(k => "shape-" + k.ToString().ToLowerInvariant()),
+    ];
+
+    /// <summary>Kinds that flow over pages and can only live in the body.</summary>
+    public static bool IsBodyOnly(string kind) => kind is "table" or "repeater";
 
     public static ReportElement Create(string kind, double x, double y) => kind switch
     {
@@ -27,8 +35,33 @@ public static class ElementFactory
                 new TableColumn { Header = "Amount", Binding = "Amount", Weight = 1, Alignment = HAlign.Right, Format = "N2" },
             ],
         },
+        "repeater" => DataBand(x, y),
+        "barcode-qr" => new BarcodeElement { Name = "QR code", X = x, Y = y, Symbology = BarcodeSymbology.QrCode, Width = 25, Height = 25 },
+        "barcode-datamatrix" => new BarcodeElement { Name = "Data Matrix", X = x, Y = y, Symbology = BarcodeSymbology.DataMatrix, Width = 25, Height = 25 },
+        "barcode-code128" => new BarcodeElement { Name = "Code 128", X = x, Y = y, Symbology = BarcodeSymbology.Code128, Width = 60, Height = 18 },
+        _ when kind.StartsWith("shape-", StringComparison.Ordinal) && Enum.TryParse<ShapeKind>(kind[6..], true, out var shape) =>
+            new ShapeElement { Name = shape.ToString(), X = x, Y = y, Shape = shape, FillColor = null },
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown element kind."),
     };
+
+    private static RepeaterElement DataBand(double x, double y)
+    {
+        TextElement Cell(string text, double cx, double width, double height, bool header, HAlign align) => new()
+        {
+            Name = header ? "Header cell" : "Cell",
+            Text = text, X = cx, Y = 0, Width = width, Height = height, Bold = header,
+            HorizontalAlignment = align, VerticalAlignment = VAlign.Middle,
+            Borders = BorderSides.All, BorderColor = "#9CA3AF", PaddingMm = 1.5, WordWrap = !header, CanGrow = !header, GrowToHeight = true,
+            FillColor = header ? "#E5E7EB" : null,
+        };
+
+        return new RepeaterElement
+        {
+            Name = "Data band", X = x, Y = y, Width = 190, DataSource = "Items", ZebraColor = "#F3F4F6",
+            Header = new Band { HeightMm = 8, Elements = [Cell("Description", 0, 110, 8, true, HAlign.Left), Cell("Qty", 110, 30, 8, true, HAlign.Right), Cell("Amount", 140, 50, 8, true, HAlign.Right)] },
+            Row = new Band { HeightMm = 7, Elements = [Cell("{Items.Description}", 0, 110, 7, false, HAlign.Left), Cell("{Items.Qty}", 110, 30, 7, false, HAlign.Right), Cell("{Items.Amount:N2}", 140, 50, 7, false, HAlign.Right)] },
+        };
+    }
 
     /// <summary>A deep copy with a new id, moved by <paramref name="offsetMm"/>.</summary>
     public static ReportElement Clone(ReportElement element, double offsetMm = 5)

@@ -3,6 +3,8 @@ using System.Windows.Input;
 using AReport.Data;
 using AReport.Designer.Mvvm;
 using AReport.Designer.Services;
+using AReport.Fonts;
+using AReport.Import;
 using AReport.Model;
 using AReport.Serialization;
 using AReport.Services;
@@ -30,11 +32,14 @@ public sealed class DesignerViewModel : ObservableObject
     private ReportData? _sampleData;
     private bool _editing;
     private bool _editChanged;
+    private Container _active = Container.Body;
+    private readonly Lazy<IReadOnlyList<string>> _fontFamilies;
 
-    public DesignerViewModel(IDesignerShell shell, IReportService? reports = null)
+    public DesignerViewModel(IDesignerShell shell, IReportService? reports = null, Func<IReadOnlyList<string>>? fontFamilies = null)
     {
         _shell = shell;
         _reports = reports ?? ReportServiceFactory.Create();
+        _fontFamilies = new Lazy<IReadOnlyList<string>>(fontFamilies ?? DefaultFontFamilies);
 
         NewCommand = new RelayCommand(New);
         OpenCommand = new RelayCommand(Open);
@@ -53,8 +58,13 @@ public sealed class DesignerViewModel : ObservableObject
         ZoomResetCommand = new RelayCommand(() => SetZoom(1));
         LoadSampleDataCommand = new RelayCommand(LoadSampleData);
         EditColumnsCommand = new RelayCommand(EditColumns, () => _selected is TableElement);
+        EditDictionaryCommand = new RelayCommand(EditDictionary);
+        ImportStimulsoftCommand = new RelayCommand(ImportStimulsoft);
+        SetAlignmentCommand = new RelayCommand(p => SetAlignment(p as string ?? ""), _ => HasTextSelection);
 
+        Bands = new ObservableCollection<BandRow>(SectionLayout.Bands.Select(b => new BandRow(this, b)));
         RebuildProperties();
+        RebuildDictionaryItems();
     }
 
     // ---------- state ----------
@@ -118,7 +128,7 @@ public sealed class DesignerViewModel : ObservableObject
 
     public string PageSizeText => $"{Design.Page.WidthMm:0.#} × {Design.Page.HeightMm:0.#} mm";
 
-    public string SelectionText => _selected is null ? "Nothing selected" : $"{_selected.Label}: {_selected.X:0.#}, {_selected.Y:0.#} · {_selected.Width:0.#} × {_selected.Height:0.#} mm";
+    public string SelectionText => _selected is null ? "Nothing selected" : $"{_selected.Label}: {_selected.X:0.#}, {_selected.Y:0.#} · {_selected.Width:0.#} × {(_selected is RepeaterElement r ? SectionLayout.ExtentHeight(r) : _selected.Height):0.#} mm";
 
     public string WindowTitle
     {
@@ -156,6 +166,9 @@ public sealed class DesignerViewModel : ObservableObject
     public ICommand ZoomResetCommand { get; }
     public ICommand LoadSampleDataCommand { get; }
     public ICommand EditColumnsCommand { get; }
+    public ICommand EditDictionaryCommand { get; }
+    public ICommand ImportStimulsoftCommand { get; }
+    public ICommand SetAlignmentCommand { get; }
 
     // ---------- file operations ----------
 
@@ -265,6 +278,8 @@ public sealed class DesignerViewModel : ObservableObject
         IsDirty = false;
         _history.Clear();
         Select(null);
+        ResetContainer();
+        RebuildDictionaryItems();
         Notify();
     }
 
@@ -283,18 +298,34 @@ public sealed class DesignerViewModel : ObservableObject
     {
         if (ReferenceEquals(_selected, element)) return;
         _selected = element;
+        if (element is not null) SyncActiveContainer(element);
         RebuildProperties();
         OnPropertyChanged(nameof(SelectedElement));
         OnPropertyChanged(nameof(SelectionText));
+        RaiseFormatBar();
+        RefreshBands();
         RefreshCommands();
         SelectionChanged?.Invoke(this, EventArgs.Empty);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    private List<ReportElement>? ListOf(ReportElement element) =>
+        SectionLayout.Find(Design, element) is { } placed ? SectionLayout.ElementsOf(Design, placed.Container) : null;
+
     public void AddElement(string kind)
     {
-        var step = Design.Elements.Count % 10 * 5;
-        var element = ElementFactory.Create(kind, Design.Page.MarginLeftMm + step, Design.Page.MarginTopMm + step);
+        var container = ElementFactory.IsBodyOnly(kind) ? Container.Body : _active;
+        var list = SectionLayout.ElementsOf(Design, container);
+        if (list is null)
+        {
+            container = Container.Body;
+            list = Design.Elements;
+        }
+
+        int step = list.Count % 10 * 5;
+        var element = container.Section == DesignSection.Body
+            ? ElementFactory.Create(kind, Design.Page.MarginLeftMm + step, Design.Page.MarginTopMm + step)
+            : ElementFactory.Create(kind, 2 + step, 1);
 
         if (element is ImageElement image)
         {
@@ -309,16 +340,17 @@ public sealed class DesignerViewModel : ObservableObject
             image.Name = Path.GetFileNameWithoutExtension(path);
         }
 
-        Mutate(() => Design.Elements.Add(element));
+        Mutate(() => list.Add(element));
         Select(element);
-        Status = $"Added {element.Kind.ToLowerInvariant()}";
+        Status = $"Added {element.Kind.ToLowerInvariant()} to {container.Title.ToLowerInvariant()}";
     }
 
     public void DeleteSelected()
     {
         if (_selected is null) return;
         var element = _selected;
-        Mutate(() => Design.Elements.Remove(element));
+        var list = ListOf(element);
+        Mutate(() => list?.Remove(element));
         Select(null);
         Status = $"Deleted {element.Label}";
     }
@@ -327,7 +359,8 @@ public sealed class DesignerViewModel : ObservableObject
     {
         if (_selected is null) return;
         var copy = ElementFactory.Clone(_selected);
-        Mutate(() => Design.Elements.Add(copy));
+        var list = ListOf(_selected) ?? Design.Elements;
+        Mutate(() => list.Add(copy));
         Select(copy);
         Status = $"Duplicated {copy.Label}";
     }
@@ -336,12 +369,283 @@ public sealed class DesignerViewModel : ObservableObject
     {
         if (_selected is null) return;
         var element = _selected;
+        var list = ListOf(element);
+        if (list is null) return;
         Mutate(() =>
         {
-            Design.Elements.Remove(element);
-            if (toFront) Design.Elements.Add(element);
-            else Design.Elements.Insert(0, element);
+            list.Remove(element);
+            if (toFront) list.Add(element);
+            else list.Insert(0, element);
         });
+    }
+
+    // ---------- sections (bands) and where new elements go ----------
+
+    public ObservableCollection<BandRow> Bands { get; }
+
+    public Container ActiveContainer => _active;
+
+    public string ActiveContainerTitle => "Adding to: " + _active.Title.ToLowerInvariant();
+
+    public void Activate(Container container)
+    {
+        if (SectionLayout.ElementsOf(Design, container) is null) return;
+        SetActive(container);
+    }
+
+    private void SetActive(Container container)
+    {
+        _active = container;
+        OnPropertyChanged(nameof(ActiveContainer));
+        OnPropertyChanged(nameof(ActiveContainerTitle));
+        RefreshBands();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void SyncActiveContainer(ReportElement element)
+    {
+        if (SectionLayout.Find(Design, element) is not { } placed) return;
+        var container = element is RepeaterElement repeater && placed.Container.Section == DesignSection.Body
+            ? new Container(DesignSection.RepeaterRow, repeater)
+            : placed.Container;
+        if (container == _active) return;
+        _active = container;
+        OnPropertyChanged(nameof(ActiveContainer));
+        OnPropertyChanged(nameof(ActiveContainerTitle));
+    }
+
+    public void SetBandEnabled(DesignSection section, bool enabled)
+    {
+        if (!SectionLayout.Bands.Contains(section) || enabled == (SectionLayout.BandOf(Design, section) is not null)) return;
+
+        Mutate(() => SectionLayout.SetBand(Design, section, enabled ? new Band { HeightMm = DefaultBandHeight(section) } : null));
+        if (_selected is not null && SectionLayout.Find(Design, _selected) is null) Select(null);
+
+        if (enabled) SetActive(new Container(section));
+        else if (_active.Section == section) SetActive(Container.Body);
+        else RefreshBands();
+        Status = $"{new Container(section).Title} {(enabled ? "added" : "removed")}";
+    }
+
+    public void SetBandHeight(DesignSection section, double heightMm)
+    {
+        var band = SectionLayout.BandOf(Design, section);
+        if (band is null) return;
+        if (heightMm < 0 || heightMm > Design.Page.HeightMm)
+        {
+            Status = "Error: enter a height between 0 and the page height.";
+            RefreshBands();
+            return;
+        }
+        if (Math.Abs(band.HeightMm - heightMm) < 1e-9) return;
+        Mutate(() => band.HeightMm = heightMm);
+    }
+
+    private static double DefaultBandHeight(DesignSection section) => section switch
+    {
+        DesignSection.ReportHeader => 30,
+        DesignSection.PageHeader => 15,
+        DesignSection.PageFooter => 10,
+        _ => 20,
+    };
+
+    private void RefreshBands()
+    {
+        foreach (var row in Bands) row.Refresh();
+    }
+
+    /// <summary>Keeps the active container valid after the design changed under it (undo, open, import…).</summary>
+    private void ResetContainer()
+    {
+        if (SectionLayout.ElementsOf(Design, _active) is null || _active.Repeater is { } r && !Design.Elements.Contains(r)) _active = Container.Body;
+        OnPropertyChanged(nameof(ActiveContainer));
+        OnPropertyChanged(nameof(ActiveContainerTitle));
+        RefreshBands();
+    }
+
+    // ---------- placing geometry in page coordinates (what the canvas works with) ----------
+
+    public void ApplyPageGeometry(ReportElement element, double pageX, double pageY, double width, double height)
+    {
+        if (SectionLayout.Find(Design, element) is not { } placed) return;
+        if (element is RepeaterElement repeater && placed.Container.Section == DesignSection.Body)
+            ApplyGeometry(repeater, pageX, pageY, width, repeater.Height);   // its height comes from its header, row and footer
+        else
+            ApplyGeometry(element, pageX - placed.OriginX, pageY - placed.OriginY, width, height);
+    }
+
+    // ---------- dictionary and placeholders ----------
+
+    public ObservableCollection<DictionaryItem> DictionaryItems { get; } = [];
+
+    public void EditDictionary()
+    {
+        var edited = _shell.EditDictionary(Design.Dictionary);
+        if (edited is null) return;
+        Mutate(() => Design.Dictionary = edited);
+        RebuildDictionaryItems();
+        Status = "Dictionary updated";
+    }
+
+    private void RebuildDictionaryItems()
+    {
+        DictionaryItems.Clear();
+        foreach (var variable in Design.Dictionary.Variables.Where(v => !string.IsNullOrWhiteSpace(v.Name)))
+            DictionaryItems.Add(new DictionaryItem("Variables", variable.Name, "{" + variable.Name + "}"));
+
+        foreach (var source in Design.Dictionary.DataSources.Where(s => !string.IsNullOrWhiteSpace(s.Name)))
+        {
+            foreach (var field in source.Fields.Where(f => !string.IsNullOrWhiteSpace(f.Name)))
+                DictionaryItems.Add(new DictionaryItem(source.Name, field.Name, $"{{{source.Name}.{field.Name}}}"));
+        }
+        foreach (var source in Design.Dictionary.DataSources.Where(s => !string.IsNullOrWhiteSpace(s.Name)))
+        {
+            DictionaryItems.Add(new DictionaryItem("Totals", $"Count({source.Name})", $"{{Count({source.Name})}}"));
+            foreach (var field in source.Fields.Where(f => f.Type == VariableType.Number && !string.IsNullOrWhiteSpace(f.Name)))
+                DictionaryItems.Add(new DictionaryItem("Totals", $"Sum({source.Name}.{field.Name})", $"{{Sum({source.Name}.{field.Name}):N2}}"));
+        }
+
+        DictionaryItems.Add(new DictionaryItem("System", "Page number", "{PageNumber}"));
+        DictionaryItems.Add(new DictionaryItem("System", "Page count", "{PageCount}"));
+        DictionaryItems.Add(new DictionaryItem("System", "Date", "{Now:yyyy-MM-dd}"));
+        DictionaryItems.Add(new DictionaryItem("System", "Row number", "{Line}"));
+    }
+
+    /// <summary>Adds a placeholder to the selected text or barcode. Returns false (with a status message) when nothing suitable is selected.</summary>
+    public bool InsertPlaceholder(string placeholder)
+    {
+        switch (_selected)
+        {
+            case TextElement text:
+                Mutate(() => text.Text = string.IsNullOrWhiteSpace(text.Text) || text.Text == "Text" ? placeholder : text.Text + placeholder);
+                Status = $"Inserted {placeholder}";
+                return true;
+            case BarcodeElement barcode:
+                Mutate(() => barcode.Content = string.IsNullOrWhiteSpace(barcode.Content) || barcode.Content == "{Code}" ? placeholder : barcode.Content + placeholder);
+                Status = $"Inserted {placeholder}";
+                return true;
+            default:
+                Status = "Select a text or barcode element first.";
+                return false;
+        }
+    }
+
+    // ---------- Stimulsoft import ----------
+
+    public ImportResult? LastImport { get; private set; }
+
+    public void ImportStimulsoft()
+    {
+        if (!CanClose()) return;
+        var path = _shell.PickOpenFile("Import Stimulsoft report", FileFilters.Stimulsoft);
+        if (path is not null) ImportFile(path);
+    }
+
+    public void ImportFile(string path)
+    {
+        try
+        {
+            var result = new StimulsoftImporter().ImportFile(path);
+            Load(result.Design, null);
+            IsDirty = true;   // it is a new .art design that has not been saved yet
+            LastImport = result;
+            int warnings = result.Messages.Count(m => m.Severity == ImportSeverity.Warning);
+            Status = warnings == 0
+                ? $"Imported {Path.GetFileName(path)}"
+                : $"Imported {Path.GetFileName(path)} with {warnings} warning(s)";
+            _shell.ShowImportReport(result);
+        }
+        catch (ReportException ex)
+        {
+            _shell.ShowError("Error: cannot import the report", ex.Message);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _shell.ShowError("Error: cannot import the report", ex.Message);
+        }
+    }
+
+    // ---------- format bar (the selected text) ----------
+
+    public TextElement? SelectedText => _selected as TextElement;
+
+    public bool HasTextSelection => SelectedText is not null;
+
+    public IReadOnlyList<string> FontFamilies => _fontFamilies.Value;
+
+    private static IReadOnlyList<string> DefaultFontFamilies() => ["Helvetica", "Times", "Courier"];
+
+    public string FontFamilyText
+    {
+        get => SelectedText?.FontFamily ?? "";
+        set
+        {
+            if (SelectedText is { } t && !string.IsNullOrWhiteSpace(value) && value.Trim() != t.FontFamily) Mutate(() => t.FontFamily = value.Trim());
+        }
+    }
+
+    public string FontSizeText
+    {
+        get => SelectedText is { } t ? t.FontSize.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture) : "";
+        set
+        {
+            if (SelectedText is not { } t) return;
+            bool ok = double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out var size)
+                || double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out size);
+            if (ok && size is > 0 and <= 400) Mutate(() => t.FontSize = size);
+            else RaiseFormatBar();
+        }
+    }
+
+    public bool IsBold
+    {
+        get => SelectedText?.Bold == true;
+        set { if (SelectedText is { } t && t.Bold != value) Mutate(() => t.Bold = value); }
+    }
+
+    public bool IsItalic
+    {
+        get => SelectedText?.Italic == true;
+        set { if (SelectedText is { } t && t.Italic != value) Mutate(() => t.Italic = value); }
+    }
+
+    /// <summary>Right-to-left text (Persian, Arabic). Turning it on right-aligns left-aligned text, turning it off undoes that.</summary>
+    public bool IsRtl
+    {
+        get => SelectedText?.Direction == TextDirection.RightToLeft;
+        set
+        {
+            if (SelectedText is not { } t || IsRtl == value) return;
+            Mutate(() =>
+            {
+                t.Direction = value ? TextDirection.RightToLeft : TextDirection.Auto;
+                if (value && t.HorizontalAlignment == HAlign.Left) t.HorizontalAlignment = HAlign.Right;
+                else if (!value && t.HorizontalAlignment == HAlign.Right) t.HorizontalAlignment = HAlign.Left;
+            });
+        }
+    }
+
+    public HAlign? Alignment => SelectedText?.HorizontalAlignment;
+
+    public void SetAlignment(string name)
+    {
+        if (SelectedText is { } t && Enum.TryParse<HAlign>(name, true, out var alignment) && t.HorizontalAlignment != alignment)
+            Mutate(() => t.HorizontalAlignment = alignment);
+    }
+
+    private void RaiseFormatBar()
+    {
+        foreach (var name in new[] { nameof(SelectedText), nameof(HasTextSelection), nameof(FontFamilyText), nameof(FontSizeText), nameof(IsBold), nameof(IsItalic), nameof(IsRtl), nameof(Alignment) })
+            OnPropertyChanged(name);
+        (SetAlignmentCommand as RelayCommand)?.RaiseCanExecuteChanged();
+    }
+
+    /// <summary>Chooses the zoom that shows the whole page in a viewport of the given size (in device-independent pixels).</summary>
+    public void ZoomFit(double viewportWidth, double viewportHeight)
+    {
+        const double padding = 48, dipPerMm = 96.0 / 25.4;
+        double fit = Math.Min((viewportWidth - padding) / (Design.Page.WidthMm * dipPerMm), (viewportHeight - padding) / (Design.Page.HeightMm * dipPerMm));
+        if (fit > 0) SetZoom(fit);
     }
 
     private void EditColumns()
@@ -405,7 +709,9 @@ public sealed class DesignerViewModel : ObservableObject
         Design = _serializer.Deserialize(snapshot);
         IsDirty = true;
         _selected = null;
-        Select(selectedId is null ? null : Design.Elements.FirstOrDefault(e => e.Id == selectedId));
+        ResetContainer();
+        RebuildDictionaryItems();
+        Select(selectedId is null ? null : SectionLayout.Enumerate(Design).FirstOrDefault(p => p.Element.Id == selectedId)?.Element);
         Notify();
     }
 
@@ -421,6 +727,8 @@ public sealed class DesignerViewModel : ObservableObject
         OnPropertyChanged(nameof(PageSizeText));
         OnPropertyChanged(nameof(SelectionText));
         OnPropertyChanged(nameof(WindowTitle));
+        RaiseFormatBar();
+        RefreshBands();
         RefreshCommands();
         Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -439,7 +747,8 @@ public sealed class DesignerViewModel : ObservableObject
         List<PropertyRow> rows;
         if (_selected is not null)
         {
-            rows = PropertyRow.Build(_selected, Mutate, _selected is TableElement ? EditColumns : null);
+            rows = PropertyRow.Build(_selected, Mutate, _selected is TableElement ? EditColumns : null,
+                fonts: _selected is TextElement or TableElement ? FontFamilies : null);
         }
         else
         {

@@ -1,4 +1,5 @@
 using AReport.Designer.Services;
+using AReport.Import;
 using AReport.Model;
 
 namespace AReport.Designer.Tests;
@@ -12,6 +13,8 @@ internal sealed class FakeShell : IDesignerShell, IDisposable
     public List<(string Title, string Message)> Errors { get; } = [];
     public List<string> OpenedExternally { get; } = [];
     public int ConfirmCalls { get; private set; }
+    public Func<ReportDictionary, ReportDictionary?> DictionaryEditor { get; set; } = _ => null;
+    public List<ImportResult> ImportReports { get; } = [];
     public Func<IReadOnlyList<TableColumn>, List<TableColumn>?> ColumnEditor { get; set; } = _ => null;
 
     public FakeShell() => System.IO.Directory.CreateDirectory(Directory);
@@ -31,6 +34,10 @@ internal sealed class FakeShell : IDesignerShell, IDisposable
     }
 
     public List<TableColumn>? EditColumns(IReadOnlyList<TableColumn> columns) => ColumnEditor(columns);
+
+    public ReportDictionary? EditDictionary(ReportDictionary dictionary) => DictionaryEditor(dictionary);
+
+    public void ShowImportReport(ImportResult result) => ImportReports.Add(result);
 
     public void OpenExternally(string path) => OpenedExternally.Add(path);
 

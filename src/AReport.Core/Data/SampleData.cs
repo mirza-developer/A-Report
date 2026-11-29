@@ -110,7 +110,7 @@ public static class SampleData
                 Source(sources, head).Fields.TryAdd(path[(path.IndexOf('.') + 1)..], VariableType.Text);
                 return;
             }
-            AddPath(variables, path, declared.TryGetValue(head, out var def) && !path.Contains('.') ? SampleValue(def.Type, def.Name, 1) : $"[{path}]");
+            AddPath(variables, path, declared.TryGetValue(head, out var def) && !path.Contains('.') ? (def.DefaultValue is not null ? Parse(def) : SampleValue(def.Type, def.Name, 1)) : $"[{path}]");
         }
 
         Visit(design.Elements, null);

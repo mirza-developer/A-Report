@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Windows;
 using AReport.Designer.Services;
+using AReport.Import;
 using AReport.Model;
 using Microsoft.Win32;
 
@@ -40,6 +41,18 @@ public sealed class WpfShell(Window owner) : IDesignerShell
     {
         var dialog = new ColumnsDialog(columns) { Owner = owner };
         return dialog.ShowDialog() == true ? dialog.Result : null;
+    }
+
+    public ReportDictionary? EditDictionary(ReportDictionary dictionary)
+    {
+        var dialog = new DictionaryDialog(dictionary) { Owner = owner };
+        return dialog.ShowDialog() == true ? dialog.Result : null;
+    }
+
+    public void ShowImportReport(ImportResult result)
+    {
+        var dialog = new ImportReportDialog(result) { Owner = owner };
+        dialog.ShowDialog();
     }
 
     public void OpenExternally(string path) =>

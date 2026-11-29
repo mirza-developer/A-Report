@@ -346,27 +346,75 @@ public class SampleReportTests
 {
     private static string SamplePath(string name) => Path.Combine(AppContext.BaseDirectory, "samples", name);
 
-    [Fact]
-    public async Task The_invoice_sample_loads_and_renders_with_its_sample_data()
+    private static async Task<(AReport.Services.ReportResult Result, PdfInspector Pdf)> Render(string file, bool placeholderData = false)
     {
-        var design = await new ArtSerializer().LoadFromFileAsync(SamplePath("invoice.art"));
-        var data = ReportData.FromJson(await File.ReadAllTextAsync(SamplePath("invoice.data.json")));
-
+        var design = await new ArtSerializer().LoadFromFileAsync(SamplePath(file));
+        var data = placeholderData ? SampleData.CreateFor(design) : ReportData.FromJson(await File.ReadAllTextAsync(SamplePath("invoice.data.json")));
         var result = await TestKit.Service().GenerateAsync(design, data, "Invoice");
+        return (result, PdfInspector.Parse(result.Content));
+    }
 
-        var pdf = PdfInspector.Parse(result.Content);
+    [Fact]
+    public async Task The_invoice_sample_uses_bands_a_data_band_and_barcodes_and_renders_without_warnings()
+    {
+        var (result, pdf) = await Render("invoice.art");
+
         pdf.VerifyStructure();
         Assert.Empty(result.Warnings);
-        Assert.True(result.PageCount >= 2, "the sample has enough lines to span several pages");
-        Assert.True(pdf.HasText("Invoice INV-2026-0042"));
-        Assert.True(pdf.HasText("Page 1 of " + result.PageCount));
+        Assert.True(result.PageCount >= 2);
+        Assert.True(pdf.HasText("Invoice INV-2026-0042"));                       // page header
+        Assert.True(pdf.HasText("Page 1 of " + result.PageCount));              // page footer with the real total
+        Assert.True(pdf.HasText($"Page {result.PageCount} of {result.PageCount}"));
+        Assert.True(pdf.HasText("60 lines"));                                    // report footer
+        Assert.Contains("Amount due: ", pdf.Text);
     }
 
     [Fact]
     public async Task The_invoice_sample_renders_with_generated_placeholder_data_too()
     {
+        var (result, _) = await Render("invoice.art", placeholderData: true);
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    public async Task The_invoice_sample_declares_its_dictionary()
+    {
         var design = await new ArtSerializer().LoadFromFileAsync(SamplePath("invoice.art"));
-        var result = await TestKit.Service().GenerateAsync(design, SampleData.CreateFor(design));
-        Assert.Empty(result.Warnings.Where(w => !w.Contains("Image")));
+        Assert.Equal(2, design.SchemaVersion);
+        Assert.Contains(design.Dictionary.Variables, v => v.Name == "InvoiceNumber");
+        var source = Assert.Single(design.Dictionary.DataSources);
+        Assert.Equal(new[] { "Description", "Qty", "UnitPrice", "Amount" }, source.Fields.Select(f => f.Name));
+        Assert.NotNull(design.PageHeader);
+        Assert.NotNull(design.ReportFooter);
+        Assert.IsType<RepeaterElement>(Assert.Single(design.Elements));
+    }
+
+    [Fact]
+    public async Task Version_1_files_still_load_and_render()
+    {
+        var design = await new ArtSerializer().LoadFromFileAsync(SamplePath("invoice-v1.art"));
+        Assert.Equal(1, design.SchemaVersion);   // untouched until it is saved again
+        Assert.Null(design.PageHeader);
+        Assert.Contains(design.Elements, e => e is TableElement);
+
+        var data = ReportData.FromJson(await File.ReadAllTextAsync(SamplePath("invoice.data.json")));
+        var result = await TestKit.Service().GenerateAsync(design, data, "Invoice");
+
+        var pdf = PdfInspector.Parse(result.Content);
+        pdf.VerifyStructure();
+        Assert.Empty(result.Warnings);
+        Assert.True(result.PageCount >= 2);
+        Assert.True(pdf.HasText("Invoice INV-2026-0042"));
+        Assert.True(pdf.HasText("Page 1 of " + result.PageCount));
+    }
+
+    [Fact]
+    public async Task Saving_a_version_1_file_upgrades_it_to_the_current_version()
+    {
+        var serializer = new ArtSerializer();
+        var design = await serializer.LoadFromFileAsync(SamplePath("invoice-v1.art"));
+        var again = serializer.Deserialize(serializer.Serialize(design));
+        Assert.Equal(AReport.Model.ArtFormat.CurrentVersion, again.SchemaVersion);
+        Assert.Equal(design.Elements.Count, again.Elements.Count);
     }
 }

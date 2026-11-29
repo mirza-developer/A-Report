@@ -176,7 +176,7 @@ public sealed class ShapeElement : ReportElement
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? FillColor { get; set; }
 
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    /// <summary>Hex colour, or null for no outline (written explicitly so "none" survives saving).</summary>
     public string? StrokeColor { get; set; } = "#000000";
     public double StrokeWidthMm { get; set; } = 0.3;
 

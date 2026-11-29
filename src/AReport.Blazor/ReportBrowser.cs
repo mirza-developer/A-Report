@@ -17,7 +17,7 @@ public interface IReportBrowser
     ValueTask RevokeUrlAsync(string url);
 }
 
-public sealed class ReportBrowser(IJSRuntime js) : IReportBrowser, IAsyncDisposable
+public sealed class ReportBrowser(IJSRuntime js) : IReportBrowser, IDisposable, IAsyncDisposable
 {
     private IJSObjectReference? _module;
 
@@ -49,6 +49,11 @@ public sealed class ReportBrowser(IJSRuntime js) : IReportBrowser, IAsyncDisposa
     {
         if (_module is not null && !string.IsNullOrEmpty(url))
             await _module.InvokeVoidAsync("revokeObjectUrl", url);
+    }
+
+    public void Dispose()
+    {
+        DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
 
     public async ValueTask DisposeAsync()

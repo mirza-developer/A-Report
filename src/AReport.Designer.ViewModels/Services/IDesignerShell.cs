@@ -1,3 +1,4 @@
+using AReport.Import;
 using AReport.Model;
 
 namespace AReport.Designer.Services;
@@ -17,6 +18,12 @@ public interface IDesignerShell
     /// <summary>Edits a table's columns. Returns the new list, or null when cancelled.</summary>
     List<TableColumn>? EditColumns(IReadOnlyList<TableColumn> columns);
 
+    /// <summary>Edits variables, data sources and images. Returns the edited dictionary, or null when cancelled.</summary>
+    ReportDictionary? EditDictionary(ReportDictionary dictionary);
+
+    /// <summary>Shows what an import converted and what it could not.</summary>
+    void ShowImportReport(ImportResult result);
+
     /// <summary>Opens a file with the system's default application (used for the PDF preview).</summary>
     void OpenExternally(string path);
 }
@@ -26,4 +33,5 @@ public static class FileFilters
     public const string Design = "A-Report design (*.art)|*.art";
     public const string Image = "Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg";
     public const string SampleData = "Sample data (*.json)|*.json";
+    public const string Stimulsoft = "Stimulsoft report (*.mrt)|*.mrt";
 }
