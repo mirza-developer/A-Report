@@ -77,10 +77,12 @@ UTF-8 JSON, every length in millimetres, versioned (`"format": "art"`, `"schemaV
 
 | Element | Notes |
 |---|---|
-| `text` | Template with `{placeholders}`, font family (Helvetica / Times / Courier), size, bold, italic, colour, alignment, wrapping |
-| `rectangle`, `line` | Fill / stroke colour (empty = none), stroke width |
-| `image` | `imageKey` (supplied at run time) or `embeddedImageBase64`; fit `Contain` or `Stretch` |
+| `text` | Template with `{placeholders}`, font family, size, bold/italic, colour, alignment, wrapping, direction and rotation |
+| `rectangle`, `line`, `shape` | Fill/stroke colour and width; shape includes geometric primitives and arrows |
+| `image` | `imageKey` (supplied at run time) or `embeddedImageBase64`; fit `Contain` or `Stretch`; PNG/JPEG |
 | `table` | Repeats a row per item of a data source, header repeats on every page, column weights, formats, zebra rows |
+| `repeater` | Data-band header, repeating row and optional footer; rows grow and flow across pages |
+| `barcode` | QR, Data Matrix or Code 128 with placeholder content |
 
 Any element can set `repeatOnEveryPage` (headers, footers, watermarks); otherwise it appears on the first page.
 
@@ -91,11 +93,14 @@ Any element can set `repeatOnEveryPage` (headers, footers, watermarks); otherwis
 * Use one growing table per report; content below it should be a repeating footer.
 * Text that does not fit its box is clipped and reported as a warning.
 
-## Limitations (v1)
+## Limitations
 
-* **Text is Latin only** (Windows-1252: English, French, German, Spanish… plus € – — ™). The 14 standard PDF fonts are used, so there is nothing to embed. Other scripts (Persian, Arabic, Chinese…) are drawn as `?` and reported as a warning. Unicode text needs embedded TrueType fonts plus shaping and bidi; the engine is built so a font-metrics/renderer implementation can be added (`IFontMetrics`, `IReportRenderer`).
-* Images: PNG (8-bit, non-interlaced) and JPEG (grayscale/RGB). GIF/BMP/CMYK/16-bit are rejected with a warning.
-* Times bold/italic widths are approximated by the regular widths.
+* Embedded fonts must have TrueType `glyf` outlines. CFF/CFF2 OpenType faces (including some `.otf` and `.ttc` fonts) are not embedded; unsupported faces are skipped during font discovery and fallback is used where available. `.ttc` collections are supported only when the selected face has TrueType outlines.
+* Underline and strikeout are not supported. Combining marks and diacritics are not positioned with OpenType GPOS; complex-script output can therefore differ from a shaping engine with full mark positioning. Validate target scripts and installed fonts on the deployment OS. Missing glyphs use fallback fonts or produce a warning.
+* Stimulsoft import is a conversion, not a visual-equivalence guarantee. Only the first page is imported. Group bands, charts, master-detail relations, sorting and conditional formatting are unsupported and reported. Images are limited to supported PNG/JPEG data. Unknown barcode types are approximated as Code 128 and warned about; verify that the result encodes the intended data.
+* Import messages report known unsupported conversions, not all possible differences between Stimulsoft and A-Report. Review and preview every imported report before production use.
+* Images supported by the renderer: PNG (8-bit, non-interlaced) and JPEG (grayscale/RGB). GIF/BMP/CMYK/16-bit images are rejected with a warning.
+* Canvas output is a design preview. Font substitution and some rendering details may differ from the final PDF; compare the exported PDF when layout fidelity matters.
 
 ## Building and testing
 

@@ -1,19 +1,39 @@
-# Status of round 2 (what is done, what is not)
+# Round 2 implementation and verification status
 
-## Done and verified (377 Core tests + 60 designer view-model tests pass locally; see README for how that was run)
-| Feature | Where |
+## Implemented and verified
+
+| Area | Result |
 |---|---|
-| Report header (first page), report footer (last page, after the content), page header, page footer | `ReportDesign.ReportHeader/ReportFooter/PageHeader/PageFooter`, `LayoutEngine` |
-| Data bands (repeater): header / row / footer, header repeats per page, totals, rows that grow (`CanGrow`, `GrowToHeight`), zebra | `RepeaterElement` |
-| Variables, data sources, images (dictionary); variable defaults applied at run time | `ReportDictionary` |
-| Aggregates in templates: `Sum/Avg/Min/Max(Source.Field)`, `Count(Source)`, `{Line}`, row fields | `TemplateEngine` |
-| QR code, Data Matrix, Code 128 | `Barcodes/` - decoded back with an independent decoder (zxing-cpp): 200/200 |
-| Shapes: rectangle, rounded rectangle, ellipse, triangle, right triangle, diamond, pentagon, hexagon, star, 4 arrows | `ShapeElement` |
-| Text: Persian, English, Chinese; fonts, sizes, bold/italic, colours, borders, fill, rotation, Persian/Arabic digits, RTL/LTR | `Fonts/` (TrueType parser + subsetter, Arabic shaping, bidi, fallback), `TextShaper` |
-| Stimulsoft `.mrt` import | `Import/StimulsoftImporter` - all 26 real reports of silo-sync import and render; every text/image/barcode/line/rectangle is carried over |
+| Windows/.NET baseline | Built the full solution on Windows with .NET SDK 9.0.321 (the repository pins 9.0.200 with feature roll-forward). The WPF project compiles. |
+| Automated tests | Real xUnit `dotnet test A-Report.slnx -c Release --no-build` passed: Core 521, Designer 103, Blazor 6. |
+| Designer sections | Page/report bands are drawn on the canvas and can be enabled, sized and activated in the Sections panel. The report body can be explicitly reselected. |
+| Data bands | Canvas draws the data-band boundary and header/row/footer cells. Users can edit each section, set its height, and add/remove a footer. Element drag and resize use page coordinates while preserving section-relative model coordinates. |
+| Design tools | Toolbox exposes text, line, image, table, data band, all modeled shapes, QR, Data Matrix and Code 128. Canvas previews shapes and literal barcodes; unresolved barcode templates are shown as labeled placeholders. |
+| Text and colors | Format bar exposes font family, size, bold, italic, alignment and RTL. Properties include editable colors and palette choices. Installed Windows fonts populate the family picker. |
+| Dictionary/import UI | Dictionary and Stimulsoft import commands are reachable from the toolbox. Dictionary placeholders can be inserted into text/barcode selections. Import messages no longer promise visual equivalence. |
+| Import diagnostics | Added explicit warnings for duplicate singleton bands, conditional formatting on bands/components, unsupported underline/strikeout, and orphan footers that cannot be represented. Existing warnings cover pages, group bands, sorting, master-detail, unsupported components/images and approximated barcode symbologies. |
+| Windows font check | On this Windows host, tests discovered Tahoma and Microsoft YaHei, checked representative glyph coverage and verified their TrueType outlines can be subsetted. |
+| Documentation | Updated `README.md`, `DESIGN.md` and this status file to reflect implemented features and known limits. |
 
-## Not done yet
-* **Designer UI for the new features** (band editing on the canvas, dictionary panel, font/colour pickers, barcode and shape tools, "Import Stimulsoft…" command, better UI/UX). The designer still works with the previous feature set; the new element types already appear in its property panel generically, but there are no tools to add them.
-* **Committed tests** for: layout of bands and data bands, the importer, new PDF output (embedding, shapes, rotation), template aggregates, validator additions. These areas were verified with throw-away scripts and rendered/decoded output, but are not yet in the test projects.
-* `DESIGN.md`, README and the sample invoice still describe the previous version.
-* Nothing from this round was compiled on .NET 9 or Windows; the WPF and Blazor projects were not touched.
+The baseline uncovered a parallel-test race: `PropertyRow` shared a mutable `NullabilityInfoContext`. It now creates the context per property row; the formerly failing designer test and the complete suite pass.
+
+## Stimulsoft compatibility boundaries
+
+The importer supports a defined subset; “no warnings” means only that the importer did not identify a known unsupported item. It does **not** establish visual equivalence.
+
+| Feature | Current behavior |
+|---|---|
+| First report page; page/report headers and footers; data-band header, row and footer | Converted to the `.art` model. Extra singleton bands are skipped with a warning. |
+| Text, common expressions, supported primitives/shapes, images and supported barcode types | Converted where representable. Expressions that cannot be converted are retained literally and warned about. |
+| Multiple pages, group bands, charts, master-detail/relations, sorting and conditional formatting | Unsupported; importer reports these losses. |
+| Unsupported image encodings | Image is skipped and the reader's warning is shown. PNG/JPEG support is limited to the renderer's documented formats. |
+| Barcode types other than Code 128, QR and Data Matrix | Approximated as Code 128 with a warning; verify that the encoded symbology is acceptable. |
+| Underline and strikeout font styles | Omitted with warnings. |
+
+## Known limitations and validation still needed
+
+* CFF/CFF2 OpenType fonts are not embedded. Only TrueType `glyf` outlines are supported; a `.ttc` face is usable only if it has those outlines. This is an explicit current limitation, not a claim of CFF support.
+* Underline/strikeout and OpenType mark positioning are not implemented. Complex-script results may differ where combining marks require positioning.
+* The repository does not contain the referenced 26-report `.mrt` corpus, so those reports were not rerun here. The real Stimulsoft renderer was also unavailable; visual comparison against it remains unverified.
+* The WPF app and dialogs were compiled, but an interactive visual/usability check at the documented window breakpoints remains outstanding. The canvas is a WPF design preview, not a pixel-identical PDF renderer.
+* The GitHub CI/release workflows were not triggered from this workspace. The Windows solution tests above include Blazor tests, but do not validate the remote workflow environment.

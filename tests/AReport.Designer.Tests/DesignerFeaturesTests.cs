@@ -98,6 +98,46 @@ public class DesignerSectionsTests : IDisposable
     private BandRow Row(DesignSection s) => _vm.Bands.Single(b => b.Section == s);
 
     [Fact]
+    public void Data_band_footer_can_be_added_edited_removed_and_undone()
+    {
+        _vm.AddElement("repeater");
+        var repeater = Assert.IsType<RepeaterElement>(_vm.SelectedElement);
+        Assert.False(_vm.HasRepeaterFooter);
+        _vm.RepeaterRowHeightText = "9";
+        Assert.Equal(9, repeater.Row.HeightMm);
+        _vm.Undo();
+        repeater = Assert.IsType<RepeaterElement>(_vm.Design.Elements[0]);
+        Assert.Equal(7, repeater.Row.HeightMm);
+        _vm.RepeaterRowHeightText = "-1";
+        Assert.Equal(7, repeater.Row.HeightMm);
+        Assert.StartsWith("Error:", _vm.Status);
+
+        _vm.ToggleRepeaterFooterCommand.Execute(null);
+        Assert.True(_vm.HasRepeaterFooter);
+        _vm.ActivateRepeaterPartCommand.Execute(nameof(DesignSection.RepeaterFooter));
+        Assert.Equal(DesignSection.RepeaterFooter, _vm.ActiveContainer.Section);
+        _vm.AddElement("text");
+        Assert.Single(repeater.Footer!.Elements);
+
+        _vm.ToggleRepeaterFooterCommand.Execute(null);
+        Assert.Null(repeater.Footer);
+        Assert.Null(_vm.SelectedElement);
+        Assert.Equal(DesignSection.RepeaterRow, _vm.ActiveContainer.Section);
+
+        _vm.Undo();
+        Assert.Single(Assert.IsType<RepeaterElement>(_vm.Design.Elements[0]).Footer!.Elements);
+    }
+
+    [Fact]
+    public void Body_can_be_explicitly_reselected_after_editing_a_band()
+    {
+        Row(DesignSection.PageHeader).IsEnabled = true;
+        _vm.ActivateBodyCommand.Execute(null);
+        Assert.Equal(DesignSection.Body, _vm.ActiveContainer.Section);
+        Assert.True(_vm.ActiveContainerTitle.Contains("body", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public void Starts_with_no_bands_and_one_row_per_band()
     {
         Assert.Equal(4, _vm.Bands.Count);

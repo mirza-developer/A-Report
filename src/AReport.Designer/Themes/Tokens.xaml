@@ -73,6 +73,9 @@
     <sys:Double x:Key="Size.ToolboxWide">148</sys:Double>
     <sys:Double x:Key="Size.ToolboxCompact">56</sys:Double>
     <sys:Double x:Key="Size.Handle">8</sys:Double>
+    <sys:Double x:Key="Size.FontFamilyPicker">150</sys:Double>
+    <sys:Double x:Key="Size.FontSizeInput">56</sys:Double>
+    <sys:Double x:Key="Size.ColorPicker">110</sys:Double>
     <sys:Double x:Key="Size.CanvasMin">320</sys:Double>
     <CornerRadius x:Key="Radius.Control">4</CornerRadius>
     <CornerRadius x:Key="Radius.Panel">6</CornerRadius>

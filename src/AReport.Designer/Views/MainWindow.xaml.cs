@@ -19,7 +19,12 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        _viewModel = new DesignerViewModel(new WpfShell(this));
+        _viewModel = new DesignerViewModel(new WpfShell(this), fontFamilies: () =>
+            System.Windows.Media.Fonts.SystemFontFamilies.Select(f => f.Source)
+                .OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase)
+                .Concat(["Helvetica", "Times", "Courier"])
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList());
         DataContext = _viewModel;
 
         SizeChanged += (_, e) => ApplyLayoutMode(e.NewSize.Width);
@@ -44,11 +49,14 @@ public partial class MainWindow : Window
         _compact = compact;
         _layoutApplied = true;
         ApplyToolboxLabels(compact);
+        ApplySectionLabels(compact);
         Toolbox.Width = (double)FindResource(compact ? "Size.ToolboxCompact" : "Size.ToolboxWide");
         ZoomGroup.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         PropertiesToggle.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
         ToolboxHeading.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        AddHeading.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         ArrangeHeading.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        PlaceholderTools.Header = compact ? "P" : "Insert placeholder";
 
         if (compact)
         {
@@ -84,7 +92,19 @@ public partial class MainWindow : Window
         {
             if (button.Tag is not string label) continue;
             button.Content = compact ? label[..1] : label;
+            button.ToolTip ??= label;
             AutomationProperties.SetName(button, label);
+        }
+    }
+
+    private void ApplySectionLabels(bool compact)
+    {
+        foreach (var checkBox in FindCheckBoxes(Toolbox))
+        {
+            if (checkBox.Tag is not string label) continue;
+            checkBox.Content = compact ? label[..1] : label;
+            checkBox.ToolTip ??= label;
+            AutomationProperties.SetName(checkBox, label);
         }
     }
 
@@ -95,6 +115,16 @@ public partial class MainWindow : Window
             var child = VisualTreeHelper.GetChild(root, i);
             if (child is Button button) yield return button;
             foreach (var nested in FindButtons(child)) yield return nested;
+        }
+    }
+
+    private static IEnumerable<CheckBox> FindCheckBoxes(DependencyObject root)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is CheckBox checkBox) yield return checkBox;
+            foreach (var nested in FindCheckBoxes(child)) yield return nested;
         }
     }
 

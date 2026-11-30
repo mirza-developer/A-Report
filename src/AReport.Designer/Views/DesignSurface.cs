@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using AReport.Barcodes;
 using AReport.Fonts;
 using AReport.Model;
 
@@ -43,6 +44,8 @@ public sealed class DesignSurface : FrameworkElement
     private double Scale => (_vm?.Zoom ?? 1) * DipPerMm;
 
     private double Padding => (double)FindResource("Space.6");
+
+    private double CaptionSizePt => (double)FindResource("Font.Size.Caption") * 72 / 96;
 
     private Brush Res(string key) => (Brush)FindResource(key);
 
@@ -89,8 +92,9 @@ public sealed class DesignSurface : FrameworkElement
             Math.Max(0, (page.WidthMm - page.MarginLeftMm - page.MarginRightMm) * scale),
             Math.Max(0, (page.HeightMm - page.MarginTopMm - page.MarginBottomMm) * scale)));
 
-        foreach (var element in _vm.Design.Elements)
-            DrawElement(dc, element);
+        DrawBands(dc);
+        foreach (var placed in SectionLayout.Enumerate(_vm.Design))
+            DrawElement(dc, placed);
 
         if (_vm.SelectedElement is { } selected)
             DrawSelection(dc, selected);
@@ -99,12 +103,41 @@ public sealed class DesignSurface : FrameworkElement
             dc.DrawRectangle(null, new Pen(Res("Brush.Selection"), 2), pageRect);
     }
 
-    private Rect ViewRect(ReportElement e) =>
-        new(Padding + e.X * Scale, Padding + e.Y * Scale, Math.Max(0, e.Width) * Scale, Math.Max(0, e.Height) * Scale);
-
-    private void DrawElement(DrawingContext dc, ReportElement element)
+    private Rect ViewRect(ReportElement e)
     {
-        var rect = ViewRect(element);
+        if (_vm is null || SectionLayout.Find(_vm.Design, e) is not { } placed) return Rect.Empty;
+        return ViewRect(placed);
+    }
+
+    private Rect ViewRect(PlacedElement placed)
+    {
+        var bounds = SectionLayout.PageBounds(placed);
+        return new Rect(Padding + bounds.X * Scale, Padding + bounds.Y * Scale,
+            Math.Max(0, bounds.Width) * Scale, Math.Max(0, bounds.Height) * Scale);
+    }
+
+    private void DrawBands(DrawingContext dc)
+    {
+        var vm = _vm;
+        if (vm is null) return;
+        foreach (var section in SectionLayout.Bands)
+        {
+            if (SectionLayout.BandRect(vm.Design, section) is not { } bounds) continue;
+            var rect = new Rect(Padding + bounds.X * Scale, Padding + bounds.Y * Scale,
+                Math.Max(0, bounds.Width) * Scale, Math.Max(0, bounds.Height) * Scale);
+            var outline = new Pen(Res("Brush.Guide"), 1) { DashStyle = DashStyles.Dash };
+            dc.DrawRectangle(Res("Brush.Background"), outline, rect);
+            DrawText(dc, new Container(section).Title, "Helvetica", CaptionSizePt, true, false,
+                Res("Brush.TextSecondary"), new Rect(rect.X + Scale, rect.Y, Math.Max(1, rect.Width - 2 * Scale),
+                    Math.Min(rect.Height, (double)FindResource("Font.Size.Caption") * (_vm?.Zoom ?? 1))),
+                HAlign.Left, VAlign.Top, false);
+        }
+    }
+
+    private void DrawElement(DrawingContext dc, PlacedElement placed)
+    {
+        var element = placed.Element;
+        var rect = ViewRect(placed);
         switch (element)
         {
             case RectangleElement r:
@@ -118,7 +151,8 @@ public sealed class DesignSurface : FrameworkElement
             case TextElement t:
                 dc.PushClip(new RectangleGeometry(rect));
                 DrawText(dc, t.Text, t.FontFamily, t.FontSize, t.Bold, t.Italic, Color(t.Color), rect,
-                    t.HorizontalAlignment, t.VerticalAlignment, t.WordWrap);
+                    t.HorizontalAlignment, t.VerticalAlignment, t.WordWrap,
+                    t.Direction == TextDirection.RightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight);
                 dc.Pop();
                 break;
 
@@ -129,17 +163,32 @@ public sealed class DesignSurface : FrameworkElement
             case TableElement table:
                 DrawTable(dc, table, rect);
                 break;
+
+            case RepeaterElement repeater:
+                var bandPen = new Pen(Res("Brush.BorderStrong"), 1) { DashStyle = DashStyles.Dash };
+                dc.DrawRectangle(Res("Brush.Background"), bandPen, rect);
+                DrawText(dc, $"Data band · {repeater.DataSource}", "Helvetica", CaptionSizePt, true, false,
+                    Res("Brush.TextSecondary"), rect, HAlign.Left, VAlign.Top, false);
+                break;
+
+            case ShapeElement shape:
+                DrawShape(dc, shape, rect);
+                break;
+
+            case BarcodeElement barcode:
+                DrawBarcode(dc, barcode, rect);
+                break;
         }
     }
 
     private void DrawText(DrawingContext dc, string text, string family, double sizePt, bool bold, bool italic,
-        Brush brush, Rect box, HAlign horizontal, VAlign vertical, bool wrap)
+        Brush brush, Rect box, HAlign horizontal, VAlign vertical, bool wrap, FlowDirection flowDirection = FlowDirection.LeftToRight)
     {
         double inset = Scale; // 1 mm of padding, like the PDF layout
         var typeface = new Typeface(new FontFamily(FamilyName(family)), italic ? FontStyles.Italic : FontStyles.Normal,
             bold ? FontWeights.Bold : FontWeights.Normal, FontStretches.Normal);
 
-        var formatted = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, typeface,
+        var formatted = new FormattedText(text, CultureInfo.CurrentUICulture, flowDirection, typeface,
             Math.Max(1, sizePt * 96.0 / 72.0 * (_vm?.Zoom ?? 1)), brush, VisualTreeHelper.GetDpi(this).PixelsPerDip)
         {
             MaxTextWidth = Math.Max(1, box.Width - 2 * inset),
@@ -171,7 +220,7 @@ public sealed class DesignSurface : FrameworkElement
             dc.DrawLine(dash, rect.TopLeft, rect.BottomRight);
             dc.DrawLine(dash, rect.TopRight, rect.BottomLeft);
             dc.PushClip(new RectangleGeometry(rect));
-            DrawText(dc, string.IsNullOrWhiteSpace(element.ImageKey) ? "Image" : "Image: " + element.ImageKey, "Helvetica", 8, false, false,
+            DrawText(dc, string.IsNullOrWhiteSpace(element.ImageKey) ? "Image" : "Image: " + element.ImageKey, "Helvetica", CaptionSizePt, false, false,
                 Res("Brush.TextSecondary"), rect, HAlign.Center, VAlign.Middle, true);
             dc.Pop();
             return;
@@ -230,6 +279,110 @@ public sealed class DesignSurface : FrameworkElement
         }
     }
 
+    private void DrawShape(DrawingContext dc, ShapeElement shape, Rect rect)
+    {
+        Geometry geometry;
+        if (shape.Shape == ShapeKind.Rectangle)
+            geometry = new RectangleGeometry(rect);
+        else if (shape.Shape == ShapeKind.RoundedRectangle)
+            geometry = new RectangleGeometry(rect, shape.CornerRadiusMm * Scale, shape.CornerRadiusMm * Scale);
+        else if (shape.Shape == ShapeKind.Ellipse)
+            geometry = new EllipseGeometry(rect);
+        else
+        {
+            Point[] points = shape.Shape switch
+            {
+                ShapeKind.Triangle => [new Point(rect.X + rect.Width / 2, rect.Y), new Point(rect.Right, rect.Bottom), new Point(rect.X, rect.Bottom)],
+                ShapeKind.RightTriangle => [rect.TopLeft, rect.BottomLeft, rect.BottomRight],
+                ShapeKind.Diamond => [new Point(rect.X + rect.Width / 2, rect.Y), new Point(rect.Right, rect.Y + rect.Height / 2), new Point(rect.X + rect.Width / 2, rect.Bottom), new Point(rect.X, rect.Y + rect.Height / 2)],
+                ShapeKind.Pentagon => RegularPolygon(rect, 5, -Math.PI / 2),
+                ShapeKind.Hexagon => RegularPolygon(rect, 6, 0),
+                ShapeKind.Star => StarPoints(rect),
+                ShapeKind.ArrowLeft => [new Point(rect.X, rect.Y + rect.Height / 2), new Point(rect.X + rect.Width * .35, rect.Y), new Point(rect.X + rect.Width * .35, rect.Y + rect.Height * .3), new Point(rect.Right, rect.Y + rect.Height * .3), new Point(rect.Right, rect.Y + rect.Height * .7), new Point(rect.X + rect.Width * .35, rect.Y + rect.Height * .7), new Point(rect.X + rect.Width * .35, rect.Bottom)],
+                ShapeKind.ArrowUp => [new Point(rect.X + rect.Width / 2, rect.Y), new Point(rect.Right, rect.Y + rect.Height * .35), new Point(rect.X + rect.Width * .7, rect.Y + rect.Height * .35), new Point(rect.X + rect.Width * .7, rect.Bottom), new Point(rect.X + rect.Width * .3, rect.Bottom), new Point(rect.X + rect.Width * .3, rect.Y + rect.Height * .35), new Point(rect.X, rect.Y + rect.Height * .35)],
+                ShapeKind.ArrowDown => [new Point(rect.X + rect.Width / 2, rect.Bottom), new Point(rect.Right, rect.Y + rect.Height * .65), new Point(rect.X + rect.Width * .7, rect.Y + rect.Height * .65), new Point(rect.X + rect.Width * .7, rect.Y), new Point(rect.X + rect.Width * .3, rect.Y), new Point(rect.X + rect.Width * .3, rect.Y + rect.Height * .65), new Point(rect.X, rect.Y + rect.Height * .65)],
+                _ => [new Point(rect.Right, rect.Y + rect.Height / 2), new Point(rect.X + rect.Width * .65, rect.Y), new Point(rect.X + rect.Width * .65, rect.Y + rect.Height * .3), new Point(rect.X, rect.Y + rect.Height * .3), new Point(rect.X, rect.Y + rect.Height * .7), new Point(rect.X + rect.Width * .65, rect.Y + rect.Height * .7), new Point(rect.X + rect.Width * .65, rect.Bottom)],
+            };
+            var stream = new StreamGeometry();
+            using (var context = stream.Open())
+            {
+                context.BeginFigure(points[0], true, true);
+                context.PolyLineTo(points.Skip(1).ToArray(), true, false);
+            }
+            stream.Freeze();
+            geometry = stream;
+        }
+
+        dc.DrawGeometry(Optional(shape.FillColor), Stroke(shape.StrokeColor, shape.StrokeWidthMm), geometry);
+    }
+
+    private static Point[] RegularPolygon(Rect rect, int sides, double startAngle) => Enumerable.Range(0, sides)
+        .Select(i => new Point(rect.X + rect.Width / 2 + rect.Width / 2 * Math.Cos(startAngle + 2 * Math.PI * i / sides),
+            rect.Y + rect.Height / 2 + rect.Height / 2 * Math.Sin(startAngle + 2 * Math.PI * i / sides))).ToArray();
+
+    private static Point[] StarPoints(Rect rect) => Enumerable.Range(0, 10)
+        .Select(i =>
+        {
+            double radius = i % 2 == 0 ? 0.5 : 0.22;
+            double angle = -Math.PI / 2 + Math.PI * i / 5;
+            return new Point(rect.X + rect.Width / 2 + rect.Width * radius * Math.Cos(angle),
+                rect.Y + rect.Height / 2 + rect.Height * radius * Math.Sin(angle));
+        }).ToArray();
+
+    private void DrawBarcode(DrawingContext dc, BarcodeElement barcode, Rect rect)
+    {
+        if (string.IsNullOrWhiteSpace(barcode.Content) || barcode.Content.Contains('{') || barcode.Content.Contains('}'))
+        {
+            DrawBarcodePlaceholder(dc, barcode, rect);
+            return;
+        }
+
+        BarcodeMatrix matrix;
+        try
+        {
+            matrix = barcode.Symbology switch
+            {
+                BarcodeSymbology.QrCode => QrEncoder.Encode(barcode.Content, Enum.TryParse<QrEccLevel>(barcode.ErrorCorrection, true, out var level) ? level : QrEccLevel.Medium),
+                BarcodeSymbology.DataMatrix => DataMatrixEncoder.Encode(barcode.Content),
+                _ => Code128Encoder.Encode(barcode.Content),
+            };
+        }
+        catch (ArgumentException)
+        {
+            DrawBarcodePlaceholder(dc, barcode, rect);
+            return;
+        }
+
+        dc.DrawRectangle(Optional(barcode.BackColor) ?? Res("Brush.Surface"), null, rect);
+        double moduleWidth, moduleHeight, left, top;
+        if (matrix.Rows == 1)
+        {
+            moduleWidth = rect.Width / (matrix.Columns + 2 * barcode.QuietZoneModules);
+            moduleHeight = rect.Height;
+            left = rect.X + barcode.QuietZoneModules * moduleWidth;
+            top = rect.Y;
+        }
+        else
+        {
+            double module = Math.Min(rect.Width / (matrix.Columns + 2 * barcode.QuietZoneModules), rect.Height / (matrix.Rows + 2 * barcode.QuietZoneModules));
+            moduleWidth = moduleHeight = module;
+            left = rect.X + (rect.Width - matrix.Columns * module) / 2;
+            top = rect.Y + (rect.Height - matrix.Rows * module) / 2;
+        }
+        if (moduleWidth <= 0 || moduleHeight <= 0) return;
+        var brush = Color(barcode.ForeColor);
+        foreach (var (row, start, length) in matrix.DarkRuns())
+            dc.DrawRectangle(brush, null, new Rect(left + start * moduleWidth, top + row * moduleHeight, length * moduleWidth, moduleHeight));
+    }
+
+    private void DrawBarcodePlaceholder(DrawingContext dc, BarcodeElement barcode, Rect rect)
+    {
+        var pen = new Pen(Res("Brush.BorderStrong"), 1) { DashStyle = DashStyles.Dash };
+        dc.DrawRectangle(Res("Brush.Background"), pen, rect);
+        DrawText(dc, $"{barcode.Symbology} barcode · set content", "Helvetica", CaptionSizePt, false, false,
+            Res("Brush.TextSecondary"), rect, HAlign.Center, VAlign.Middle, true);
+    }
+
     private void DrawSelection(DrawingContext dc, ReportElement element)
     {
         var rect = ViewRect(element);
@@ -237,11 +390,20 @@ public sealed class DesignSurface : FrameworkElement
         dc.DrawRectangle(null, pen, rect);
 
         double size = (double)FindResource("Size.Handle");
-        foreach (var center in HandleCenters(rect))
+        var centers = element is RepeaterElement
+            ? HorizontalHandleCenters(rect)
+            : HandleCenters(rect);
+        foreach (var center in centers)
             dc.DrawRectangle(Res("Brush.Surface"), pen, new Rect(center.X - size / 2, center.Y - size / 2, size, size));
     }
 
     // ---------- helpers ----------
+
+    private static IEnumerable<Point> HorizontalHandleCenters(Rect r)
+    {
+        yield return new Point(r.Right, r.Y + r.Height / 2);
+        yield return new Point(r.X, r.Y + r.Height / 2);
+    }
 
     private static IEnumerable<Point> HandleCenters(Rect r)
     {
@@ -256,12 +418,16 @@ public sealed class DesignSurface : FrameworkElement
         yield return new Point(r.X, r.Y + r.Height / 2);
     }
 
-    private static string FamilyName(string family) => StandardFonts.ResolveFamily(family) switch
+    private static string FamilyName(string family)
     {
-        StandardFonts.Family.Courier => "Courier New",
-        StandardFonts.Family.Times => "Times New Roman",
-        _ => "Arial",
-    };
+        if (!StandardFonts.IsStandardAlias(family)) return family;
+        return StandardFonts.ResolveFamily(family) switch
+        {
+            StandardFonts.Family.Courier => "Courier New",
+            StandardFonts.Family.Times => "Times New Roman",
+            _ => "Arial",
+        };
+    }
 
     private Brush Color(string? hex) => Optional(hex) ?? Res("Brush.TextPrimary");
 
@@ -313,10 +479,11 @@ public sealed class DesignSurface : FrameworkElement
     {
         if (_vm is null) return null;
         double tolerance = HitTolerancePx;
-        for (int i = _vm.Design.Elements.Count - 1; i >= 0; i--)
+        var elements = SectionLayout.Enumerate(_vm.Design).ToList();
+        for (int i = elements.Count - 1; i >= 0; i--)
         {
-            var element = _vm.Design.Elements[i];
-            var rect = ViewRect(element);
+            var element = elements[i].Element;
+            var rect = ViewRect(elements[i]);
             bool hit = element is LineElement
                 ? DistanceToSegment(view, rect.TopLeft, rect.BottomRight) <= tolerance
                 : new Rect(rect.X - tolerance, rect.Y - tolerance, rect.Width + 2 * tolerance, rect.Height + 2 * tolerance).Contains(view);
@@ -329,14 +496,24 @@ public sealed class DesignSurface : FrameworkElement
     {
         if (_vm?.SelectedElement is not { } selected) return -1;
         double reach = (double)FindResource("Size.Handle") / 2 + HitTolerancePx;
+        var rect = ViewRect(selected);
+        if (selected is RepeaterElement)
+        {
+            if (Near(view, new Point(rect.Right, rect.Y + rect.Height / 2), reach)) return 3;
+            if (Near(view, new Point(rect.X, rect.Y + rect.Height / 2), reach)) return 7;
+            return -1;
+        }
         int index = 0;
-        foreach (var center in HandleCenters(ViewRect(selected)))
+        foreach (var center in HandleCenters(rect))
         {
             if (Math.Abs(view.X - center.X) <= reach && Math.Abs(view.Y - center.Y) <= reach) return index;
             index++;
         }
         return -1;
     }
+
+    private static bool Near(Point point, Point center, double reach) =>
+        Math.Abs(point.X - center.X) <= reach && Math.Abs(point.Y - center.Y) <= reach;
 
     private static double DistanceToSegment(Point p, Point a, Point b)
     {
@@ -376,7 +553,8 @@ public sealed class DesignSurface : FrameworkElement
         _handle = handle;
         _mode = handle >= 0 ? DragMode.Resize : DragMode.Move;
         _startMm = ToMm(view);
-        _startRect = new Rect(target.X, target.Y, target.Width, target.Height);
+        var bounds = SectionLayout.PageBounds(SectionLayout.Find(_vm.Design, target)!);
+        _startRect = new Rect(bounds.X, bounds.Y, bounds.Width, bounds.Height);
         _vm.BeginEdit();
         CaptureMouse();
         e.Handled = true;
@@ -400,7 +578,7 @@ public sealed class DesignSurface : FrameworkElement
 
         if (_mode == DragMode.Move)
         {
-            _vm.ApplyGeometry(_dragged, Snap(_startRect.X + dx), Snap(_startRect.Y + dy), _startRect.Width, _startRect.Height);
+            _vm.ApplyPageGeometry(_dragged, Snap(_startRect.X + dx), Snap(_startRect.Y + dy), _startRect.Width, _startRect.Height);
             return;
         }
 
@@ -416,7 +594,7 @@ public sealed class DesignSurface : FrameworkElement
         if (r - l < MinSizeMm) { if (left) l = r - MinSizeMm; else r = l + MinSizeMm; }
         if (b - t < minH) { if (top) t = b - minH; else b = t + minH; }
 
-        _vm.ApplyGeometry(_dragged, l, t, r - l, b - t);
+        _vm.ApplyPageGeometry(_dragged, l, t, r - l, b - t);
     }
 
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)

@@ -202,6 +202,34 @@ public class FontLibraryTests
     }
 
     [Fact]
+    public void Installed_windows_fonts_are_discoverable_and_their_glyphs_can_be_subsetted()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+
+        var options = new FontOptions { UseSystemFonts = false, SearchAllFontsForMissingGlyphs = false };
+        var fontDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+        options.Directories.Add(fontDirectory);
+        var library = new FontLibrary(options);
+        var tahoma = library.Find("Tahoma", bold: false, italic: false);
+        Assert.NotNull(tahoma);
+        Assert.True(tahoma.Covers('A'));
+        ushort latinGlyph = tahoma.Font.GlyphFor('A');
+        var latinSubset = TrueTypeFont.Load(TrueTypeSubsetter.Subset(tahoma.Font, [latinGlyph]));
+        Assert.True(latinSubset.GlyphData(latinGlyph).Length > 0);
+
+        var yaHeiPath = Path.Combine(fontDirectory, "msyh.ttc");
+        var yaHei = library.Find("Microsoft YaHei", bold: false, italic: false);
+        if (File.Exists(yaHeiPath)) Assert.NotNull(yaHei);
+        if (yaHei is not null)
+        {
+            Assert.True(yaHei.Covers('中'));
+            ushort cjkGlyph = yaHei.Font.GlyphFor('中');
+            var cjkSubset = TrueTypeFont.Load(TrueTypeSubsetter.Subset(yaHei.Font, [cjkGlyph]));
+            Assert.True(cjkSubset.GlyphData(cjkGlyph).Length > 0);
+        }
+    }
+
+    [Fact]
     public void Loads_fonts_from_a_collection_file_on_disk()
     {
         var dir = TestKit.TempDirectory();

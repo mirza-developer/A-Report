@@ -60,6 +60,10 @@ public sealed class DesignerViewModel : ObservableObject
         EditColumnsCommand = new RelayCommand(EditColumns, () => _selected is TableElement);
         EditDictionaryCommand = new RelayCommand(EditDictionary);
         ImportStimulsoftCommand = new RelayCommand(ImportStimulsoft);
+        InsertPlaceholderCommand = new RelayCommand(p => InsertPlaceholder(p as string ?? ""));
+        ActivateBodyCommand = new RelayCommand(() => Activate(Container.Body));
+        ToggleRepeaterFooterCommand = new RelayCommand(ToggleRepeaterFooter, () => CurrentRepeater is not null);
+        ActivateRepeaterPartCommand = new RelayCommand(p => ActivateRepeaterPart(p as string ?? ""), p => CurrentRepeater is not null && (p as string != nameof(DesignSection.RepeaterFooter) || HasRepeaterFooter));
         SetAlignmentCommand = new RelayCommand(p => SetAlignment(p as string ?? ""), _ => HasTextSelection);
 
         Bands = new ObservableCollection<BandRow>(SectionLayout.Bands.Select(b => new BandRow(this, b)));
@@ -168,6 +172,10 @@ public sealed class DesignerViewModel : ObservableObject
     public ICommand EditColumnsCommand { get; }
     public ICommand EditDictionaryCommand { get; }
     public ICommand ImportStimulsoftCommand { get; }
+    public ICommand InsertPlaceholderCommand { get; }
+    public ICommand ActivateBodyCommand { get; }
+    public ICommand ToggleRepeaterFooterCommand { get; }
+    public ICommand ActivateRepeaterPartCommand { get; }
     public ICommand SetAlignmentCommand { get; }
 
     // ---------- file operations ----------
@@ -301,6 +309,12 @@ public sealed class DesignerViewModel : ObservableObject
         if (element is not null) SyncActiveContainer(element);
         RebuildProperties();
         OnPropertyChanged(nameof(SelectedElement));
+        OnPropertyChanged(nameof(SelectedRepeater));
+        OnPropertyChanged(nameof(CurrentRepeater));
+        OnPropertyChanged(nameof(HasRepeaterFooter));
+        OnPropertyChanged(nameof(RepeaterHeaderHeightText));
+        OnPropertyChanged(nameof(RepeaterRowHeightText));
+        OnPropertyChanged(nameof(RepeaterFooterHeightText));
         OnPropertyChanged(nameof(SelectionText));
         RaiseFormatBar();
         RefreshBands();
@@ -385,6 +399,38 @@ public sealed class DesignerViewModel : ObservableObject
 
     public Container ActiveContainer => _active;
 
+    public RepeaterElement? SelectedRepeater => _selected as RepeaterElement;
+
+    public RepeaterElement? CurrentRepeater
+    {
+        get
+        {
+            if (SelectedRepeater is { } selected) return selected;
+            if (_selected is not null && SectionLayout.Find(Design, _selected)?.Container.Repeater is { } containing) return containing;
+            return _active.Repeater;
+        }
+    }
+
+    public bool HasRepeaterFooter => CurrentRepeater?.Footer is not null;
+
+    public string RepeaterHeaderHeightText
+    {
+        get => RepeaterHeightText(DesignSection.RepeaterHeader);
+        set => SetRepeaterHeightText(DesignSection.RepeaterHeader, value);
+    }
+
+    public string RepeaterRowHeightText
+    {
+        get => RepeaterHeightText(DesignSection.RepeaterRow);
+        set => SetRepeaterHeightText(DesignSection.RepeaterRow, value);
+    }
+
+    public string RepeaterFooterHeightText
+    {
+        get => RepeaterHeightText(DesignSection.RepeaterFooter);
+        set => SetRepeaterHeightText(DesignSection.RepeaterFooter, value);
+    }
+
     public string ActiveContainerTitle => "Adding to: " + _active.Title.ToLowerInvariant();
 
     public void Activate(Container container)
@@ -398,6 +444,12 @@ public sealed class DesignerViewModel : ObservableObject
         _active = container;
         OnPropertyChanged(nameof(ActiveContainer));
         OnPropertyChanged(nameof(ActiveContainerTitle));
+        OnPropertyChanged(nameof(CurrentRepeater));
+        OnPropertyChanged(nameof(HasRepeaterFooter));
+        OnPropertyChanged(nameof(RepeaterHeaderHeightText));
+        OnPropertyChanged(nameof(RepeaterRowHeightText));
+        OnPropertyChanged(nameof(RepeaterFooterHeightText));
+        RefreshCommands();
         RefreshBands();
         Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -412,6 +464,11 @@ public sealed class DesignerViewModel : ObservableObject
         _active = container;
         OnPropertyChanged(nameof(ActiveContainer));
         OnPropertyChanged(nameof(ActiveContainerTitle));
+        OnPropertyChanged(nameof(CurrentRepeater));
+        OnPropertyChanged(nameof(HasRepeaterFooter));
+        OnPropertyChanged(nameof(RepeaterHeaderHeightText));
+        OnPropertyChanged(nameof(RepeaterRowHeightText));
+        OnPropertyChanged(nameof(RepeaterFooterHeightText));
     }
 
     public void SetBandEnabled(DesignSection section, bool enabled)
@@ -454,12 +511,77 @@ public sealed class DesignerViewModel : ObservableObject
         foreach (var row in Bands) row.Refresh();
     }
 
+    private string RepeaterHeightText(DesignSection section)
+    {
+        Band? band = section switch
+        {
+            DesignSection.RepeaterHeader => CurrentRepeater?.Header,
+            DesignSection.RepeaterRow => CurrentRepeater?.Row,
+            DesignSection.RepeaterFooter => CurrentRepeater?.Footer,
+            _ => null,
+        };
+        return band?.HeightMm.ToString("0.###", System.Globalization.CultureInfo.CurrentCulture) ?? "";
+    }
+
+    private void SetRepeaterHeightText(DesignSection section, string? text)
+    {
+        var repeater = CurrentRepeater;
+        Band? band = section switch
+        {
+            DesignSection.RepeaterHeader => repeater?.Header,
+            DesignSection.RepeaterRow => repeater?.Row,
+            DesignSection.RepeaterFooter => repeater?.Footer,
+            _ => null,
+        };
+        if (band is null) return;
+
+        bool parsed = double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out var height)
+            || double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out height);
+        if (!parsed || height < 0 || height > Design.Page.HeightMm)
+        {
+            Status = "Error: enter a section height between 0 and the page height.";
+            OnPropertyChanged(nameof(RepeaterHeaderHeightText));
+            OnPropertyChanged(nameof(RepeaterRowHeightText));
+            OnPropertyChanged(nameof(RepeaterFooterHeightText));
+            return;
+        }
+        if (Math.Abs(band.HeightMm - height) >= 1e-9) Mutate(() => band.HeightMm = height);
+    }
+
+    private void ToggleRepeaterFooter()
+    {
+        if (CurrentRepeater is not { } repeater) return;
+        bool add = repeater.Footer is null;
+        bool selectedInFooter = !add && _selected is not null
+            && SectionLayout.Find(Design, _selected) is { Container.Section: DesignSection.RepeaterFooter, Container.Repeater: var owner }
+            && ReferenceEquals(owner, repeater);
+        Mutate(() => repeater.Footer = add ? new Band { HeightMm = 8 } : null);
+        if (selectedInFooter) Select(null);
+        if (!add && _active.Section == DesignSection.RepeaterFooter && _active.Repeater == repeater)
+            SetActive(new Container(DesignSection.RepeaterRow, repeater));
+        OnPropertyChanged(nameof(HasRepeaterFooter));
+        OnPropertyChanged(nameof(RepeaterFooterHeightText));
+        Status = add ? "Data-band footer added" : "Data-band footer removed";
+    }
+
+    private void ActivateRepeaterPart(string section)
+    {
+        if (CurrentRepeater is not { } repeater || !Enum.TryParse<DesignSection>(section, out var part)
+            || part is not (DesignSection.RepeaterHeader or DesignSection.RepeaterRow or DesignSection.RepeaterFooter)) return;
+        Activate(new Container(part, repeater));
+    }
+
     /// <summary>Keeps the active container valid after the design changed under it (undo, open, import…).</summary>
     private void ResetContainer()
     {
         if (SectionLayout.ElementsOf(Design, _active) is null || _active.Repeater is { } r && !Design.Elements.Contains(r)) _active = Container.Body;
         OnPropertyChanged(nameof(ActiveContainer));
         OnPropertyChanged(nameof(ActiveContainerTitle));
+        OnPropertyChanged(nameof(CurrentRepeater));
+        OnPropertyChanged(nameof(HasRepeaterFooter));
+        OnPropertyChanged(nameof(RepeaterHeaderHeightText));
+        OnPropertyChanged(nameof(RepeaterRowHeightText));
+        OnPropertyChanged(nameof(RepeaterFooterHeightText));
         RefreshBands();
     }
 
@@ -727,6 +849,9 @@ public sealed class DesignerViewModel : ObservableObject
         OnPropertyChanged(nameof(PageSizeText));
         OnPropertyChanged(nameof(SelectionText));
         OnPropertyChanged(nameof(WindowTitle));
+        OnPropertyChanged(nameof(RepeaterHeaderHeightText));
+        OnPropertyChanged(nameof(RepeaterRowHeightText));
+        OnPropertyChanged(nameof(RepeaterFooterHeightText));
         RaiseFormatBar();
         RefreshBands();
         RefreshCommands();
@@ -760,7 +885,7 @@ public sealed class DesignerViewModel : ObservableObject
 
     private void RefreshCommands()
     {
-        foreach (var command in new[] { UndoCommand, RedoCommand, DeleteCommand, DuplicateCommand, BringToFrontCommand, SendToBackCommand, EditColumnsCommand })
+        foreach (var command in new[] { UndoCommand, RedoCommand, DeleteCommand, DuplicateCommand, BringToFrontCommand, SendToBackCommand, EditColumnsCommand, ToggleRepeaterFooterCommand, ActivateRepeaterPartCommand })
             (command as RelayCommand)?.RaiseCanExecuteChanged();
     }
 }

@@ -70,6 +70,7 @@ Spacing follows a **4 px grid** (R3): only these values appear in margins and pa
 | `Size.PropertiesWidth` | 300 |
 | `Size.ToolboxWide` / `Size.ToolboxCompact` | 148 / 56 |
 | `Size.Handle` | 8 |
+| `Size.FontFamilyPicker` / `Size.FontSizeInput` / `Size.ColorPicker` | 150 / 56 / 110 |
 | `Size.CanvasMin` | 320 (the canvas never gets narrower, R5) |
 | `Radius.Control` | 4 |
 | `Radius.Panel` | 6 |
@@ -95,7 +96,11 @@ Spacing follows a **4 px grid** (R3): only these values appear in margins and pa
 * Hit tolerance is 4 px so thin lines are selectable.
 * Cursors: move (`SizeAll`) over an element, the matching resize cursor over a handle, arrow elsewhere.
 * Text placeholders such as `{Customer.Name}` are shown exactly as typed; **Preview PDF** shows the result with real or generated sample data.
-* Tables show a header and as many sample rows as fit in the element's height; the layout engine ignores that height and grows with the data.
+* Page/report bands are drawn in their page positions. The Sections list enables/disables each band, edits its height and selects where new elements go.
+* Data bands show their header, one representative row and optional footer. Header/row/footer elements are edited in their own section; the canvas uses page coordinates for hit testing and dragging while the model stores section-relative coordinates.
+* Tables show a header and sample rows. Data bands grow with their data at runtime; their displayed height is the header + one row + optional footer, not a runtime height setting.
+* Shapes are previewed as their geometric paths. Literal barcode content is rendered as a barcode; placeholder content is labeled as a preview placeholder rather than presented as a scannable result.
+* The format bar, dictionary list and element toolbox expose font settings, placeholders, shapes and supported barcode types. The canvas is not a pixel-perfect PDF renderer.
 
 ## 5. Responsive behaviour
 
@@ -155,6 +160,6 @@ R14: sentence case ("Save as", not "Save As"); verbs for commands ("Preview PDF"
 | R15 | The designer edits the Core model directly; it never has its own copy of the file format. | Review |
 | R16 | Dark theme: add a second dictionary with the same keys — views must not need changes (that is what R1 buys). | Roadmap |
 
-## 10. Out of scope for v1
+## 10. Out of scope and rendering notes
 
-Dark theme (R16), right-to-left UI, icon set, TrueType/Unicode text editing (the engine currently draws the 14 standard PDF fonts with Latin text).
+Dark theme (R16), right-to-left application chrome and a custom icon set remain out of scope. Report text can use embedded TrueType-outline fonts and script shaping, but the designer canvas uses WPF font rendering and may substitute fonts; always inspect the PDF for final layout. CFF/CFF2 fonts, underline/strikeout and OpenType mark positioning are not currently supported by the PDF text pipeline.

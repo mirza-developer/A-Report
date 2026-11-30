@@ -159,19 +159,22 @@ public sealed partial class StimulsoftImporter
 
         foreach (var component in ordered.Where(c => IsBand(TypeOf(c))))
         {
+            if (!string.IsNullOrEmpty(Text(component, "Conditions")))
+                state.Warn($"Band '{Text(component, "Name")}' has conditional formatting, which is not imported.");
+
             switch (TypeOf(component))
             {
                 case "PageHeaderBand":
-                    design.PageHeader = ImportBand(component, state);
+                    ImportSingletonBand(design, component, state, "page header");
                     break;
                 case "PageFooterBand":
-                    design.PageFooter = ImportBand(component, state);
+                    ImportSingletonBand(design, component, state, "page footer");
                     break;
                 case "ReportTitleBand":
-                    design.ReportHeader = ImportBand(component, state);
+                    ImportSingletonBand(design, component, state, "report header");
                     break;
                 case "ReportSummaryBand":
-                    design.ReportFooter = ImportBand(component, state);
+                    ImportSingletonBand(design, component, state, "report footer");
                     break;
                 case "HeaderBand" or "ColumnHeaderBand":
                     pendingHeaders.Add(component);
@@ -184,8 +187,13 @@ public sealed partial class StimulsoftImporter
                 case "FooterBand" or "ColumnFooterBand":
                     if (lastRepeater is null)
                     {
-                        state.Warn($"Footer band '{Text(component, "Name")}' has no data band before it and became the report footer.");
-                        design.ReportFooter ??= ImportBand(component, state);
+                        if (design.ReportFooter is null)
+                        {
+                            state.Warn($"Footer band '{Text(component, "Name")}' has no data band before it and became the report footer.");
+                            design.ReportFooter = ImportBand(component, state);
+                        }
+                        else
+                            state.Warn($"Footer band '{Text(component, "Name")}' has no data band before it and was skipped because a report footer already exists.");
                     }
                     else AppendFooter(lastRepeater, component, state);
                     break;
@@ -200,6 +208,31 @@ public sealed partial class StimulsoftImporter
 
     private static bool IsBand(string type) =>
         type.EndsWith("Band", StringComparison.Ordinal);
+
+    private void ImportSingletonBand(ReportDesign design, XElement source, State state, string title)
+    {
+        Band? existing = title switch
+        {
+            "page header" => design.PageHeader,
+            "page footer" => design.PageFooter,
+            "report header" => design.ReportHeader,
+            _ => design.ReportFooter,
+        };
+        if (existing is not null)
+        {
+            state.Warn($"Multiple {title} bands were found; '{Text(source, "Name")}' and its contents were skipped because A-Report supports one {title} band.");
+            return;
+        }
+
+        var imported = ImportBand(source, state);
+        switch (title)
+        {
+            case "page header": design.PageHeader = imported; break;
+            case "page footer": design.PageFooter = imported; break;
+            case "report header": design.ReportHeader = imported; break;
+            default: design.ReportFooter = imported; break;
+        }
+    }
 
     private Band ImportBand(XElement band, State state)
     {
@@ -285,6 +318,8 @@ public sealed partial class StimulsoftImporter
     {
         string type = TypeOf(c);
         string name = Text(c, "Name") ?? c.Name.LocalName;
+        if (type != "Text" && !string.IsNullOrEmpty(Text(c, "Conditions")))
+            state.Warn($"Component '{name}' has conditional formatting, which is not imported.");
         var rect = RectOf(c, state);
         double x = Round(offsetX + rect.X), y = Round(offsetY + rect.Y);
 
@@ -356,7 +391,7 @@ public sealed partial class StimulsoftImporter
         string? format = TextFormatOf(c, state);
         text.Text = ConvertExpressions(expression, state, format);
 
-        ApplyFont(text, Text(c, "Font"));
+        ApplyFont(text, Text(c, "Font"), name, state);
         text.Color = ColorHex(Text(c, "TextBrush")) ?? "#000000";
         text.FillColor = ColorHex(Text(c, "Brush"));
         text.HorizontalAlignment = Text(c, "HorAlignment") switch { "Center" => HAlign.Center, "Right" => HAlign.Right, _ => HAlign.Left };
@@ -388,7 +423,7 @@ public sealed partial class StimulsoftImporter
         return text;
     }
 
-    private static void ApplyFont(TextElement text, string? font)
+    private static void ApplyFont(TextElement text, string? font, string elementName, State state)
     {
         if (string.IsNullOrWhiteSpace(font)) return;
         var parts = font.Split(',').Select(p => p.Trim()).ToList();
@@ -408,7 +443,10 @@ public sealed partial class StimulsoftImporter
         foreach (var style in parts.Skip(2).SelectMany(p => p.Split(['!', ' '], StringSplitOptions.RemoveEmptyEntries)))
         {
             if (style.Equals("Bold", StringComparison.OrdinalIgnoreCase)) text.Bold = true;
-            if (style.Equals("Italic", StringComparison.OrdinalIgnoreCase)) text.Italic = true;
+            else if (style.Equals("Italic", StringComparison.OrdinalIgnoreCase)) text.Italic = true;
+            else if (style.Contains("Underline", StringComparison.OrdinalIgnoreCase)
+                || style.Contains("Strike", StringComparison.OrdinalIgnoreCase))
+                state.Warn($"Text '{elementName}' uses {style} font decoration, which is not supported and was omitted.");
         }
     }
 

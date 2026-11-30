@@ -87,6 +87,16 @@ public class StimulsoftImporterTests
         Assert.Contains(_importer.Import(xml).Messages, m => m.Severity == ImportSeverity.Warning && m.Text.Contains("2 pages"));
     }
 
+    [Fact]
+    public void Duplicate_singleton_bands_are_reported_instead_of_silently_overwritten()
+    {
+        var first = Band("PageHeaderBand", "Header1", "0,0,7.49,0.5", TextComponent("Text1", "0,0,2,0.3", "first"));
+        var second = Band("PageHeaderBand", "Header2", "0,0.5,7.49,0.5", TextComponent("Text2", "0,0,2,0.3", "second"));
+        var result = _importer.Import(Mrt(first + second));
+        Assert.Contains(result.Messages, m => m.Severity == ImportSeverity.Warning && m.Text.Contains("Multiple page header bands"));
+        Assert.Equal("first", Assert.IsType<TextElement>(Assert.Single(result.Design.PageHeader!.Elements)).Text);
+    }
+
     // ---------- text ----------
 
     [Fact]
@@ -100,6 +110,14 @@ public class StimulsoftImporterTests
         Assert.Equal(("#4A4A4A", "#F2F2F2"), (t.Color, t.FillColor));
         Assert.Equal((HAlign.Center, VAlign.Bottom, true, true), (t.HorizontalAlignment, t.VerticalAlignment, t.CanGrow, t.GrowToHeight));
         Assert.True(t.WordWrap);   // a growing text must wrap
+    }
+
+    [Fact]
+    public void Unsupported_font_decorations_are_reported()
+    {
+        var result = _importer.Import(Mrt(Band("PageHeaderBand", "Header", "0,0,7.49,0.5",
+            TextComponent("Decorated", "0,0,2,0.3", "text", "<Font>Tahoma,10,Underline,Strikeout</Font>"))));
+        Assert.Equal(2, result.Messages.Count(m => m.Severity == ImportSeverity.Warning && m.Text.Contains("font decoration")));
     }
 
     [Fact]
@@ -192,6 +210,14 @@ public class StimulsoftImporterTests
         Assert.Equal("Total {{Price * Qty}} now", text.Text);                    // shown literally, not evaluated
         Assert.Contains(result.Messages, m => m.Severity == ImportSeverity.Warning && m.Text.Contains("Price * Qty"));
         Assert.True(result.HasWarnings);
+    }
+
+    [Fact]
+    public void Conditional_formatting_on_a_band_is_reported()
+    {
+        var band = Band("PageHeaderBand", "Header", "0,0,7.49,0.5", "", "<Conditions>some-condition</Conditions>");
+        var result = _importer.Import(Mrt(band));
+        Assert.Contains(result.Messages, m => m.Severity == ImportSeverity.Warning && m.Text.Contains("Band 'Header'") && m.Text.Contains("conditional formatting"));
     }
 
     [Fact]
@@ -293,6 +319,12 @@ public class StimulsoftImporterTests
         var orphanFooter = _importer.Import(Mrt(Band("FooterBand", "FooterBand1", "0,9,7.49,0.3", TextComponent("F", "0,0,1,0.3", "x"))));
         Assert.NotNull(orphanFooter.Design.ReportFooter);
         Assert.True(orphanFooter.HasWarnings);
+
+        var existingFooter = Band("ReportSummaryBand", "Summary", "0,9,7.49,0.3", TextComponent("SummaryText", "0,0,1,0.3", "summary"));
+        var skippedFooter = Band("FooterBand", "Orphan", "0,9.3,7.49,0.3", TextComponent("OrphanText", "0,0,1,0.3", "orphan"));
+        var withBoth = _importer.Import(Mrt(existingFooter + skippedFooter));
+        Assert.Contains(withBoth.Messages, m => m.Severity == ImportSeverity.Warning && m.Text.Contains("was skipped because a report footer already exists"));
+        Assert.Equal("summary", Assert.IsType<TextElement>(Assert.Single(withBoth.Design.ReportFooter!.Elements)).Text);
     }
 
     // ---------- other components ----------
