@@ -70,10 +70,17 @@ jobs:
 
       - name: Trust the pinned MSIX signing certificate on the runner
         shell: pwsh
+        timeout-minutes: 2
         env:
           MSIX_CERTIFICATE: ${{ secrets.MSIX_CERTIFICATE }}
           MSIX_CERTIFICATE_PASSWORD: ${{ secrets.MSIX_CERTIFICATE_PASSWORD }}
         run: |
+          $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
+          $principal = [System.Security.Principal.WindowsPrincipal]::new($identity)
+          if (-not $principal.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            throw 'Adding the pinned certificate to LocalMachine Root requires an administrator on an ephemeral GitHub-hosted runner.'
+          }
+          Write-Host 'Loading and checking the signing certificate.'
           $pfx = [Convert]::FromBase64String($env:MSIX_CERTIFICATE)
           $cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
             $pfx, $env:MSIX_CERTIFICATE_PASSWORD,
@@ -85,10 +92,12 @@ jobs:
               throw 'The signing certificate does not match the expected SHA-256 fingerprint.'
             }
             $publicCert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new($cert.RawData)
-            $store = [System.Security.Cryptography.X509Certificates.X509Store]::new('Root', 'CurrentUser')
+            $store = [System.Security.Cryptography.X509Certificates.X509Store]::new('Root', 'LocalMachine')
             try {
+              Write-Host 'Adding the pinned public certificate to the runner machine root store.'
               $store.Open('ReadWrite')
               $store.Add($publicCert)
+              Write-Host 'The pinned certificate was added to the runner machine root store.'
             }
             finally {
               $store.Close()
