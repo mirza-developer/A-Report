@@ -68,6 +68,37 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path publish\designer\* -DestinationPath artifacts\AReport.Designer-${{ steps.version.outputs.value }}-win-x64.zip
 
+      - name: Trust the pinned MSIX signing certificate on the runner
+        shell: pwsh
+        env:
+          MSIX_CERTIFICATE: ${{ secrets.MSIX_CERTIFICATE }}
+          MSIX_CERTIFICATE_PASSWORD: ${{ secrets.MSIX_CERTIFICATE_PASSWORD }}
+        run: |
+          $pfx = [Convert]::FromBase64String($env:MSIX_CERTIFICATE)
+          $cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
+            $pfx, $env:MSIX_CERTIFICATE_PASSWORD,
+            [System.Security.Cryptography.X509Certificates.X509KeyStorageFlags]::EphemeralKeySet
+          )
+          try {
+            $expected = 'B8A393B5D834427049EF334E01A05685153456634B2328EC3C35BCC4F9FACE6E'
+            if ($cert.GetCertHashString([System.Security.Cryptography.HashAlgorithmName]::SHA256) -ne $expected) {
+              throw 'The signing certificate does not match the expected SHA-256 fingerprint.'
+            }
+            $publicCert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new($cert.RawData)
+            $store = [System.Security.Cryptography.X509Certificates.X509Store]::new('Root', 'CurrentUser')
+            try {
+              $store.Open('ReadWrite')
+              $store.Add($publicCert)
+            }
+            finally {
+              $store.Close()
+              $publicCert.Dispose()
+            }
+          }
+          finally {
+            $cert.Dispose()
+          }
+
       - name: Package and sign the designer MSIX
         shell: pwsh
         env:

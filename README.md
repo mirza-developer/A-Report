@@ -138,7 +138,9 @@ Configure these repository secrets before pushing:
 
 The publish job grants `id-token: write` and runs `NuGet/login@v1` immediately before pushing the packages. The action exchanges GitHub's OIDC token for a temporary NuGet API key valid for one hour, shared by both push steps. No `NUGET_API_KEY` repository secret is used; remove the old secret and revoke its long-lived key if it is no longer needed elsewhere.
 
-The signing certificate must be valid and trusted by the Windows runner and by users installing the MSIX; the manifest publisher is taken from its subject. SignTool uses the DigiCert timestamp service. Configure repository Actions permissions to allow creating releases and requesting OIDC tokens, and ensure the generated versions are available on nuget.org. The ZIP does not require the .NET runtime to be installed separately.
+The workflow trusts the public certificate from the PFX on the GitHub-hosted runner only after checking its pinned SHA-256 fingerprint. The pin is for the self-signed certificate generated for this repository; when replacing or renewing it, independently verify and update the fingerprint in `release.yml` along with the secrets. Do not use this runner trust step unchanged on a persistent self-hosted runner.
+
+Runner trust does **not** make the MSIX trusted on users' computers. Users must separately trust the verified public certificate before installing a self-signed MSIX; the self-contained ZIP does not require that or a separate .NET runtime. For public distribution, a publicly trusted code-signing certificate is preferable. The signing certificate must be valid; the manifest publisher is taken from its subject. SignTool uses the DigiCert timestamp service. Configure repository Actions permissions to allow creating releases and requesting OIDC tokens, and ensure the generated versions are available on nuget.org.
 
 ## Design
 
