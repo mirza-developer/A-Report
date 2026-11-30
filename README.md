@@ -118,9 +118,9 @@ For contributors and agents: [architecture and code map](ARCHITECTURE.md), [form
 
 ## Automated releases
 
-Every push to `master` builds and tests the solution, publishes `AReport.Core` and `AReport.Blazor` to nuget.org, and creates a GitHub release with a self-contained Windows x64 designer ZIP and a signed x64 MSIX installer. The NuGet packages and symbol packages are also attached to the release. Tag pushes alone do not start this workflow.
+Every push to `master` builds and tests the solution, publishes `AReport.Core` and `AReport.Blazor` to nuget.org, and creates a GitHub release with a self-contained Windows x64 designer ZIP and an Inno Setup EXE installer. NuGet packages and symbols are not attached to GitHub releases. Tag pushes alone do not start this workflow.
 
-The version is `<major>.<minor>.<workflow run number>`, using the major and minor components of `VersionPrefix` in `src/Directory.Build.props`. The release tag is `v<version>` and the MSIX version is `<version>.0`. Each run number must fit in an MSIX version component (at most 65535); change the versioning scheme before that limit. Existing NuGet versions and release tags must not collide with generated versions. Publishing is not atomic: if one package has already been published when a later step fails, resolve the partial release before retrying; NuGet versions cannot be overwritten.
+The version is `<major>.<minor>.<workflow run number>`, using the major and minor components of `VersionPrefix` in `src/Directory.Build.props`; the release tag is `v<version>`. Each component must fit in a .NET assembly version component (at most 65534); change the versioning scheme before that limit. Existing NuGet versions and release tags must not collide with generated versions. Publishing is not atomic: if one package has already been published when a later step fails, resolve the partial release before retrying; NuGet versions cannot be overwritten.
 
 NuGet publishing uses [Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing), not a stored API key. On nuget.org, open **Trusted Publishing** and add a GitHub policy with:
 
@@ -130,17 +130,9 @@ NuGet publishing uses [Trusted Publishing](https://learn.microsoft.com/en-us/nug
 * **Environment:** leave empty; this workflow does not use a GitHub environment.
 * **Policy owner and scopes:** select the user or organization owning the packages and allow publishing both `AReport.Core` and `AReport.Blazor`, including new packages if this is their first publication.
 
-Configure these repository secrets before pushing:
+Configure the `NUGET_USER` repository secret with your nuget.org username (profile name), not your email address. The publish job grants `id-token: write` and runs `NuGet/login@v1` immediately before pushing the packages. The action exchanges GitHub's OIDC token for a temporary NuGet API key valid for one hour, shared by both push steps. No `NUGET_API_KEY` repository secret is used; remove the old secret and revoke its long-lived key if it is no longer needed elsewhere.
 
-* `NUGET_USER`: your nuget.org username (profile name), not your email address.
-* `MSIX_CERTIFICATE`: the Base64-encoded contents of a password-protected PFX containing the MSIX code-signing certificate and private key.
-* `MSIX_CERTIFICATE_PASSWORD`: the PFX password.
-
-The publish job grants `id-token: write` and runs `NuGet/login@v1` immediately before pushing the packages. The action exchanges GitHub's OIDC token for a temporary NuGet API key valid for one hour, shared by both push steps. No `NUGET_API_KEY` repository secret is used; remove the old secret and revoke its long-lived key if it is no longer needed elsewhere.
-
-The workflow checks the PFX certificate against a pinned SHA-256 fingerprint, then trusts its public certificate in the GitHub-hosted Windows runner's machine root store. This requires administrator access and is intended only for the disposable GitHub-hosted runner: it makes that certificate a machine-wide trust anchor until the runner is discarded. Do not use this step unchanged on a persistent self-hosted runner. The pin is for the self-signed certificate generated for this repository; when replacing or renewing it, independently verify and update the fingerprint in `release.yml` along with the secrets. The step has a two-minute timeout and logs its progress if certificate installation stalls.
-
-Runner trust does **not** make the MSIX trusted on users' computers. Users must separately trust the verified public certificate before installing a self-signed MSIX; the self-contained ZIP does not require that or a separate .NET runtime. For public distribution, a publicly trusted code-signing certificate is preferable. The signing certificate must be valid; the manifest publisher is taken from its subject. SignTool uses the DigiCert timestamp service. Configure repository Actions permissions to allow creating releases and requesting OIDC tokens, and ensure the generated versions are available on nuget.org.
+The Windows GitHub-hosted runner must have Inno Setup 6 installed. The EXE installs per user, creates a Start menu shortcut and supports uninstall; both it and the ZIP include the .NET runtime. The EXE is unsigned and does not require installing a certificate, but Windows SmartScreen or organizational security policies may warn about or block it. The former MSIX signing secrets are no longer used and can be removed if not needed elsewhere. Configure repository Actions permissions to allow creating releases and requesting OIDC tokens, and ensure the generated versions are available on nuget.org.
 
 ## Design
 
