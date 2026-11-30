@@ -3,10 +3,20 @@
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
     <File Path="global.json" />
-    <File Path="README.md" />
-    <File Path="DESIGN.md" />
+  </Folder>
+  <Folder Name="/Solution Items/Docs/">
+    <File Path="AGENTS.md" />
+    <File Path="ARCHITECTURE.md" />
+    <File Path="ART_FORMAT.md" />
     <File Path="CHANGELOG.md" />
+    <File Path="DESIGN.md" />
+    <File Path="README.md" />
     <File Path="STATUS.md" />
+    <File Path="TESTING.md" />
+  </Folder>
+  <Folder Name="/Solution Items/Github/">
+    <File Path=".github/workflows/ci.yml" />
+    <File Path=".github/workflows/release.yml" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/AReport.Blazor/AReport.Blazor.csproj" />
