@@ -1,5 +1,7 @@
 # Round 2 implementation and verification status
 
+This is a record of the last reported local verification, not a live CI result or a guarantee about later changes. For reproducible checks and a manual smoke-test checklist, see [TESTING.md](TESTING.md).
+
 ## Implemented and verified
 
 | Area | Result |
@@ -37,3 +39,10 @@ The importer supports a defined subset; “no warnings” means only that the im
 * The repository does not contain the referenced 26-report `.mrt` corpus, so those reports were not rerun here. The real Stimulsoft renderer was also unavailable; visual comparison against it remains unverified.
 * The WPF app and dialogs were compiled, but an interactive visual/usability check at the documented window breakpoints remains outstanding. The canvas is a WPF design preview, not a pixel-identical PDF renderer.
 * The GitHub CI/release workflows were not triggered from this workspace. The Windows solution tests above include Blazor tests, but do not validate the remote workflow environment.
+
+## Suggested next steps
+
+1. Run the designer smoke test in [TESTING.md](TESTING.md#interactive-windows-designer-smoke-test) and fix any confirmed usability or layout defects.
+2. With permission and appropriate data handling, obtain the report corpus and representative inputs; import and compare exported PDFs with Stimulsoft, recording warnings and visual differences.
+3. Verify CI on a pull request or push and inspect its artifacts. Treat the tag-triggered release workflow as a publishing operation, not a harmless test.
+4. Decide whether the listed font and import exclusions are acceptable or need separately scoped implementations and regression tests.

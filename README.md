@@ -6,6 +6,7 @@ Design reports in a Windows app, render them to PDF inside your .NET 9 / Blazor 
 |---|---|
 | **`AReport.Core`** (NuGet) | Loads `.art` report files, binds your data, paginates tables and writes PDF. No third-party dependencies. |
 | **`AReport.Blazor`** (NuGet) | `AddAReport()` for DI, a `<ReportViewer>` component and a browser download helper for Blazor Server. |
+| **`AReport.Designer.ViewModels`** | Platform-independent designer state, commands, editing and undo/redo. |
 | **`AReport.Designer`** | Windows (WPF) designer that creates and edits `.art` files. Follows [DESIGN.md](DESIGN.md). |
 
 ```
@@ -73,7 +74,7 @@ What changes: report files are `.art` (made with the designer) instead of Stimul
 
 ## The `.art` format
 
-UTF-8 JSON, every length in millimetres, versioned (`"format": "art"`, `"schemaVersion": 1`). See [`samples/reports/invoice.art`](samples/reports/invoice.art).
+UTF-8 JSON, with geometry in millimetres. The current version is `"schemaVersion": 2`; version 1 files also load, and saving writes version 2. See the [format reference](ART_FORMAT.md) and [`samples/reports/invoice.art`](samples/reports/invoice.art).
 
 | Element | Notes |
 |---|---|
@@ -84,13 +85,13 @@ UTF-8 JSON, every length in millimetres, versioned (`"format": "art"`, `"schemaV
 | `repeater` | Data-band header, repeating row and optional footer; rows grow and flow across pages |
 | `barcode` | QR, Data Matrix or Code 128 with placeholder content |
 
-Any element can set `repeatOnEveryPage` (headers, footers, watermarks); otherwise it appears on the first page.
+Ordinary body elements can set `repeatOnEveryPage` for page-level headers, footers or watermarks. Flowing tables and repeaters paginate their rows instead; ordinary body content below a flow element can move to a later page with it.
 
-**Placeholders:** `{Name}`, `{Customer.Address.City}`, `{Total:N2}`, `{Now:yyyy-MM-dd}`, `{PageNumber}`, `{PageCount}`; `{{` and `}}` are literal braces. The first segment is looked up as a built-in, then a variable, then the first row of a data source. Unresolved placeholders render empty and add a warning (set `StrictBindings` to make them throw).
+**Placeholders:** `{Name}`, `{Customer.Address.City}`, `{Total:N2}`, `{Now:yyyy-MM-dd}`, `{PageNumber}`, `{PageCount}`; `{{` and `}}` are literal braces. Inside a repeater, current-row fields take precedence over variables. Outside a row, lookup includes built-ins, variables and the first row of a named data source. Unresolved placeholders render empty and add a warning (set `StrictBindings` to make them throw). See [binding rules](ART_FORMAT.md#templates-and-binding) for aggregates and precedence.
 
 **Layout rules worth knowing**
-* Tables grow with the data and continue on following pages from the top margin. They stop at the **bottom margin**, so put footers *inside the margin* (see the sample: bottom margin 24 mm, footer at 277 mm).
-* Use one growing table per report; content below it should be a repeating footer.
+* Tables and data bands flow into subsequent pages within the printable area, reserving space for page bands. A report footer follows the content; a page footer repeats at the bottom of each page.
+* Content below a growing table or repeater can move down with it; preview reports with representative data and check pagination.
 * Text that does not fit its box is clipped and reported as a warning.
 
 ## Limitations
@@ -112,6 +113,8 @@ dotnet test  A-Report.slnx          # the designer needs Windows to build
 * `tests/AReport.Core.Tests` – model, serializer, binding, layout, PDF structure (every xref offset is verified), services, the sample report and the design-system rules.
 * `tests/AReport.Designer.Tests` – the designer's view-model (undo/redo, drag, property editing, files, preview) without any UI.
 * `tests/AReport.Blazor.Tests` – DI registration.
+
+For contributors and agents: [architecture and code map](ARCHITECTURE.md), [format reference](ART_FORMAT.md), [testing and handoff](TESTING.md), [designer rules](DESIGN.md), and [current status](STATUS.md). These documents are guides; the source and tests remain authoritative.
 
 ## Publishing to NuGet
 
