@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:AReport.Designer.Views"
         Title="Dictionary" Width="820" Height="520" MinWidth="560" MinHeight="380"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource Brush.Background}">
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource Brush.Background}" Foreground="{DynamicResource Brush.TextPrimary}" FontFamily="{DynamicResource Font.Family}">
     <Grid Margin="{StaticResource Inset.4}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

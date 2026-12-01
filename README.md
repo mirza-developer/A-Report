@@ -111,7 +111,7 @@ dotnet test  A-Report.slnx          # the designer needs Windows to build
 ```
 
 * `tests/AReport.Core.Tests` – model, serializer, binding, layout, PDF structure (every xref offset is verified), services, the sample report and the design-system rules.
-* `tests/AReport.Designer.Tests` – the designer's view-model (undo/redo, drag, property editing, files, preview) without any UI.
+* `tests/AReport.Designer.Tests` – the designer's view-model (undo/redo, drag, property editing, files, preview, theme choice, welcome card and hints) without any UI.
 * `tests/AReport.Blazor.Tests` – DI registration.
 
 For contributors and agents: [architecture and code map](ARCHITECTURE.md), [format reference](ART_FORMAT.md), [testing and handoff](TESTING.md), [designer rules](DESIGN.md), and [current status](STATUS.md). These documents are guides; the source and tests remain authoritative.

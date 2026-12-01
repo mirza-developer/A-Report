@@ -83,8 +83,8 @@ public sealed class DesignSurface : FrameworkElement
         var pageRect = new Rect(pad, pad, page.WidthMm * scale, page.HeightMm * scale);
 
         var shadowOffset = (double)FindResource("Space.1") / 2;
-        dc.DrawRectangle(Res("Brush.Border"), null, new Rect(pageRect.X + shadowOffset, pageRect.Y + shadowOffset, pageRect.Width, pageRect.Height));
-        dc.DrawRectangle(Res("Brush.Surface"), new Pen(Res("Brush.BorderStrong"), 1), pageRect);
+        dc.DrawRectangle(Res("Brush.PageShadow"), null, new Rect(pageRect.X + shadowOffset, pageRect.Y + shadowOffset, pageRect.Width, pageRect.Height));
+        dc.DrawRectangle(Res("Brush.Page"), new Pen(Res("Brush.PageBorder"), 1), pageRect);
 
         var guide = new Pen(Res("Brush.Guide"), 1) { DashStyle = DashStyles.Dash };
         dc.DrawRectangle(null, guide, new Rect(
@@ -126,9 +126,9 @@ public sealed class DesignSurface : FrameworkElement
             var rect = new Rect(Padding + bounds.X * Scale, Padding + bounds.Y * Scale,
                 Math.Max(0, bounds.Width) * Scale, Math.Max(0, bounds.Height) * Scale);
             var outline = new Pen(Res("Brush.Guide"), 1) { DashStyle = DashStyles.Dash };
-            dc.DrawRectangle(Res("Brush.Background"), outline, rect);
+            dc.DrawRectangle(Res("Brush.PageMuted"), outline, rect);
             DrawText(dc, new Container(section).Title, "Helvetica", CaptionSizePt, true, false,
-                Res("Brush.TextSecondary"), new Rect(rect.X + Scale, rect.Y, Math.Max(1, rect.Width - 2 * Scale),
+                Res("Brush.PageTextSecondary"), new Rect(rect.X + Scale, rect.Y, Math.Max(1, rect.Width - 2 * Scale),
                     Math.Min(rect.Height, (double)FindResource("Font.Size.Caption") * (_vm?.Zoom ?? 1))),
                 HAlign.Left, VAlign.Top, false);
         }
@@ -145,7 +145,7 @@ public sealed class DesignSurface : FrameworkElement
                 break;
 
             case LineElement l:
-                dc.DrawLine(Stroke(l.StrokeColor, l.StrokeWidthMm) ?? new Pen(Res("Brush.TextPrimary"), 1), rect.TopLeft, rect.BottomRight);
+                dc.DrawLine(Stroke(l.StrokeColor, l.StrokeWidthMm) ?? new Pen(Res("Brush.PageText"), 1), rect.TopLeft, rect.BottomRight);
                 break;
 
             case TextElement t:
@@ -165,10 +165,10 @@ public sealed class DesignSurface : FrameworkElement
                 break;
 
             case RepeaterElement repeater:
-                var bandPen = new Pen(Res("Brush.BorderStrong"), 1) { DashStyle = DashStyles.Dash };
-                dc.DrawRectangle(Res("Brush.Background"), bandPen, rect);
+                var bandPen = new Pen(Res("Brush.PageBorder"), 1) { DashStyle = DashStyles.Dash };
+                dc.DrawRectangle(Res("Brush.PageMuted"), bandPen, rect);
                 DrawText(dc, $"Data band · {repeater.DataSource}", "Helvetica", CaptionSizePt, true, false,
-                    Res("Brush.TextSecondary"), rect, HAlign.Left, VAlign.Top, false);
+                    Res("Brush.PageTextSecondary"), rect, HAlign.Left, VAlign.Top, false);
                 break;
 
             case ShapeElement shape:
@@ -215,13 +215,13 @@ public sealed class DesignSurface : FrameworkElement
         var bitmap = LoadBitmap(element);
         if (bitmap is null)
         {
-            var dash = new Pen(Res("Brush.BorderStrong"), 1) { DashStyle = DashStyles.Dash };
-            dc.DrawRectangle(Res("Brush.Background"), dash, rect);
+            var dash = new Pen(Res("Brush.PageBorder"), 1) { DashStyle = DashStyles.Dash };
+            dc.DrawRectangle(Res("Brush.PageMuted"), dash, rect);
             dc.DrawLine(dash, rect.TopLeft, rect.BottomRight);
             dc.DrawLine(dash, rect.TopRight, rect.BottomLeft);
             dc.PushClip(new RectangleGeometry(rect));
             DrawText(dc, string.IsNullOrWhiteSpace(element.ImageKey) ? "Image" : "Image: " + element.ImageKey, "Helvetica", CaptionSizePt, false, false,
-                Res("Brush.TextSecondary"), rect, HAlign.Center, VAlign.Middle, true);
+                Res("Brush.PageTextSecondary"), rect, HAlign.Center, VAlign.Middle, true);
             dc.Pop();
             return;
         }
@@ -249,11 +249,11 @@ public sealed class DesignSurface : FrameworkElement
         double totalWeight = table.Columns.Sum(c => Math.Max(0, c.Weight));
         if (totalWeight <= 0 || table.Columns.Count == 0)
         {
-            dc.DrawRectangle(null, new Pen(Res("Brush.BorderStrong"), 1), rect);
+            dc.DrawRectangle(null, new Pen(Res("Brush.PageBorder"), 1), rect);
             return;
         }
 
-        var grid = Stroke(table.GridColor, 0.2) ?? new Pen(Res("Brush.BorderStrong"), 1);
+        var grid = Stroke(table.GridColor, 0.2) ?? new Pen(Res("Brush.PageBorder"), 1);
         double headerH = table.HeaderHeightMm * Scale, rowH = Math.Max(1, table.RowHeightMm * Scale);
         int rows = (int)Math.Clamp(Math.Floor((rect.Height - headerH) / rowH), 0, 30);
 
@@ -272,7 +272,7 @@ public sealed class DesignSurface : FrameworkElement
                 var cell = new Rect(x, rect.Y + headerH + r * rowH, w, rowH);
                 dc.DrawRectangle(r % 2 == 1 ? Optional(table.ZebraColor) : null, grid, cell);
                 dc.PushClip(new RectangleGeometry(cell));
-                DrawText(dc, "{" + column.Binding + "}", table.FontFamily, table.FontSize, false, false, Res("Brush.TextSecondary"), cell, column.Alignment, VAlign.Middle, false);
+                DrawText(dc, "{" + column.Binding + "}", table.FontFamily, table.FontSize, false, false, Res("Brush.PageTextSecondary"), cell, column.Alignment, VAlign.Middle, false);
                 dc.Pop();
             }
             x += w;
@@ -353,7 +353,7 @@ public sealed class DesignSurface : FrameworkElement
             return;
         }
 
-        dc.DrawRectangle(Optional(barcode.BackColor) ?? Res("Brush.Surface"), null, rect);
+        dc.DrawRectangle(Optional(barcode.BackColor) ?? Res("Brush.Page"), null, rect);
         double moduleWidth, moduleHeight, left, top;
         if (matrix.Rows == 1)
         {
@@ -377,10 +377,10 @@ public sealed class DesignSurface : FrameworkElement
 
     private void DrawBarcodePlaceholder(DrawingContext dc, BarcodeElement barcode, Rect rect)
     {
-        var pen = new Pen(Res("Brush.BorderStrong"), 1) { DashStyle = DashStyles.Dash };
-        dc.DrawRectangle(Res("Brush.Background"), pen, rect);
+        var pen = new Pen(Res("Brush.PageBorder"), 1) { DashStyle = DashStyles.Dash };
+        dc.DrawRectangle(Res("Brush.PageMuted"), pen, rect);
         DrawText(dc, $"{barcode.Symbology} barcode · set content", "Helvetica", CaptionSizePt, false, false,
-            Res("Brush.TextSecondary"), rect, HAlign.Center, VAlign.Middle, true);
+            Res("Brush.PageTextSecondary"), rect, HAlign.Center, VAlign.Middle, true);
     }
 
     private void DrawSelection(DrawingContext dc, ReportElement element)
@@ -429,7 +429,7 @@ public sealed class DesignSurface : FrameworkElement
         };
     }
 
-    private Brush Color(string? hex) => Optional(hex) ?? Res("Brush.TextPrimary");
+    private Brush Color(string? hex) => Optional(hex) ?? Res("Brush.PageText");
 
     private Brush? Optional(string? hex)
     {

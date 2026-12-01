@@ -1,0 +1,62 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Colour tokens, dark theme. Both theme files define exactly the same keys (DESIGN.md R16). Brushes are defined next to their colours so a theme swap replaces both. -->
+
+    <Color x:Key="Color.Primary">#5B8DEF</Color>
+    <Color x:Key="Color.PrimaryHover">#7AA2F3</Color>
+    <Color x:Key="Color.PrimaryPressed">#6A98F0</Color>
+    <Color x:Key="Color.Accent">#F0705E</Color>
+    <Color x:Key="Color.Selection">#60A5FA</Color>
+    <Color x:Key="Color.Background">#1F2329</Color>
+    <Color x:Key="Color.Surface">#2A2F37</Color>
+    <Color x:Key="Color.Canvas">#14171B</Color>
+    <Color x:Key="Color.Border">#3A414B</Color>
+    <Color x:Key="Color.BorderStrong">#7C8796</Color>
+    <Color x:Key="Color.TextPrimary">#E8EAED</Color>
+    <Color x:Key="Color.TextSecondary">#B4BAC4</Color>
+    <Color x:Key="Color.TextDisabled">#6B7380</Color>
+    <Color x:Key="Color.TextOnPrimary">#0B1220</Color>
+    <Color x:Key="Color.Danger">#F87171</Color>
+    <Color x:Key="Color.Success">#4ADE80</Color>
+    <Color x:Key="Color.Warning">#FBBF24</Color>
+    <Color x:Key="Color.Guide">#93C5FD</Color>
+    <Color x:Key="Color.Page">#FFFFFF</Color>
+    <Color x:Key="Color.PageText">#111827</Color>
+    <Color x:Key="Color.PageTextSecondary">#4B5563</Color>
+    <Color x:Key="Color.PageMuted">#F3F4F6</Color>
+    <Color x:Key="Color.PageBorder">#8A94A3</Color>
+    <Color x:Key="Color.PageShadow">#0A0C0F</Color>
+    <Color x:Key="Color.LogoTile">#1F3A5F</Color>
+    <Color x:Key="Color.LogoPage">#FFFFFF</Color>
+    <Color x:Key="Color.LogoFold">#C7D2E3</Color>
+    <Color x:Key="Color.LogoInk">#7C8FAD</Color>
+
+    <SolidColorBrush x:Key="Brush.Primary" Color="{StaticResource Color.Primary}" />
+    <SolidColorBrush x:Key="Brush.PrimaryHover" Color="{StaticResource Color.PrimaryHover}" />
+    <SolidColorBrush x:Key="Brush.PrimaryPressed" Color="{StaticResource Color.PrimaryPressed}" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}" />
+    <SolidColorBrush x:Key="Brush.Selection" Color="{StaticResource Color.Selection}" />
+    <SolidColorBrush x:Key="Brush.Background" Color="{StaticResource Color.Background}" />
+    <SolidColorBrush x:Key="Brush.Surface" Color="{StaticResource Color.Surface}" />
+    <SolidColorBrush x:Key="Brush.Canvas" Color="{StaticResource Color.Canvas}" />
+    <SolidColorBrush x:Key="Brush.Border" Color="{StaticResource Color.Border}" />
+    <SolidColorBrush x:Key="Brush.BorderStrong" Color="{StaticResource Color.BorderStrong}" />
+    <SolidColorBrush x:Key="Brush.TextPrimary" Color="{StaticResource Color.TextPrimary}" />
+    <SolidColorBrush x:Key="Brush.TextSecondary" Color="{StaticResource Color.TextSecondary}" />
+    <SolidColorBrush x:Key="Brush.TextDisabled" Color="{StaticResource Color.TextDisabled}" />
+    <SolidColorBrush x:Key="Brush.TextOnPrimary" Color="{StaticResource Color.TextOnPrimary}" />
+    <SolidColorBrush x:Key="Brush.Danger" Color="{StaticResource Color.Danger}" />
+    <SolidColorBrush x:Key="Brush.Success" Color="{StaticResource Color.Success}" />
+    <SolidColorBrush x:Key="Brush.Warning" Color="{StaticResource Color.Warning}" />
+    <SolidColorBrush x:Key="Brush.Guide" Color="{StaticResource Color.Guide}" />
+    <SolidColorBrush x:Key="Brush.Page" Color="{StaticResource Color.Page}" />
+    <SolidColorBrush x:Key="Brush.PageText" Color="{StaticResource Color.PageText}" />
+    <SolidColorBrush x:Key="Brush.PageTextSecondary" Color="{StaticResource Color.PageTextSecondary}" />
+    <SolidColorBrush x:Key="Brush.PageMuted" Color="{StaticResource Color.PageMuted}" />
+    <SolidColorBrush x:Key="Brush.PageBorder" Color="{StaticResource Color.PageBorder}" />
+    <SolidColorBrush x:Key="Brush.PageShadow" Color="{StaticResource Color.PageShadow}" />
+    <SolidColorBrush x:Key="Brush.LogoTile" Color="{StaticResource Color.LogoTile}" />
+    <SolidColorBrush x:Key="Brush.LogoPage" Color="{StaticResource Color.LogoPage}" />
+    <SolidColorBrush x:Key="Brush.LogoFold" Color="{StaticResource Color.LogoFold}" />
+    <SolidColorBrush x:Key="Brush.LogoInk" Color="{StaticResource Color.LogoInk}" />
+</ResourceDictionary>

@@ -4,7 +4,7 @@
         xmlns:local="clr-namespace:AReport.Designer.Views"
         Title="Table columns" Width="760" Height="420" MinWidth="520" MinHeight="320"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{DynamicResource Brush.Background}">
+        Background="{DynamicResource Brush.Background}" Foreground="{DynamicResource Brush.TextPrimary}" FontFamily="{DynamicResource Font.Family}">
     <Grid Margin="{StaticResource Inset.4}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
