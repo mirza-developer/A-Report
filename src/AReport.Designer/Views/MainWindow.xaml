@@ -386,6 +386,7 @@
         <!-- Status bar -->
         <Border Grid.Row="4" Background="{DynamicResource Brush.Background}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0">
             <DockPanel Margin="{StaticResource Inset.2}" LastChildFill="True">
+                <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}, Path=VersionText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="{StaticResource Inset.1}" />
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <TextBlock Text="{Binding UnsavedText}" Foreground="{DynamicResource Brush.Warning}" Style="{StaticResource Text.Caption}" Margin="{StaticResource Inset.1}" />
                     <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Text.Caption}" Margin="{StaticResource Inset.1}" />

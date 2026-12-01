@@ -57,21 +57,6 @@ ReportResult pdf = await reports.GenerateAsync("invoice", data);
 File.WriteAllBytes(pdf.FileName, pdf.Content);
 ```
 
-## Replacing the old `PdfExporter`
-
-`ReportExporter` has the same shape as the old `PdfExporter` (lists of key/value pairs, images as file paths, a `MemoryStream` back):
-
-```csharp
-// before                                          // after
-PdfExporter.WebRootPath = env.WebRootPath;         services.AddAReport(o => o.ReportsDirectory = Path.Combine(env.WebRootPath, "reports"));
-var pdf = new PdfExporter();                       // inject ReportExporter instead
-using var s = await pdf.DownloadPdf(               using var s = await exporter.DownloadPdf(
-    "invoice", "Invoice", dataSources, images, variables);   "invoice", "Invoice", dataSources, images, variables);
-```
-
-Same behaviour as before: a missing image file is skipped silently, an empty or invalid result is an error, `PrintReport` returns the same kind of stream.
-What changes: report files are `.art` (made with the designer) instead of Stimulsoft `.mrt`, and **no license key is needed**.
-
 ## The `.art` format
 
 UTF-8 JSON, with geometry in millimetres. The current version is `"schemaVersion": 2`; version 1 files also load, and saving writes version 2. See the [format reference](ART_FORMAT.md) and [`samples/reports/invoice.art`](samples/reports/invoice.art).
@@ -115,24 +100,6 @@ dotnet test  A-Report.slnx          # the designer needs Windows to build
 * `tests/AReport.Blazor.Tests` – DI registration.
 
 For contributors and agents: [architecture and code map](ARCHITECTURE.md), [format reference](ART_FORMAT.md), [testing and handoff](TESTING.md), [designer rules](DESIGN.md), and [current status](STATUS.md). These documents are guides; the source and tests remain authoritative.
-
-## Automated releases
-
-Every push to `master` builds and tests the solution, publishes `AReport.Core` and `AReport.Blazor` to nuget.org, and creates a GitHub release with a self-contained Windows x64 designer ZIP and an Inno Setup EXE installer. NuGet packages and symbols are not attached to GitHub releases. Tag pushes alone do not start this workflow.
-
-The version is `<major>.<minor>.<workflow run number>`, using the major and minor components of `VersionPrefix` in `src/Directory.Build.props`; the release tag is `v<version>`. Each component must fit in a .NET assembly version component (at most 65534); change the versioning scheme before that limit. Existing NuGet versions and release tags must not collide with generated versions. Publishing is not atomic: if one package has already been published when a later step fails, resolve the partial release before retrying; NuGet versions cannot be overwritten.
-
-NuGet publishing uses [Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing), not a stored API key. On nuget.org, open **Trusted Publishing** and add a GitHub policy with:
-
-* **Repository Owner:** `mirza-developer`
-* **Repository:** `A-Report`
-* **Workflow File:** `release.yml` (file name only, without `.github/workflows/`)
-* **Environment:** leave empty; this workflow does not use a GitHub environment.
-* **Policy owner and scopes:** select the user or organization owning the packages and allow publishing both `AReport.Core` and `AReport.Blazor`, including new packages if this is their first publication.
-
-Configure the `NUGET_USER` repository secret with your nuget.org username (profile name), not your email address. The publish job grants `id-token: write` and runs `NuGet/login@v1` immediately before pushing the packages. The action exchanges GitHub's OIDC token for a temporary NuGet API key valid for one hour, shared by both push steps. No `NUGET_API_KEY` repository secret is used; remove the old secret and revoke its long-lived key if it is no longer needed elsewhere.
-
-The Windows GitHub-hosted runner must have Inno Setup 6 installed. The EXE installs per user, creates a Start menu shortcut and supports uninstall; both it and the ZIP include the .NET runtime. The EXE is unsigned and does not require installing a certificate, but Windows SmartScreen or organizational security policies may warn about or block it. The former MSIX signing secrets are no longer used and can be removed if not needed elsewhere. Configure repository Actions permissions to allow creating releases and requesting OIDC tokens, and ensure the generated versions are available on nuget.org.
 
 ## Design
 

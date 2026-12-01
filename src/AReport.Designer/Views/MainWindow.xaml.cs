@@ -20,6 +20,8 @@ public partial class MainWindow : Window
     private bool _labelsHidden;
     private bool _layoutApplied;
 
+    public string VersionText => $"Version {typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "unknown"}";
+
     public MainWindow(DesignerSettingsStore settings, ThemeService theme)
     {
         InitializeComponent();
