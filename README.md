@@ -17,6 +17,8 @@ designer (.art file) ──► AReport.Core ──► PDF bytes ──► <Repor
 
 ## Quick start (Blazor Server)
 
+Reference `AReport.Blazor` 1.2.1 or later and add `@using AReport.Blazor` and `@using AReport.Services` to your Razor imports. Version 1.2.0 did not include the viewer or its JavaScript asset. The viewer imports `_content/AReport.Blazor/areport.js` automatically; ensure your app serves static web assets.
+
 ```csharp
 // Program.cs
 builder.Services.AddAReport(o => o.ReportsDirectory = Path.Combine(builder.Environment.WebRootPath, "reports"));

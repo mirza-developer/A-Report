@@ -25,6 +25,19 @@ jobs:
       - name: Test
         run: dotnet test A-Report.slnx -c Release --no-build --collect:"XPlat Code Coverage" --results-directory ./coverage
 
+      - name: Pack Core
+        run: dotnet pack src\AReport.Core\AReport.Core.csproj -c Release --no-build -o artifacts
+
+      - name: Pack Blazor
+        run: dotnet pack src\AReport.Blazor\AReport.Blazor.csproj -c Release --no-build -o artifacts
+
+      - name: Verify Blazor package
+        shell: pwsh
+        run: |
+          $version = dotnet msbuild src\AReport.Blazor\AReport.Blazor.csproj -nologo -getProperty:Version
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read Version.' }
+          .\.github\scripts\test-blazor-package.ps1 -PackageDirectory artifacts -Version $version
+
       - name: Upload coverage
         uses: actions/upload-artifact@v4
         if: always()

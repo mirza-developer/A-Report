@@ -1,0 +1,9 @@
+@page "/"
+@using AReport.Blazor
+@using AReport.Services
+
+<ReportViewer Report="Report" />
+
+@code {
+    private ReportResult? Report { get; set; }
+}

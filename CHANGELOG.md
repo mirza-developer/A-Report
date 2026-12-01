@@ -2,6 +2,11 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - Unreleased
+
+### Fixed
+- Include the compiled `ReportViewer` component and its JavaScript static asset in `AReport.Blazor`.
+
 ## [1.0.0] - Unreleased
 
 ### Added

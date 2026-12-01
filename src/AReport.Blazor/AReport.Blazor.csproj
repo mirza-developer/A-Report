@@ -7,6 +7,7 @@
     <RootNamespace>AReport.Blazor</RootNamespace>
     <Description>Blazor Server integration for A-Report: dependency injection, a PDF viewer component and a browser download helper.</Description>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <EnableDefaultContentItems>true</EnableDefaultContentItems>
   </PropertyGroup>
   
   <ItemGroup>

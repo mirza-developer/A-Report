@@ -53,6 +53,10 @@ jobs:
       - name: Pack Blazor
         run: dotnet pack src\AReport.Blazor\AReport.Blazor.csproj -c Release --no-build -p:Version=${{ steps.version.outputs.value }} -o artifacts
 
+      - name: Verify Blazor package
+        shell: pwsh
+        run: .\.github\scripts\test-blazor-package.ps1 -PackageDirectory artifacts -Version '${{ steps.version.outputs.value }}'
+
       - name: Publish the designer
         run: dotnet publish src\AReport.Designer\AReport.Designer.csproj -c Release -r win-x64 --self-contained true -p:Version=${{ steps.version.outputs.value }} -o publish\designer
 

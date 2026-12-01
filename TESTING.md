@@ -29,7 +29,9 @@ dotnet test tests/AReport.Core.Tests -c Release
 dotnet test tests/AReport.Designer.Tests -c Release
 ```
 
-The release workflow is triggered by `v*` tags and pushes packages to nuget.org, publishes a Windows designer archive and creates a GitHub release. **Do not create or push a release tag merely to test CI**; publishing requires explicit authorization and its configured secret.
+CI and the release workflow pack Core and Blazor and run `.github\scripts\test-blazor-package.ps1` against those artifacts. The check restores a separate Blazor consumer from an isolated local package cache, compiles its `ReportViewer` markup, and verifies that the published app renders the viewer and serves the JavaScript asset over HTTP. It does not test browser interaction.
+
+The release workflow runs on pushes to `master`, pushes packages to nuget.org using trusted publishing, publishes a Windows designer archive and creates a GitHub release. **Do not push to `master` merely to test CI**; publishing requires explicit authorization and its configured secret.
 
 ## Interactive Windows designer smoke test
 

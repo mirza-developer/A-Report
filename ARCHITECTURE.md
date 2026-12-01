@@ -49,11 +49,11 @@ This guide maps the current implementation for contributors and agents. Source a
 
 ## Blazor
 
-`ServiceCollectionExtensions.AddAReport` registers singleton options, time provider, report service and legacy adapter, plus scoped `IReportBrowser`; an `IDesignSource` may be registered before calling it. `ReportViewer.razor` manages the viewer iframe and browser object URL. `ReportBrowser.cs` imports `wwwroot/areport.js` to stream/download bytes and create/revoke URLs. Viewer changes must consider URL cleanup and disconnected circuits; current tests cover registration, not browser rendering.
+`ServiceCollectionExtensions.AddAReport` registers singleton options, time provider, report service and legacy adapter, plus scoped `IReportBrowser`; an `IDesignSource` may be registered before calling it. `ReportViewer.razor` manages the viewer iframe and browser object URL. `ReportBrowser.cs` imports `wwwroot/areport.js` to stream/download bytes and create/revoke URLs. Viewer changes must consider URL cleanup and disconnected circuits; the package smoke test checks server rendering and asset delivery, not browser interaction.
 
 ## Operational boundaries
 
 - The importer converts a subset of Stimulsoft `.mrt` and reports known losses; absence of messages is not a visual comparison. See [STATUS.md](STATUS.md).
 - Font fallback depends on available deployment fonts and configuration. TrueType `glyf` outlines are supported; CFF/CFF2 and mark positioning are not. WPF preview and final PDF can differ.
 - `samples/reports/invoice.art` is a representative v2 report. Tests and their support/fixture files supply additional examples. No 26-report external corpus is included in this repository.
-- `.github/workflows/ci.yml` defines Windows solution and Ubuntu portable checks; `.github/workflows/release.yml` builds, tests, publishes NuGet packages and creates release artifacts on a `v*` tag. See [TESTING.md](TESTING.md) before running workflows.
+- `.github/workflows/ci.yml` defines Windows solution and Ubuntu portable checks; `.github/workflows/release.yml` builds, tests, publishes NuGet packages and creates release artifacts on pushes to `master`. See [TESTING.md](TESTING.md) before running workflows.
