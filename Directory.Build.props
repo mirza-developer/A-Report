@@ -8,8 +8,7 @@
     <AnalysisLevel>latest</AnalysisLevel>
     <TreatWarningsAsErrors Condition="'$(CI)' == 'true'">true</TreatWarningsAsErrors>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
-    <Version>1.1.0</Version>
-    <VersionPrefix>1.0.0</VersionPrefix>
+    <Version>1.2.0</Version>
     <Authors>Alireza Tavakoli</Authors>
     <Description>Native Report for Blazor.</Description>
     <PackageProjectUrl>https://github.com/mirza-developer/A-Report</PackageProjectUrl>

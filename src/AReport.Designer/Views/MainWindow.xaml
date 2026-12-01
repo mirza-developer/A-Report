@@ -88,25 +88,49 @@
             </DockPanel>
         </Border>
 
-        <!-- Text formatting; appears only when a text element is selected. -->
-        <Border Grid.Row="1" Background="{DynamicResource Brush.Background}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1"
-                Visibility="{Binding HasTextSelection, Converter={StaticResource BoolToVisibility}}">
-            <WrapPanel Margin="{StaticResource Inset.2}" VerticalAlignment="Center">
-                <TextBlock Text="Text format" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="{StaticResource Inset.1}" />
-                <ComboBox IsEditable="True" ItemsSource="{Binding FontFamilies}" Text="{Binding FontFamilyText, UpdateSourceTrigger=LostFocus}"
-                          Width="{DynamicResource Size.FontFamilyPicker}" ToolTip="Font" AutomationProperties.Name="Font family" Margin="{StaticResource Inset.1}" />
-                <TextBox Text="{Binding FontSizeText, UpdateSourceTrigger=LostFocus}" Width="{DynamicResource Size.FontSizeInput}" ToolTip="Font size in points"
-                         AutomationProperties.Name="Font size in points" Margin="{StaticResource Inset.1}" />
-                <ToggleButton Content="Bold" FontWeight="Bold" IsChecked="{Binding IsBold}" Style="{StaticResource ToggleButton.Ghost}" ToolTip="Bold" AutomationProperties.Name="Bold" Margin="{StaticResource Inset.1}" />
-                <ToggleButton Content="Italic" FontStyle="Italic" IsChecked="{Binding IsItalic}" Style="{StaticResource ToggleButton.Ghost}" ToolTip="Italic" AutomationProperties.Name="Italic" Margin="{StaticResource Inset.1}" />
-                <ToggleButton Content="RTL" IsChecked="{Binding IsRtl}" Style="{StaticResource ToggleButton.Ghost}" ToolTip="Right-to-left text (Persian, Arabic, Hebrew)"
-                              AutomationProperties.Name="Right-to-left text" Margin="{StaticResource Inset.1}" />
-                <Border Width="1" Background="{DynamicResource Brush.Border}" Margin="{StaticResource Inset.1}" />
-                <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.AlignLeft}" Content="Left" Command="{Binding SetAlignmentCommand}" CommandParameter="Left" ToolTip="Align left" AutomationProperties.Name="Align left" Margin="{StaticResource Inset.1}" />
-                <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.AlignCenter}" Content="Center" Command="{Binding SetAlignmentCommand}" CommandParameter="Center" ToolTip="Align center" AutomationProperties.Name="Align center" Margin="{StaticResource Inset.1}" />
-                <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.AlignRight}" Content="Right" Command="{Binding SetAlignmentCommand}" CommandParameter="Right" ToolTip="Align right" AutomationProperties.Name="Align right" Margin="{StaticResource Inset.1}" />
-            </WrapPanel>
-        </Border>
+        <!-- Row 1 stacks the update banner (only when a newer release exists) on top of the text format bar. -->
+        <StackPanel Grid.Row="1">
+            <Border x:Name="UpdateBanner" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Selection}" BorderThickness="4,0,0,1"
+                    Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="A newer version is available">
+                <DockPanel Margin="{StaticResource Inset.2}" LastChildFill="True">
+                    <Viewbox DockPanel.Dock="Left" Width="{DynamicResource Size.Icon}" Height="{DynamicResource Size.Icon}" VerticalAlignment="Center" Margin="{StaticResource Inset.1}">
+                        <Canvas Width="24" Height="24">
+                            <Path Data="{StaticResource Icon.Import}" Stroke="{DynamicResource Brush.Selection}" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Canvas>
+                    </Viewbox>
+                    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <Button Style="{StaticResource Button.Action}" local:Tile.Icon="{StaticResource Icon.Import}" Content="{Binding UpdateDownloadLabel}" Command="{Binding DownloadUpdateCommand}"
+                                ToolTip="Open the download in your browser. Nothing is installed until you run it." AutomationProperties.Name="Download the new version" Margin="{StaticResource Inset.1}" />
+                        <Button Content="What's new" Command="{Binding ViewReleaseNotesCommand}" ToolTip="Read the release notes in your browser" AutomationProperties.Name="Read what is new" Margin="{StaticResource Inset.1}" />
+                        <Button Content="Later" Style="{StaticResource Button.Ghost}" Command="{Binding RemindLaterCommand}" ToolTip="Hide this until the next time you start the designer" AutomationProperties.Name="Remind me later" Margin="{StaticResource Inset.1}" />
+                        <Button Content="Skip this version" Style="{StaticResource Button.Ghost}" Command="{Binding SkipUpdateCommand}" ToolTip="Do not announce this version again" AutomationProperties.Name="Skip this version" Margin="{StaticResource Inset.1}" />
+                    </WrapPanel>
+                    <StackPanel VerticalAlignment="Center" Margin="{StaticResource Inset.1}">
+                        <TextBlock Text="{Binding UpdateTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding UpdateDetail}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <!-- Text formatting; appears only when a text element is selected. -->
+            <Border Background="{DynamicResource Brush.Background}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1"
+                    Visibility="{Binding HasTextSelection, Converter={StaticResource BoolToVisibility}}">
+                <WrapPanel Margin="{StaticResource Inset.2}" VerticalAlignment="Center">
+                    <TextBlock Text="Text format" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="{StaticResource Inset.1}" />
+                    <ComboBox IsEditable="True" ItemsSource="{Binding FontFamilies}" Text="{Binding FontFamilyText, UpdateSourceTrigger=LostFocus}"
+                              Width="{DynamicResource Size.FontFamilyPicker}" ToolTip="Font" AutomationProperties.Name="Font family" Margin="{StaticResource Inset.1}" />
+                    <TextBox Text="{Binding FontSizeText, UpdateSourceTrigger=LostFocus}" Width="{DynamicResource Size.FontSizeInput}" ToolTip="Font size in points"
+                             AutomationProperties.Name="Font size in points" Margin="{StaticResource Inset.1}" />
+                    <ToggleButton Content="Bold" FontWeight="Bold" IsChecked="{Binding IsBold}" Style="{StaticResource ToggleButton.Ghost}" ToolTip="Bold" AutomationProperties.Name="Bold" Margin="{StaticResource Inset.1}" />
+                    <ToggleButton Content="Italic" FontStyle="Italic" IsChecked="{Binding IsItalic}" Style="{StaticResource ToggleButton.Ghost}" ToolTip="Italic" AutomationProperties.Name="Italic" Margin="{StaticResource Inset.1}" />
+                    <ToggleButton Content="RTL" IsChecked="{Binding IsRtl}" Style="{StaticResource ToggleButton.Ghost}" ToolTip="Right-to-left text (Persian, Arabic, Hebrew)"
+                                  AutomationProperties.Name="Right-to-left text" Margin="{StaticResource Inset.1}" />
+                    <Border Width="1" Background="{DynamicResource Brush.Border}" Margin="{StaticResource Inset.1}" />
+                    <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.AlignLeft}" Content="Left" Command="{Binding SetAlignmentCommand}" CommandParameter="Left" ToolTip="Align left" AutomationProperties.Name="Align left" Margin="{StaticResource Inset.1}" />
+                    <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.AlignCenter}" Content="Center" Command="{Binding SetAlignmentCommand}" CommandParameter="Center" ToolTip="Align center" AutomationProperties.Name="Align center" Margin="{StaticResource Inset.1}" />
+                    <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.AlignRight}" Content="Right" Command="{Binding SetAlignmentCommand}" CommandParameter="Right" ToolTip="Align right" AutomationProperties.Name="Align right" Margin="{StaticResource Inset.1}" />
+                </WrapPanel>
+            </Border>
+        </StackPanel>
 
         <!-- Work area: Add palette | canvas | side panel -->
         <Grid Grid.Row="2" x:Name="Workspace">

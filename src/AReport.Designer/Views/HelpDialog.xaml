@@ -17,6 +17,7 @@
             <StackPanel Margin="{StaticResource Inset.H3}" VerticalAlignment="Center">
                 <TextBlock Text="Getting started with A-Report Designer" Style="{StaticResource Text.Title}" TextWrapping="Wrap" />
                 <TextBlock Text="Design a report once. Your application fills it with data and turns it into a PDF." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding VersionLabel}" Style="{StaticResource Text.Caption}" />
             </StackPanel>
         </DockPanel>
 
@@ -57,6 +58,11 @@
                     <TextBlock Grid.Row="7" Grid.Column="0" Text="F1" FontWeight="SemiBold" Margin="{StaticResource Inset.1}" /><TextBlock Grid.Row="7" Grid.Column="1" Text="This guide" Margin="{StaticResource Inset.1}" />
                 </Grid>
 
+                <TextBlock Text="Updates" Style="{StaticResource Text.Subtitle}" Margin="{StaticResource Inset.1}" />
+                <TextBlock TextWrapping="Wrap" Margin="{StaticResource Inset.1}"
+                           Text="When the designer starts it asks GitHub whether a newer release exists. If one does, a banner offers to open the download in your browser; nothing is downloaded or installed until you choose it. Only the request itself is sent, with no report or personal data." />
+                <CheckBox Content="Check for updates when the designer starts" IsChecked="{Binding CheckForUpdatesOnStartup}" Margin="{StaticResource Inset.1}" AutomationProperties.Name="Check for updates when the designer starts" />
+
                 <TextBlock Text="Appearance" Style="{StaticResource Text.Subtitle}" Margin="{StaticResource Inset.1}" />
                 <TextBlock TextWrapping="Wrap" Margin="{StaticResource Inset.1}"
                            Text="The Theme button in the top bar cycles Auto, Light and Dark. Auto follows your Windows setting and changes with it. The report page always stays white, as it will print." />
@@ -64,7 +70,8 @@
         </ScrollViewer>
 
         <DockPanel Grid.Row="2" LastChildFill="False" Margin="{StaticResource Inset.1}">
-            <Button DockPanel.Dock="Left" Content="Show the welcome card again" Click="OnShowWelcomeAgain" AutomationProperties.Name="Show the welcome card again" />
+            <Button DockPanel.Dock="Left" Content="Show the welcome card again" Click="OnShowWelcomeAgain" AutomationProperties.Name="Show the welcome card again" Margin="{StaticResource Inset.Right2}" />
+            <Button DockPanel.Dock="Left" Content="Check for updates" Click="OnCheckForUpdates" ToolTip="Look for a newer release now" AutomationProperties.Name="Check for updates" />
             <Button DockPanel.Dock="Right" Content="Close" IsDefault="True" IsCancel="True" Style="{StaticResource Button.Primary}" />
         </DockPanel>
     </Grid>

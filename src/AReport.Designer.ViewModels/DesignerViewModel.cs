@@ -68,6 +68,7 @@ public sealed partial class DesignerViewModel : ObservableObject
         ActivateRepeaterPartCommand = new RelayCommand(p => ActivateRepeaterPart(p as string ?? ""), p => CurrentRepeater is not null && (p as string != nameof(DesignSection.RepeaterFooter) || HasRepeaterFooter));
         SetAlignmentCommand = new RelayCommand(p => SetAlignment(p as string ?? ""), _ => HasTextSelection);
         CycleThemeCommand = new RelayCommand(CycleTheme);
+        InitializeUpdateCommands();
         DismissWelcomeCommand = new RelayCommand(DismissWelcome);
         ShowWelcomeAgainCommand = new RelayCommand(ShowWelcomeAgain);
 

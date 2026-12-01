@@ -1,7 +1,7 @@
 # A-Report Designer — Design System
 
 The rules for the look, layout and behaviour of **AReport.Designer**, the Windows (WPF) app that creates `.art` report files.
-Everything in `src/AReport.Designer` must follow this document. Rules are numbered (**R1…R20**) so reviews can cite them.
+Everything in `src/AReport.Designer` must follow this document. Rules are numbered (**R1…R21**) so reviews can cite them.
 `DesignSystemTests` checks R1, R2, R9, R16, R17 and R19 automatically on every build.
 
 ## 1. Principles
@@ -157,6 +157,7 @@ Spacing follows a **4 px grid** (R3): only these values appear in margins and pa
 | **Add palette** (left) | Elements to place, in three groups: *Basics* (text, rectangle, line, image), *Data and codes* (table, data band, QR code, Data Matrix, Code 128) and *Shapes* | One place to add things; groups tell you what each is for |
 | **Canvas** | The page at true size | The work |
 | **Side panel** (right) | Three tabs. **Properties**: the selected element (or the report and page when nothing is selected), with Duplicate, Delete, order and Edit columns above it. **Sections**: bands and data-band parts. **Data**: dictionary, sample data, a Stimulsoft import shortcut and placeholders | Editing *this thing* is separate from setting up *the report* and *its data* |
+| **Update banner** | Appears under the command bar only when a newer designer release exists: what is new, **Download**, **What's new**, **Later**, **Skip this version** | The person chooses; nothing downloads or installs on its own (section 7.1) |
 | **Hint bar** | One sentence about what to do next | Teaching in context (section 7) |
 | **Status bar** | Last action, unsaved state, selection, page size, zoom | Facts, not advice |
 
@@ -190,6 +191,22 @@ The designer is learned by using it. Four layers, from loudest to quietest:
 Rules for all four: sentence case, second person, short; explain **what to do next**, not how the app is built; never use a modal pop-up to teach; never show the same tip twice in a row (R20).
 
 Empty states say what is missing and how to fix it: the Properties tab with nothing selected says "Nothing is selected, so these are the report and page settings. Click an element on the page to edit it."
+
+### 7.1 Updates
+
+When the designer starts it asks GitHub for the latest published release of A-Report (`releases/latest`: never a draft or pre-release). If its version is newer than the running one, a **banner** appears under the command bar:
+
+> **Version 1.2.0 of A-Report Designer is available** — You are using 1.1.0. Released 1 Dec 2026.  
+> [Download] [What's new] [Later] [Skip this version]
+
+| Button | What it does |
+|---|---|
+| **Download** | Opens the Windows installer (`…-win-x64-setup.exe`) in the browser, or the release page when a release has no installer. The banner closes and the status bar says to run the installer after closing the designer. |
+| **What's new** | Opens the release notes page. The banner stays. |
+| **Later** | Hides the banner until the next start. |
+| **Skip this version** | Remembers that version and stays quiet about it; a newer version is announced again. |
+
+Rules (R21): the check is silent when offline, rate-limited or when nothing is new; it never blocks start-up (8 second timeout, run after the window shows); only `https` links on `github.com` are opened; nothing is downloaded or installed without a click; **Help** has a "Check for updates" button (always answers in the status bar, even for a skipped version) and a check box to turn the start-up check off. Only the request itself leaves the computer: no report, file name or personal data.
 
 ## 8. Canvas
 
@@ -271,6 +288,7 @@ R14: sentence case ("Save as", not "Save As"); verbs for commands ("Preview PDF"
 | R18 | Anything drawn on the report page uses `Page*` colours; the page is white in both themes. | **Test** (page colours) + Review |
 | R19 | Every icon is paired with a label, or a tooltip and an automation name; the app icon files exist with all sizes. | **Test** (icon files) + Review |
 | R20 | Teach in context: welcome card, hint line, tooltips, `F1`. No modal teaching, no repeated tips, dismissal is remembered. | Review + view-model tests |
+| R21 | Network features never interrupt: silent on failure, short timeout, off switch, the person chooses before anything is downloaded. | View-model tests + review |
 
 ## 14. Out of scope and rendering notes
 

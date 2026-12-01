@@ -196,6 +196,20 @@ public class DesignSystemTests
     }
 
     [Fact]
+    public void The_update_banner_offers_download_notes_later_and_skip_and_is_hidden_by_default()
+    {
+        var window = File.ReadAllText(Path.Combine(DesignerDir, "Views", "MainWindow.xaml"));
+        Assert.Contains("x:Name=\"UpdateBanner\"", window);
+        Assert.Contains("Binding IsUpdateAvailable", window);
+        foreach (var command in new[] { "DownloadUpdateCommand", "ViewReleaseNotesCommand", "RemindLaterCommand", "SkipUpdateCommand" })
+            Assert.Contains($"Command=\"{{Binding {command}}}\"", window);
+
+        var help = File.ReadAllText(Path.Combine(DesignerDir, "Views", "HelpDialog.xaml"));
+        Assert.Contains("CheckForUpdatesOnStartup", help);
+        Assert.Contains("OnCheckForUpdates", help);
+    }
+
+    [Fact]
     public void The_command_bar_has_an_import_menu_with_stimulsoft_connected_and_fastreport_disabled()
     {
         var window = File.ReadAllText(Path.Combine(DesignerDir, "Views", "MainWindow.xaml"));

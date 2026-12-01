@@ -1,3 +1,5 @@
+using System.Net.Http;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -14,11 +16,15 @@ public partial class MainWindow : Window
     private const double CompactBelow = 900;
     private const double LabelsBelow = 1100;
 
+    // One client for the whole run; the short timeout keeps a bad connection from ever delaying anything.
+    private static readonly HttpClient UpdateHttp = new() { Timeout = TimeSpan.FromSeconds(8) };
+
     private readonly DesignerViewModel _viewModel;
     private readonly ThemeService _theme;
     private bool _compact;
     private bool _labelsHidden;
     private bool _layoutApplied;
+    private bool _updateCheckStarted;
 
     public string VersionText => $"Version {typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "unknown"}";
 
@@ -34,6 +40,7 @@ public partial class MainWindow : Window
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList(), settings: settings);
         DataContext = _viewModel;
+        _viewModel.UseUpdateChecker(new GitHubUpdateChecker(UpdateHttp), RunningVersion());
 
         _viewModel.ThemeChanged += (_, _) => _theme.Apply();
         _theme.Applied += (_, _) => Surface.InvalidateVisual();
@@ -44,13 +51,26 @@ public partial class MainWindow : Window
         };
 
         SizeChanged += (_, e) => ApplyLayoutMode(e.NewSize.Width);
-        Loaded += (_, _) =>
+        Loaded += async (_, _) =>
         {
             _layoutApplied = false;
             ApplyLayoutMode(ActualWidth);
+
+            // First start-up check, after the window is on screen. It is silent unless a newer release exists.
+            if (_updateCheckStarted) return;
+            _updateCheckStarted = true;
+            await _viewModel.StartupUpdateCheckAsync();
         };
         Closing += (_, e) => e.Cancel = !_viewModel.CanClose();
         PreviewKeyDown += OnPreviewKeyDown;
+    }
+
+    /// <summary>The version of the running designer, from the build ("1.1.0+commit" is read as 1.1.0).</summary>
+    private static Version RunningVersion()
+    {
+        var assembly = Assembly.GetEntryAssembly() ?? typeof(MainWindow).Assembly;
+        var informational = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        return AppVersion.Parse(informational) ?? assembly.GetName().Version ?? new Version(0, 0, 0);
     }
 
     public void OpenFile(string path) => _viewModel.OpenFile(path);
@@ -126,7 +146,7 @@ public partial class MainWindow : Window
     // ---------- help ----------
 
     private void OnHelp(object sender, ExecutedRoutedEventArgs e) =>
-        new HelpDialog(_viewModel.ShowWelcomeAgainCommand) { Owner = this }.ShowDialog();
+        new HelpDialog(_viewModel) { Owner = this }.ShowDialog();
 
     // ---------- input ----------
 

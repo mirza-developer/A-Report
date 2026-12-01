@@ -9,6 +9,12 @@ public sealed class DesignerSettings
 
     /// <summary>True once the person has closed the welcome card with "Got it".</summary>
     public bool WelcomeDismissed { get; set; }
+
+    /// <summary>Ask GitHub for a newer designer release when the app starts.</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
+    /// <summary>A release the person chose to skip ("1.2.0"). Only newer releases are announced after that.</summary>
+    public string? SkippedUpdateVersion { get; set; }
 }
 
 /// <summary>Reads and writes <see cref="DesignerSettings"/>. With no path it keeps the values in memory only (used by tests).</summary>

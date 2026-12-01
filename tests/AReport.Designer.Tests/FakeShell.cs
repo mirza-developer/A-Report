@@ -39,7 +39,13 @@ internal sealed class FakeShell : IDesignerShell, IDisposable
 
     public void ShowImportReport(ImportResult result) => ImportReports.Add(result);
 
-    public void OpenExternally(string path) => OpenedExternally.Add(path);
+    public Exception? OpenExternallyFails { get; set; }
+
+    public void OpenExternally(string path)
+    {
+        if (OpenExternallyFails is not null) throw OpenExternallyFails;
+        OpenedExternally.Add(path);
+    }
 
     public void Dispose() => System.IO.Directory.Delete(Directory, true);
 }
