@@ -4,14 +4,20 @@
         xmlns:vm="clr-namespace:AReport.Designer;assembly=AReport.Designer.ViewModels"
         xmlns:local="clr-namespace:AReport.Designer.Views"
         Title="{Binding WindowTitle}" Width="1280" Height="800" MinWidth="720" MinHeight="520"
-        Background="{DynamicResource Brush.Background}" UseLayoutRounding="True" SnapsToDevicePixels="True">
+        Background="{DynamicResource Brush.Background}" Foreground="{DynamicResource Brush.TextPrimary}"
+        FontFamily="{DynamicResource Font.Family}" UseLayoutRounding="True" SnapsToDevicePixels="True">
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-            <local:HexToBrushConverter x:Key="HexToBrush" />
-            <local:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility" />
-            <local:NullToVisibilityConverter x:Key="NullToVisibility" />
-        </Window.Resources>
+        <local:HexToBrushConverter x:Key="HexToBrush" />
+        <local:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility" />
+        <local:NullToVisibilityConverter x:Key="NullToVisibility" />
+        <local:InverseNullToVisibilityConverter x:Key="InverseNullToVisibility" />
+    </Window.Resources>
+
+    <Window.CommandBindings>
+        <CommandBinding Command="ApplicationCommands.Help" Executed="OnHelp" />
+    </Window.CommandBindings>
 
     <Window.InputBindings>
         <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding NewCommand}" />
@@ -32,57 +38,77 @@
             <RowDefinition Height="Auto" MinHeight="{DynamicResource Size.Toolbar}" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" MinHeight="{DynamicResource Size.HintBar}" />
             <RowDefinition Height="Auto" MinHeight="{DynamicResource Size.StatusBar}" />
         </Grid.RowDefinitions>
 
-        <!-- Toolbar -->
+        <!-- Command bar: file, edit, preview on the left; view, theme and help on the right. -->
         <Border Grid.Row="0" Background="{DynamicResource Brush.Background}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
             <DockPanel Margin="{StaticResource Inset.2}" LastChildFill="False">
-                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                    <Button Content="New" Style="{StaticResource Button.Ghost}" Command="{Binding NewCommand}" ToolTip="New report (Ctrl+N)" AutomationProperties.Name="New report" />
-                    <Button Content="Open" Style="{StaticResource Button.Ghost}" Command="{Binding OpenCommand}" ToolTip="Open report (Ctrl+O)" AutomationProperties.Name="Open report" />
-                    <Button Content="Save" Style="{StaticResource Button.Ghost}" Command="{Binding SaveCommand}" ToolTip="Save (Ctrl+S)" AutomationProperties.Name="Save report" />
-                    <Button Content="Save as" Style="{StaticResource Button.Ghost}" Command="{Binding SaveAsCommand}" ToolTip="Save as (Ctrl+Shift+S)" AutomationProperties.Name="Save report as" />
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <local:LogoMark Margin="{StaticResource Inset.1}" />
+                    <TextBlock x:Name="AppName" Text="A-Report" Style="{StaticResource Text.Subtitle}" VerticalAlignment="Center" Margin="{StaticResource Inset.H2}" />
                     <Border Width="1" Background="{DynamicResource Brush.Border}" Margin="{StaticResource Inset.1}" />
-                    <Button Content="Undo" Style="{StaticResource Button.Ghost}" Command="{Binding UndoCommand}" ToolTip="Undo (Ctrl+Z)" AutomationProperties.Name="Undo" />
-                    <Button Content="Redo" Style="{StaticResource Button.Ghost}" Command="{Binding RedoCommand}" ToolTip="Redo (Ctrl+Y)" AutomationProperties.Name="Redo" />
+                    <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.New}" Content="New" Command="{Binding NewCommand}" ToolTip="New report (Ctrl+N)" AutomationProperties.Name="New report" Margin="{StaticResource Inset.1}" />
+                    <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.Open}" Content="Open" Command="{Binding OpenCommand}" ToolTip="Open a report (Ctrl+O)" AutomationProperties.Name="Open report" Margin="{StaticResource Inset.1}" />
+                    <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.Save}" Content="Save" Command="{Binding SaveCommand}" ToolTip="Save (Ctrl+S)" AutomationProperties.Name="Save report" Margin="{StaticResource Inset.1}" />
+                    <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.SaveAs}" Content="Save as" Command="{Binding SaveAsCommand}" ToolTip="Save as a new file (Ctrl+Shift+S)" AutomationProperties.Name="Save report as" Margin="{StaticResource Inset.1}" />
                     <Border Width="1" Background="{DynamicResource Brush.Border}" Margin="{StaticResource Inset.1}" />
-                    <Button Content="Load sample data" Style="{StaticResource Button.Ghost}" Command="{Binding LoadSampleDataCommand}" ToolTip="Use a JSON file as preview data" AutomationProperties.Name="Load sample data" />
-                    <Button Content="Preview PDF" Style="{StaticResource Button.Primary}" Command="{Binding PreviewCommand}" ToolTip="Preview PDF (F5)" AutomationProperties.Name="Preview PDF" Margin="{StaticResource Inset.1}" />
+                    <Button x:Name="ImportButton" Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.Import}" Content="Import ▾" Click="OnImportClick"
+                            ToolTip="Convert a report made in another tool" AutomationProperties.Name="Import a report from another tool" Margin="{StaticResource Inset.1}">
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="ImportMenu">
+                                <MenuItem Header="From Stimulsoft report (.mrt)…" Command="{Binding ImportStimulsoftCommand}"
+                                          ToolTip="Convert a Stimulsoft .mrt report into this designer" AutomationProperties.Name="Import from Stimulsoft" />
+                                <MenuItem Header="From FastReport (.frx) — coming soon" IsEnabled="False"
+                                          ToolTip="FastReport import is not available yet" AutomationProperties.Name="Import from FastReport, coming soon" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.Undo}" Content="Undo" Command="{Binding UndoCommand}" ToolTip="Undo (Ctrl+Z)" AutomationProperties.Name="Undo" Margin="{StaticResource Inset.1}" />
+                    <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.Redo}" Content="Redo" Command="{Binding RedoCommand}" ToolTip="Redo (Ctrl+Y)" AutomationProperties.Name="Redo" Margin="{StaticResource Inset.1}" />
+                    <Border Width="1" Background="{DynamicResource Brush.Border}" Margin="{StaticResource Inset.1}" />
+                    <Button Style="{StaticResource Button.CommandPrimary}" local:Tile.Icon="{StaticResource Icon.Preview}" Content="Preview PDF" Command="{Binding PreviewCommand}" ToolTip="See the report as a PDF (F5)" AutomationProperties.Name="Preview PDF" Margin="{StaticResource Inset.1}" />
                 </StackPanel>
 
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <StackPanel x:Name="ZoomGroup" Orientation="Horizontal">
                         <Button Content="−" Style="{StaticResource Button.Ghost}" Command="{Binding ZoomOutCommand}" ToolTip="Zoom out (Ctrl+-)" AutomationProperties.Name="Zoom out" />
                         <Button Content="{Binding ZoomText}" Style="{StaticResource Button.Ghost}" Command="{Binding ZoomResetCommand}" ToolTip="Reset to 100 % (Ctrl+0)" AutomationProperties.Name="Reset zoom" MinWidth="64" />
                         <Button Content="+" Style="{StaticResource Button.Ghost}" Command="{Binding ZoomInCommand}" ToolTip="Zoom in (Ctrl++)" AutomationProperties.Name="Zoom in" />
+                        <Border Width="1" Background="{DynamicResource Brush.Border}" Margin="{StaticResource Inset.1}" />
                     </StackPanel>
-                    <ToggleButton x:Name="PropertiesToggle" Content="Properties" Style="{StaticResource ToggleButton.Ghost}" Visibility="Collapsed"
-                                  AutomationProperties.Name="Show properties panel" Checked="OnPropertiesToggleChanged" Unchecked="OnPropertiesToggleChanged" />
+                    <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.Theme}" Content="{Binding ThemeLabel}" Command="{Binding CycleThemeCommand}"
+                            ToolTip="{Binding ThemeToolTip}" AutomationProperties.Name="Change theme" Margin="{StaticResource Inset.1}" />
+                    <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.Help}" Content="Help" Command="ApplicationCommands.Help"
+                            ToolTip="Getting started and shortcuts (F1)" AutomationProperties.Name="Help" Margin="{StaticResource Inset.1}" />
+                    <ToggleButton x:Name="PropertiesToggle" Content="Panel" Style="{StaticResource ToggleButton.Ghost}" Visibility="Collapsed" ToolTip="Show or hide the Properties, Sections and Data panel"
+                                  AutomationProperties.Name="Show side panel" Checked="OnPropertiesToggleChanged" Unchecked="OnPropertiesToggleChanged" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
-        <!-- Text formatting; enabled only when a text element is selected. -->
+        <!-- Text formatting; appears only when a text element is selected. -->
         <Border Grid.Row="1" Background="{DynamicResource Brush.Background}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1"
                 Visibility="{Binding HasTextSelection, Converter={StaticResource BoolToVisibility}}">
             <WrapPanel Margin="{StaticResource Inset.2}" VerticalAlignment="Center">
-                <TextBlock Text="Text" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="{StaticResource Inset.1}" />
+                <TextBlock Text="Text format" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="{StaticResource Inset.1}" />
                 <ComboBox IsEditable="True" ItemsSource="{Binding FontFamilies}" Text="{Binding FontFamilyText, UpdateSourceTrigger=LostFocus}"
-                          Width="{DynamicResource Size.FontFamilyPicker}" AutomationProperties.Name="Font family" Margin="{StaticResource Inset.1}" />
+                          Width="{DynamicResource Size.FontFamilyPicker}" ToolTip="Font" AutomationProperties.Name="Font family" Margin="{StaticResource Inset.1}" />
                 <TextBox Text="{Binding FontSizeText, UpdateSourceTrigger=LostFocus}" Width="{DynamicResource Size.FontSizeInput}" ToolTip="Font size in points"
                          AutomationProperties.Name="Font size in points" Margin="{StaticResource Inset.1}" />
-                <ToggleButton Content="Bold" IsChecked="{Binding IsBold}" Style="{StaticResource ToggleButton.Ghost}" AutomationProperties.Name="Bold" Margin="{StaticResource Inset.1}" />
-                <ToggleButton Content="Italic" IsChecked="{Binding IsItalic}" Style="{StaticResource ToggleButton.Ghost}" AutomationProperties.Name="Italic" Margin="{StaticResource Inset.1}" />
-                <ToggleButton Content="RTL" IsChecked="{Binding IsRtl}" Style="{StaticResource ToggleButton.Ghost}" ToolTip="Right-to-left text"
+                <ToggleButton Content="Bold" FontWeight="Bold" IsChecked="{Binding IsBold}" Style="{StaticResource ToggleButton.Ghost}" ToolTip="Bold" AutomationProperties.Name="Bold" Margin="{StaticResource Inset.1}" />
+                <ToggleButton Content="Italic" FontStyle="Italic" IsChecked="{Binding IsItalic}" Style="{StaticResource ToggleButton.Ghost}" ToolTip="Italic" AutomationProperties.Name="Italic" Margin="{StaticResource Inset.1}" />
+                <ToggleButton Content="RTL" IsChecked="{Binding IsRtl}" Style="{StaticResource ToggleButton.Ghost}" ToolTip="Right-to-left text (Persian, Arabic, Hebrew)"
                               AutomationProperties.Name="Right-to-left text" Margin="{StaticResource Inset.1}" />
-                <Button Content="Left" Command="{Binding SetAlignmentCommand}" CommandParameter="Left" ToolTip="Align left" AutomationProperties.Name="Align left" Margin="{StaticResource Inset.1}" />
-                <Button Content="Center" Command="{Binding SetAlignmentCommand}" CommandParameter="Center" ToolTip="Align center" AutomationProperties.Name="Align center" Margin="{StaticResource Inset.1}" />
-                <Button Content="Right" Command="{Binding SetAlignmentCommand}" CommandParameter="Right" ToolTip="Align right" AutomationProperties.Name="Align right" Margin="{StaticResource Inset.1}" />
+                <Border Width="1" Background="{DynamicResource Brush.Border}" Margin="{StaticResource Inset.1}" />
+                <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.AlignLeft}" Content="Left" Command="{Binding SetAlignmentCommand}" CommandParameter="Left" ToolTip="Align left" AutomationProperties.Name="Align left" Margin="{StaticResource Inset.1}" />
+                <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.AlignCenter}" Content="Center" Command="{Binding SetAlignmentCommand}" CommandParameter="Center" ToolTip="Align center" AutomationProperties.Name="Align center" Margin="{StaticResource Inset.1}" />
+                <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.AlignRight}" Content="Right" Command="{Binding SetAlignmentCommand}" CommandParameter="Right" ToolTip="Align right" AutomationProperties.Name="Align right" Margin="{StaticResource Inset.1}" />
             </WrapPanel>
         </Border>
 
-        <!-- Work area -->
+        <!-- Work area: Add palette | canvas | side panel -->
         <Grid Grid.Row="2" x:Name="Workspace">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -90,167 +116,277 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <!-- Toolbox -->
+            <!-- Add palette -->
             <Border x:Name="Toolbox" Grid.Column="0" Width="{DynamicResource Size.ToolboxWide}" Background="{DynamicResource Brush.Background}"
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="{StaticResource Inset.2}">
-                        <TextBlock x:Name="ToolboxHeading" Text="Sections" Style="{StaticResource Text.Caption}" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Edit body" Content="Edit body" Command="{Binding ActivateBodyCommand}" ToolTip="Make the report body the target for new elements" AutomationProperties.Name="Edit report body" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Dictionary" Content="Dictionary" Command="{Binding EditDictionaryCommand}" ToolTip="Edit variables, data sources and images" AutomationProperties.Name="Edit report dictionary" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Import Stimulsoft" Content="Import Stimulsoft…" Command="{Binding ImportStimulsoftCommand}" ToolTip="Import an .mrt report" AutomationProperties.Name="Import Stimulsoft report" Margin="{StaticResource Inset.1}" />
-                        <ItemsControl ItemsSource="{Binding Bands}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:BandRow}">
-                                    <StackPanel Margin="{StaticResource Inset.1}">
-                                        <CheckBox Tag="{Binding Title}" Content="{Binding Title}" IsChecked="{Binding IsEnabled}" AutomationProperties.Name="{Binding Title}" />
-                                        <DockPanel Margin="{StaticResource Inset.1}">
-                                            <Button DockPanel.Dock="Right" Content="Edit" Command="{Binding ActivateCommand}" IsEnabled="{Binding IsEnabled}"
-                                                    ToolTip="Make this section the target for new elements" AutomationProperties.Name="{Binding Title}" />
-                                            <TextBox Text="{Binding HeightText, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding IsEnabled}"
-                                                     ToolTip="Section height in millimetres" AutomationProperties.Name="Section height in millimetres" />
-                                        </DockPanel>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock Text="{Binding ActiveContainerTitle}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="{StaticResource Inset.1}" />
-                        <StackPanel x:Name="RepeaterTools" Visibility="{Binding CurrentRepeater, Converter={StaticResource NullToVisibility}}" Margin="{StaticResource Inset.1}">
-                            <TextBlock Text="Data-band sections" Style="{StaticResource Text.Caption}" />
-                            <TextBlock Text="Header height (mm)" Style="{StaticResource Text.Caption}" />
-                            <TextBox Text="{Binding RepeaterHeaderHeightText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Data-band header height in millimetres" />
-                            <Button Tag="Edit header" Content="Edit header" Command="{Binding ActivateRepeaterPartCommand}" CommandParameter="RepeaterHeader" Margin="{StaticResource Inset.1}" />
-                            <TextBlock Text="Row height (mm)" Style="{StaticResource Text.Caption}" />
-                            <TextBox Text="{Binding RepeaterRowHeightText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Data-band row height in millimetres" />
-                            <Button Tag="Edit row" Content="Edit row" Command="{Binding ActivateRepeaterPartCommand}" CommandParameter="RepeaterRow" Margin="{StaticResource Inset.1}" />
-                            <Button Tag="Add footer" Content="Add footer" Command="{Binding ToggleRepeaterFooterCommand}" Visibility="{Binding HasRepeaterFooter, Converter={StaticResource InverseBoolToVisibility}}" Margin="{StaticResource Inset.1}" />
-                            <TextBlock Text="Footer height (mm)" Style="{StaticResource Text.Caption}" Visibility="{Binding HasRepeaterFooter, Converter={StaticResource BoolToVisibility}}" />
-                            <TextBox Text="{Binding RepeaterFooterHeightText, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding HasRepeaterFooter}" Visibility="{Binding HasRepeaterFooter, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Data-band footer height in millimetres" />
-                            <Button Tag="Edit footer" Content="Edit footer" Command="{Binding ActivateRepeaterPartCommand}" CommandParameter="RepeaterFooter" IsEnabled="{Binding HasRepeaterFooter}" Margin="{StaticResource Inset.1}" />
-                            <Button Tag="Remove footer" Content="Remove footer" Command="{Binding ToggleRepeaterFooterCommand}" IsEnabled="{Binding HasRepeaterFooter}" Margin="{StaticResource Inset.1}" />
-                        </StackPanel>
-                        <TextBlock x:Name="AddHeading" Text="Add element" Style="{StaticResource Text.Caption}" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Text" Command="{Binding AddElementCommand}" CommandParameter="text" ToolTip="Add a text box" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Rectangle" Command="{Binding AddElementCommand}" CommandParameter="rectangle" ToolTip="Add a rectangle" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Line" Command="{Binding AddElementCommand}" CommandParameter="line" ToolTip="Add a line" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Image" Command="{Binding AddElementCommand}" CommandParameter="image" ToolTip="Add an image from a file" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Table" Command="{Binding AddElementCommand}" CommandParameter="table" ToolTip="Add a data table" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Data band" Command="{Binding AddElementCommand}" CommandParameter="repeater" ToolTip="Add a repeating data band" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Rectangle shape" Command="{Binding AddElementCommand}" CommandParameter="shape-rectangle" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Rounded rectangle" Command="{Binding AddElementCommand}" CommandParameter="shape-roundedrectangle" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Ellipse" Command="{Binding AddElementCommand}" CommandParameter="shape-ellipse" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Triangle" Command="{Binding AddElementCommand}" CommandParameter="shape-triangle" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Right triangle" Command="{Binding AddElementCommand}" CommandParameter="shape-righttriangle" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Diamond" Command="{Binding AddElementCommand}" CommandParameter="shape-diamond" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Pentagon" Command="{Binding AddElementCommand}" CommandParameter="shape-pentagon" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Hexagon" Command="{Binding AddElementCommand}" CommandParameter="shape-hexagon" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Star" Command="{Binding AddElementCommand}" CommandParameter="shape-star" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Arrow right" Command="{Binding AddElementCommand}" CommandParameter="shape-arrowright" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Arrow left" Command="{Binding AddElementCommand}" CommandParameter="shape-arrowleft" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Arrow up" Command="{Binding AddElementCommand}" CommandParameter="shape-arrowup" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Arrow down" Command="{Binding AddElementCommand}" CommandParameter="shape-arrowdown" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="QR code" Command="{Binding AddElementCommand}" CommandParameter="barcode-qr" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Data Matrix" Command="{Binding AddElementCommand}" CommandParameter="barcode-datamatrix" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Code 128" Command="{Binding AddElementCommand}" CommandParameter="barcode-code128" Margin="{StaticResource Inset.1}" />
+                        <TextBlock x:Name="ToolboxHeading" Text="Add to report" Style="{StaticResource Text.Subtitle}" Margin="{StaticResource Inset.1}" />
+                        <TextBlock x:Name="TargetText" Text="{Binding ActiveContainerTitle}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="{StaticResource Inset.1}"
+                                   ToolTip="New elements go here. Change it in the Sections tab." />
 
-                        <Expander x:Name="PlaceholderTools" Header="Insert placeholder" Margin="{StaticResource Inset.1}">
-                            <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto">
+                        <TextBlock x:Name="BasicsHeading" Text="Basics" Style="{StaticResource Text.Section}" />
+                        <UniformGrid x:Name="BasicsTiles" Columns="2">
+                            <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.Text}" Content="Text" Command="{Binding AddElementCommand}" CommandParameter="text"
+                                    ToolTip="Add a text box" AutomationProperties.Name="Add text" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.Rectangle}" Content="Rectangle" Command="{Binding AddElementCommand}" CommandParameter="rectangle"
+                                    ToolTip="Add a rectangle" AutomationProperties.Name="Add rectangle" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.Line}" Content="Line" Command="{Binding AddElementCommand}" CommandParameter="line"
+                                    ToolTip="Add a line" AutomationProperties.Name="Add line" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.Image}" Content="Image" Command="{Binding AddElementCommand}" CommandParameter="image"
+                                    ToolTip="Add an image from a file" AutomationProperties.Name="Add image" Margin="{StaticResource Inset.1}" />
+                        </UniformGrid>
+
+                        <TextBlock x:Name="DataHeading" Text="Data and codes" Style="{StaticResource Text.Section}" />
+                        <UniformGrid x:Name="DataTiles" Columns="2">
+                            <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.Table}" Content="Table" Command="{Binding AddElementCommand}" CommandParameter="table"
+                                    ToolTip="Add a table that shows rows of your data" AutomationProperties.Name="Add table" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.DataBand}" Content="Data band" Command="{Binding AddElementCommand}" CommandParameter="repeater"
+                                    ToolTip="Add a band that repeats for each item of your data" AutomationProperties.Name="Add data band" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.Qr}" Content="QR code" Command="{Binding AddElementCommand}" CommandParameter="barcode-qr"
+                                    ToolTip="Add a QR code" AutomationProperties.Name="Add qr code" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.DataMatrix}" Content="Data Matrix" Command="{Binding AddElementCommand}" CommandParameter="barcode-datamatrix"
+                                    ToolTip="Add a Data Matrix code" AutomationProperties.Name="Add data matrix" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.Code128}" Content="Code 128" Command="{Binding AddElementCommand}" CommandParameter="barcode-code128"
+                                    ToolTip="Add a Code 128 barcode" AutomationProperties.Name="Add code 128" Margin="{StaticResource Inset.1}" />
+                        </UniformGrid>
+
+                        <TextBlock x:Name="ShapesHeading" Text="Shapes" Style="{StaticResource Text.Section}" />
+                        <WrapPanel x:Name="ShapeTiles">
+                            <Button Style="{StaticResource Button.Shape}" local:Tile.Icon="{StaticResource Icon.Rectangle}" Content="Rectangle shape" Command="{Binding AddElementCommand}" CommandParameter="shape-rectangle"
+                                    ToolTip="Rectangle shape" AutomationProperties.Name="Add rectangle shape" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Shape}" local:Tile.Icon="{StaticResource Icon.RoundedRectangle}" Content="Rounded rectangle" Command="{Binding AddElementCommand}" CommandParameter="shape-roundedrectangle"
+                                    ToolTip="Rounded rectangle" AutomationProperties.Name="Add rounded rectangle" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Shape}" local:Tile.Icon="{StaticResource Icon.Ellipse}" Content="Ellipse" Command="{Binding AddElementCommand}" CommandParameter="shape-ellipse"
+                                    ToolTip="Ellipse" AutomationProperties.Name="Add ellipse" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Shape}" local:Tile.Icon="{StaticResource Icon.Triangle}" Content="Triangle" Command="{Binding AddElementCommand}" CommandParameter="shape-triangle"
+                                    ToolTip="Triangle" AutomationProperties.Name="Add triangle" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Shape}" local:Tile.Icon="{StaticResource Icon.RightTriangle}" Content="Right triangle" Command="{Binding AddElementCommand}" CommandParameter="shape-righttriangle"
+                                    ToolTip="Right triangle" AutomationProperties.Name="Add right triangle" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Shape}" local:Tile.Icon="{StaticResource Icon.Diamond}" Content="Diamond" Command="{Binding AddElementCommand}" CommandParameter="shape-diamond"
+                                    ToolTip="Diamond" AutomationProperties.Name="Add diamond" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Shape}" local:Tile.Icon="{StaticResource Icon.Pentagon}" Content="Pentagon" Command="{Binding AddElementCommand}" CommandParameter="shape-pentagon"
+                                    ToolTip="Pentagon" AutomationProperties.Name="Add pentagon" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Shape}" local:Tile.Icon="{StaticResource Icon.Hexagon}" Content="Hexagon" Command="{Binding AddElementCommand}" CommandParameter="shape-hexagon"
+                                    ToolTip="Hexagon" AutomationProperties.Name="Add hexagon" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Shape}" local:Tile.Icon="{StaticResource Icon.Star}" Content="Star" Command="{Binding AddElementCommand}" CommandParameter="shape-star"
+                                    ToolTip="Star" AutomationProperties.Name="Add star" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Shape}" local:Tile.Icon="{StaticResource Icon.ArrowRight}" Content="Arrow right" Command="{Binding AddElementCommand}" CommandParameter="shape-arrowright"
+                                    ToolTip="Arrow right" AutomationProperties.Name="Add arrow right" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Shape}" local:Tile.Icon="{StaticResource Icon.ArrowLeft}" Content="Arrow left" Command="{Binding AddElementCommand}" CommandParameter="shape-arrowleft"
+                                    ToolTip="Arrow left" AutomationProperties.Name="Add arrow left" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Shape}" local:Tile.Icon="{StaticResource Icon.ArrowUp}" Content="Arrow up" Command="{Binding AddElementCommand}" CommandParameter="shape-arrowup"
+                                    ToolTip="Arrow up" AutomationProperties.Name="Add arrow up" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Shape}" local:Tile.Icon="{StaticResource Icon.ArrowDown}" Content="Arrow down" Command="{Binding AddElementCommand}" CommandParameter="shape-arrowdown"
+                                    ToolTip="Arrow down" AutomationProperties.Name="Add arrow down" Margin="{StaticResource Inset.1}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Canvas, with the welcome card on top while the report is empty -->
+            <Grid Grid.Column="1">
+                <ScrollViewer x:Name="Scroller" Background="{DynamicResource Brush.Canvas}"
+                              HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                              PreviewMouseWheel="OnCanvasMouseWheel">
+                    <Grid MinWidth="{Binding ViewportWidth, ElementName=Scroller}">
+                        <local:DesignSurface x:Name="Surface" HorizontalAlignment="Center" VerticalAlignment="Top"
+                                             AutomationProperties.Name="Report page. Use the arrow keys to move the selected element." />
+                    </Grid>
+                </ScrollViewer>
+
+                <Border x:Name="WelcomeCard" Style="{StaticResource Card}" Padding="{StaticResource Inset.6}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Width="{DynamicResource Size.WelcomeWidth}" MaxWidth="{DynamicResource Size.WelcomeWidth}" Margin="{StaticResource Inset.4}"
+                        Visibility="{Binding ShowWelcome, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <DockPanel Margin="{StaticResource Inset.1}">
+                            <local:LogoMark DockPanel.Dock="Left" Width="{DynamicResource Size.LogoLarge}" Height="{DynamicResource Size.LogoLarge}" />
+                            <StackPanel Margin="{StaticResource Inset.H3}" VerticalAlignment="Center">
+                                <TextBlock Text="Design your first report" Style="{StaticResource Text.Title}" TextWrapping="Wrap" />
+                                <TextBlock Text="Four steps from a blank page to a PDF." Style="{StaticResource Text.Caption}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <StackPanel Margin="{StaticResource Inset.1}">
+                            <DockPanel Margin="{StaticResource Inset.1}"><Border DockPanel.Dock="Left" Style="{StaticResource Card}" Padding="0" Width="{DynamicResource Size.Control}" Height="{DynamicResource Size.Control}" VerticalAlignment="Top"><TextBlock Text="1" Style="{StaticResource Text.Subtitle}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                <StackPanel Margin="{StaticResource Inset.H3}"><TextBlock Text="Add elements" FontWeight="SemiBold" /><TextBlock Text="Pick Text, Table, Image or a barcode in the Add panel on the left." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+                            <DockPanel Margin="{StaticResource Inset.1}"><Border DockPanel.Dock="Left" Style="{StaticResource Card}" Padding="0" Width="{DynamicResource Size.Control}" Height="{DynamicResource Size.Control}" VerticalAlignment="Top"><TextBlock Text="2" Style="{StaticResource Text.Subtitle}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                <StackPanel Margin="{StaticResource Inset.H3}"><TextBlock Text="Place and edit" FontWeight="SemiBold" /><TextBlock Text="Drag an element to move it and drag its handles to resize. Change details in the Properties tab on the right." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+                            <DockPanel Margin="{StaticResource Inset.1}"><Border DockPanel.Dock="Left" Style="{StaticResource Card}" Padding="0" Width="{DynamicResource Size.Control}" Height="{DynamicResource Size.Control}" VerticalAlignment="Top"><TextBlock Text="3" Style="{StaticResource Text.Subtitle}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                <StackPanel Margin="{StaticResource Inset.H3}"><TextBlock Text="Connect your data" FontWeight="SemiBold" /><TextBlock Text="{}{Name} in a text box shows a value from your application. Define the names in the Data tab." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+                            <DockPanel Margin="{StaticResource Inset.1}"><Border DockPanel.Dock="Left" Style="{StaticResource Card}" Padding="0" Width="{DynamicResource Size.Control}" Height="{DynamicResource Size.Control}" VerticalAlignment="Top"><TextBlock Text="4" Style="{StaticResource Text.Subtitle}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                <StackPanel Margin="{StaticResource Inset.H3}"><TextBlock Text="Preview and save" FontWeight="SemiBold" /><TextBlock Text="Press F5 to see the PDF. Press Ctrl+S to save the .art file your application uses." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+                        </StackPanel>
+                        <WrapPanel Margin="{StaticResource Inset.1}">
+                            <Button Content="Add a text box" Command="{Binding AddElementCommand}" CommandParameter="text" AutomationProperties.Name="Add a text box" Margin="{StaticResource Inset.1}" />
+                            <Button Content="Show me around" Command="ApplicationCommands.Help" AutomationProperties.Name="Open the help guide" Margin="{StaticResource Inset.1}" />
+                            <Button Content="Got it, hide this" Style="{StaticResource Button.Ghost}" Command="{Binding DismissWelcomeCommand}" ToolTip="Hide this card. You can bring it back from Help." AutomationProperties.Name="Hide the welcome card" Margin="{StaticResource Inset.1}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Side panel: Properties | Sections | Data -->
+            <Border x:Name="PropertiesPanel" Grid.Column="2" Width="{DynamicResource Size.PropertiesWidth}" Background="{DynamicResource Brush.Background}"
+                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0">
+                <TabControl x:Name="SideTabs" Margin="{StaticResource Inset.1}">
+                    <TabItem Header="Properties" AutomationProperties.Name="Properties tab">
+                        <Grid Margin="{StaticResource Inset.2}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0" Margin="{StaticResource Inset.1}">
+                                <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="Nothing is selected, so these are the report and page settings. Click an element on the page to edit it."
+                                           Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="{StaticResource Inset.1}"
+                                           Visibility="{Binding SelectedElement, Converter={StaticResource InverseNullToVisibility}}" />
+                            </StackPanel>
+                            <WrapPanel Grid.Row="1" Margin="{StaticResource Inset.1}" Visibility="{Binding SelectedElement, Converter={StaticResource NullToVisibility}}">
+                                <Button Style="{StaticResource Button.Action}" local:Tile.Icon="{StaticResource Icon.Duplicate}" Content="Duplicate" Command="{Binding DuplicateCommand}" ToolTip="Duplicate (Ctrl+D)" AutomationProperties.Name="Duplicate element" Margin="{StaticResource Inset.1}" />
+                                <Button Style="{StaticResource Button.Action}" local:Tile.Icon="{StaticResource Icon.Delete}" Content="Delete" Command="{Binding DeleteCommand}" ToolTip="Delete (Delete)" AutomationProperties.Name="Delete element" Margin="{StaticResource Inset.1}" />
+                                <Button Content="Bring to front" Command="{Binding BringToFrontCommand}" ToolTip="Draw on top of the others" AutomationProperties.Name="Bring to front" Margin="{StaticResource Inset.1}" />
+                                <Button Content="Send to back" Command="{Binding SendToBackCommand}" ToolTip="Draw behind the others" AutomationProperties.Name="Send to back" Margin="{StaticResource Inset.1}" />
+                                <Button Style="{StaticResource Button.Action}" local:Tile.Icon="{StaticResource Icon.Table}" Content="Edit columns" Command="{Binding EditColumnsCommand}" ToolTip="Edit the columns of the selected table" AutomationProperties.Name="Edit table columns" Margin="{StaticResource Inset.1}" />
+                            </WrapPanel>
+                            <Border Grid.Row="2" Height="1" Background="{DynamicResource Brush.Border}" Margin="{StaticResource Inset.1}" />
+                            <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding Properties}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:PropertyRow}">
+                                            <Border Padding="{StaticResource Inset.1}">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Text.Caption}"
+                                                               Visibility="{Binding ShowLabel, Converter={StaticResource BoolToVisibility}}" />
+
+                                                    <DockPanel Visibility="{Binding IsTextual, Converter={StaticResource BoolToVisibility}}">
+                                                        <ComboBox DockPanel.Dock="Right" ItemsSource="{x:Static vm:PropertyRow.ColorPresets}" Text="{Binding Text, UpdateSourceTrigger=LostFocus}"
+                                                                  IsEditable="True" Width="{DynamicResource Size.ColorPicker}" Visibility="{Binding HasColor, Converter={StaticResource BoolToVisibility}}"
+                                                                  AutomationProperties.Name="{Binding Label}" Margin="{StaticResource Inset.1}" />
+                                                        <Border DockPanel.Dock="Right" Width="{DynamicResource Size.Control}" Height="{DynamicResource Size.Control}"
+                                                                Margin="{StaticResource Inset.1}" CornerRadius="{DynamicResource Radius.Control}"
+                                                                BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1"
+                                                                Background="{Binding SwatchHex, Converter={StaticResource HexToBrush}}"
+                                                                Visibility="{Binding HasColor, Converter={StaticResource BoolToVisibility}}" />
+                                                        <TextBox Text="{Binding Text, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding CanEdit}"
+                                                                 AcceptsReturn="{Binding IsMultiline}" TextWrapping="Wrap"
+                                                                 AutomationProperties.Name="{Binding Label}" />
+                                                    </DockPanel>
+
+                                                    <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}"
+                                                              Visibility="{Binding IsToggle, Converter={StaticResource BoolToVisibility}}" />
+
+                                                    <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}"
+                                                              Visibility="{Binding IsChoice, Converter={StaticResource BoolToVisibility}}"
+                                                              AutomationProperties.Name="{Binding Label}" />
+
+                                                    <Button Content="Edit columns…" HorizontalAlignment="Left"
+                                                            Command="{Binding DataContext.EditColumnsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            Visibility="{Binding IsCollection, Converter={StaticResource BoolToVisibility}}" />
+
+                                                    <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap"
+                                                               Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem Header="Sections" AutomationProperties.Name="Sections tab">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="{StaticResource Inset.2}">
+                                <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="{StaticResource Inset.1}"
+                                           Text="Every report has a body. Tick a band to add it. The report header prints once at the start, the report footer once at the end, and the page header and footer on every page." />
+                                <TextBlock Text="{Binding ActiveContainerTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="{StaticResource Inset.1}" />
+                                <Button Content="Add elements to the body" Command="{Binding ActivateBodyCommand}" HorizontalAlignment="Left" ToolTip="Make the report body the target for new elements"
+                                        AutomationProperties.Name="Edit report body" Margin="{StaticResource Inset.1}" />
+                                <TextBlock Text="Bands" Style="{StaticResource Text.Section}" />
+                                <ItemsControl ItemsSource="{Binding Bands}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:BandRow}">
+                                            <StackPanel Margin="{StaticResource Inset.1}">
+                                                <CheckBox Content="{Binding Title}" IsChecked="{Binding IsEnabled}" AutomationProperties.Name="{Binding Title}" />
+                                                <DockPanel Margin="{StaticResource Inset.1}">
+                                                    <Button DockPanel.Dock="Right" Content="Edit" Command="{Binding ActivateCommand}" IsEnabled="{Binding IsEnabled}"
+                                                            ToolTip="Make this band the target for new elements" AutomationProperties.Name="{Binding Title}" />
+                                                    <TextBox Text="{Binding HeightText, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding IsEnabled}"
+                                                             ToolTip="Band height in millimetres" AutomationProperties.Name="Section height in millimetres" Margin="{StaticResource Inset.Right2}" />
+                                                </DockPanel>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel x:Name="RepeaterTools" Visibility="{Binding CurrentRepeater, Converter={StaticResource NullToVisibility}}" Margin="{StaticResource Inset.1}">
+                                    <TextBlock Text="Data band parts" Style="{StaticResource Text.Section}" />
+                                    <TextBlock Text="Header height (mm)" Style="{StaticResource Text.Caption}" />
+                                    <TextBox Text="{Binding RepeaterHeaderHeightText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Data-band header height in millimetres" />
+                                    <Button Content="Edit header" Command="{Binding ActivateRepeaterPartCommand}" CommandParameter="RepeaterHeader" HorizontalAlignment="Left" Margin="{StaticResource Inset.1}" />
+                                    <TextBlock Text="Row height (mm)" Style="{StaticResource Text.Caption}" />
+                                    <TextBox Text="{Binding RepeaterRowHeightText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Data-band row height in millimetres" />
+                                    <Button Content="Edit row" Command="{Binding ActivateRepeaterPartCommand}" CommandParameter="RepeaterRow" HorizontalAlignment="Left" Margin="{StaticResource Inset.1}" />
+                                    <Button Content="Add footer" Command="{Binding ToggleRepeaterFooterCommand}" Visibility="{Binding HasRepeaterFooter, Converter={StaticResource InverseBoolToVisibility}}" HorizontalAlignment="Left" Margin="{StaticResource Inset.1}" />
+                                    <TextBlock Text="Footer height (mm)" Style="{StaticResource Text.Caption}" Visibility="{Binding HasRepeaterFooter, Converter={StaticResource BoolToVisibility}}" />
+                                    <TextBox Text="{Binding RepeaterFooterHeightText, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding HasRepeaterFooter}" Visibility="{Binding HasRepeaterFooter, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Data-band footer height in millimetres" />
+                                    <Button Content="Edit footer" Command="{Binding ActivateRepeaterPartCommand}" CommandParameter="RepeaterFooter" IsEnabled="{Binding HasRepeaterFooter}" HorizontalAlignment="Left" Margin="{StaticResource Inset.1}" />
+                                    <Button Content="Remove footer" Command="{Binding ToggleRepeaterFooterCommand}" IsEnabled="{Binding HasRepeaterFooter}" HorizontalAlignment="Left" Margin="{StaticResource Inset.1}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <TabItem Header="Data" AutomationProperties.Name="Data tab">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="{StaticResource Inset.2}">
+                                <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="{StaticResource Inset.1}"
+                                           Text="Describe the data your application will provide, then use its names in text boxes, tables and barcodes." />
+                                <Button Style="{StaticResource Button.Action}" local:Tile.Icon="{StaticResource Icon.Dictionary}" Content="Dictionary…" Command="{Binding EditDictionaryCommand}"
+                                        ToolTip="Edit variables, data sources and images" AutomationProperties.Name="Edit report dictionary" Margin="{StaticResource Inset.1}" />
+                                <Button Style="{StaticResource Button.Action}" local:Tile.Icon="{StaticResource Icon.SampleData}" Content="Load sample data…" Command="{Binding LoadSampleDataCommand}"
+                                        ToolTip="Use a JSON file as the data shown in the PDF preview" AutomationProperties.Name="Load sample data" Margin="{StaticResource Inset.1}" />
+                                <Button Style="{StaticResource Button.Action}" local:Tile.Icon="{StaticResource Icon.Import}" Content="Import Stimulsoft…" Command="{Binding ImportStimulsoftCommand}"
+                                        ToolTip="Convert an .mrt report into this designer" AutomationProperties.Name="Import Stimulsoft report" Margin="{StaticResource Inset.1}" />
+                                <TextBlock Text="Insert a placeholder" Style="{StaticResource Text.Section}" />
+                                <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="{StaticResource Inset.1}"
+                                           Text="Select a text box or barcode on the page, then click a name to put it in." />
                                 <ItemsControl ItemsSource="{Binding DictionaryItems}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="{x:Type vm:DictionaryItem}">
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Group}" Style="{StaticResource Text.Caption}" Margin="{StaticResource Inset.1}" />
-                                                <Button Tag="{Binding Display}" Content="{Binding Display}" Command="{Binding DataContext.InsertPlaceholderCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                <Button Content="{Binding Display}" Command="{Binding DataContext.InsertPlaceholderCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                         CommandParameter="{Binding Placeholder}" ToolTip="Insert into the selected text or barcode"
                                                         AutomationProperties.Name="{Binding Placeholder}" HorizontalContentAlignment="Left" Margin="{StaticResource Inset.1}" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                            </ScrollViewer>
-                        </Expander>
-
-                        <TextBlock x:Name="ArrangeHeading" Text="Selected element" Style="{StaticResource Text.Caption}" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Duplicate" Command="{Binding DuplicateCommand}" ToolTip="Duplicate (Ctrl+D)" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Delete" Command="{Binding DeleteCommand}" ToolTip="Delete (Delete)" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Bring to front" Command="{Binding BringToFrontCommand}" ToolTip="Draw on top of the others" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Send to back" Command="{Binding SendToBackCommand}" ToolTip="Draw behind the others" Margin="{StaticResource Inset.1}" />
-                        <Button Tag="Columns" Command="{Binding EditColumnsCommand}" ToolTip="Edit the columns of the selected table" Margin="{StaticResource Inset.1}" />
-                    </StackPanel>
-                </ScrollViewer>
-            </Border>
-
-            <!-- Canvas -->
-            <ScrollViewer x:Name="Scroller" Grid.Column="1" Background="{DynamicResource Brush.Canvas}"
-                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
-                          PreviewMouseWheel="OnCanvasMouseWheel">
-                <Grid MinWidth="{Binding ViewportWidth, ElementName=Scroller}">
-                    <local:DesignSurface x:Name="Surface" HorizontalAlignment="Center" VerticalAlignment="Top"
-                                         AutomationProperties.Name="Report page. Use the arrow keys to move the selected element." />
-                </Grid>
-            </ScrollViewer>
-
-            <!-- Properties -->
-            <Border x:Name="PropertiesPanel" Grid.Column="2" Width="{DynamicResource Size.PropertiesWidth}" Background="{DynamicResource Brush.Background}"
-                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0">
-                <Grid Margin="{StaticResource Inset.4}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <StackPanel Grid.Row="0" Margin="{StaticResource Inset.1}">
-                        <TextBlock Text="Properties" Style="{StaticResource Text.Subtitle}" />
-                        <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <ItemsControl ItemsSource="{Binding Properties}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:PropertyRow}">
-                                    <Border Padding="{StaticResource Inset.1}">
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Label}" Style="{StaticResource Text.Caption}"
-                                                       Visibility="{Binding ShowLabel, Converter={StaticResource BoolToVisibility}}" />
-
-                                            <DockPanel Visibility="{Binding IsTextual, Converter={StaticResource BoolToVisibility}}">
-                                                <ComboBox DockPanel.Dock="Right" ItemsSource="{x:Static vm:PropertyRow.ColorPresets}" Text="{Binding Text, UpdateSourceTrigger=LostFocus}"
-                                                          IsEditable="True" Width="{DynamicResource Size.ColorPicker}" Visibility="{Binding HasColor, Converter={StaticResource BoolToVisibility}}"
-                                                          AutomationProperties.Name="{Binding Label}" Margin="{StaticResource Inset.1}" />
-                                                <Border DockPanel.Dock="Right" Width="{DynamicResource Size.Control}" Height="{DynamicResource Size.Control}"
-                                                        Margin="{StaticResource Inset.1}" CornerRadius="{DynamicResource Radius.Control}"
-                                                        BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1"
-                                                        Background="{Binding SwatchHex, Converter={StaticResource HexToBrush}}"
-                                                        Visibility="{Binding HasColor, Converter={StaticResource BoolToVisibility}}" />
-                                                <TextBox Text="{Binding Text, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding CanEdit}"
-                                                         AcceptsReturn="{Binding IsMultiline}" TextWrapping="Wrap"
-                                                         AutomationProperties.Name="{Binding Label}" />
-                                            </DockPanel>
-
-                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}"
-                                                      Visibility="{Binding IsToggle, Converter={StaticResource BoolToVisibility}}" />
-
-                                            <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}"
-                                                      Visibility="{Binding IsChoice, Converter={StaticResource BoolToVisibility}}"
-                                                      AutomationProperties.Name="{Binding Label}" />
-
-                                            <Button Content="Edit columns…" HorizontalAlignment="Left"
-                                                    Command="{Binding DataContext.EditColumnsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                    Visibility="{Binding IsCollection, Converter={StaticResource BoolToVisibility}}" />
-
-                                            <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap"
-                                                       Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
             </Border>
         </Grid>
 
-        <!-- Status bar -->
+        <!-- Hint bar: one sentence about what to do next -->
         <Border Grid.Row="3" Background="{DynamicResource Brush.Background}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0">
+            <DockPanel Margin="{StaticResource Inset.2}">
+                <Viewbox DockPanel.Dock="Left" Width="{DynamicResource Size.Icon}" Height="{DynamicResource Size.Icon}" VerticalAlignment="Center" Margin="{StaticResource Inset.1}">
+                    <Canvas Width="24" Height="24">
+                        <Path Data="{StaticResource Icon.Bulb}" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                    </Canvas>
+                </Viewbox>
+                <TextBlock Text="{Binding HintText}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="{StaticResource Inset.1}" AutomationProperties.Name="Hint" />
+            </DockPanel>
+        </Border>
+
+        <!-- Status bar -->
+        <Border Grid.Row="4" Background="{DynamicResource Brush.Background}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0">
             <DockPanel Margin="{StaticResource Inset.2}" LastChildFill="True">
+                <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}, Path=VersionText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="{StaticResource Inset.1}" />
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <TextBlock Text="{Binding UnsavedText}" Foreground="{DynamicResource Brush.Warning}" Style="{StaticResource Text.Caption}" Margin="{StaticResource Inset.1}" />
                     <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Text.Caption}" Margin="{StaticResource Inset.1}" />

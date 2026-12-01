@@ -12,6 +12,8 @@
     <ApplicationIcon>..\..\assets\icon.ico</ApplicationIcon>
     <Description>Windows designer for A-Report .art files.</Description>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- WPF0001: the built-in Fluent ThemeMode (.NET 9) is marked experimental; the designer uses it so system controls (scroll bars, drop-downs, grids) follow light/dark too. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
   <ItemGroup>

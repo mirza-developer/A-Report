@@ -12,7 +12,7 @@ using AReport.Services;
 namespace AReport.Designer;
 
 /// <summary>State and commands of the designer window. Contains no WPF types, so it is unit-tested.</summary>
-public sealed class DesignerViewModel : ObservableObject
+public sealed partial class DesignerViewModel : ObservableObject
 {
     public const double MinZoom = 0.25;
     public const double MaxZoom = 4.0;
@@ -35,9 +35,11 @@ public sealed class DesignerViewModel : ObservableObject
     private Container _active = Container.Body;
     private readonly Lazy<IReadOnlyList<string>> _fontFamilies;
 
-    public DesignerViewModel(IDesignerShell shell, IReportService? reports = null, Func<IReadOnlyList<string>>? fontFamilies = null)
+    public DesignerViewModel(IDesignerShell shell, IReportService? reports = null, Func<IReadOnlyList<string>>? fontFamilies = null, DesignerSettingsStore? settings = null)
     {
         _shell = shell;
+        _settings = settings ?? new DesignerSettingsStore();
+        _settings.Load();
         _reports = reports ?? ReportServiceFactory.Create();
         _fontFamilies = new Lazy<IReadOnlyList<string>>(fontFamilies ?? DefaultFontFamilies);
 
@@ -65,6 +67,9 @@ public sealed class DesignerViewModel : ObservableObject
         ToggleRepeaterFooterCommand = new RelayCommand(ToggleRepeaterFooter, () => CurrentRepeater is not null);
         ActivateRepeaterPartCommand = new RelayCommand(p => ActivateRepeaterPart(p as string ?? ""), p => CurrentRepeater is not null && (p as string != nameof(DesignSection.RepeaterFooter) || HasRepeaterFooter));
         SetAlignmentCommand = new RelayCommand(p => SetAlignment(p as string ?? ""), _ => HasTextSelection);
+        CycleThemeCommand = new RelayCommand(CycleTheme);
+        DismissWelcomeCommand = new RelayCommand(DismissWelcome);
+        ShowWelcomeAgainCommand = new RelayCommand(ShowWelcomeAgain);
 
         Bands = new ObservableCollection<BandRow>(SectionLayout.Bands.Select(b => new BandRow(this, b)));
         RebuildProperties();
@@ -316,6 +321,7 @@ public sealed class DesignerViewModel : ObservableObject
         OnPropertyChanged(nameof(RepeaterRowHeightText));
         OnPropertyChanged(nameof(RepeaterFooterHeightText));
         OnPropertyChanged(nameof(SelectionText));
+        RaiseGuidance();
         RaiseFormatBar();
         RefreshBands();
         RefreshCommands();
@@ -852,6 +858,7 @@ public sealed class DesignerViewModel : ObservableObject
         OnPropertyChanged(nameof(RepeaterHeaderHeightText));
         OnPropertyChanged(nameof(RepeaterRowHeightText));
         OnPropertyChanged(nameof(RepeaterFooterHeightText));
+        RaiseGuidance();
         RaiseFormatBar();
         RefreshBands();
         RefreshCommands();
@@ -862,6 +869,7 @@ public sealed class DesignerViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(PageSizeText));
         OnPropertyChanged(nameof(SelectionText));
+        RaiseGuidance();
         RefreshCommands();
         Changed?.Invoke(this, EventArgs.Empty);
     }

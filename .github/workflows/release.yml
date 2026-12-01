@@ -35,15 +35,10 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          $prefix = dotnet msbuild src\AReport.Core\AReport.Core.csproj -nologo -getProperty:VersionPrefix
-          if ($LASTEXITCODE -ne 0) { throw 'Could not read VersionPrefix.' }
-          if ($prefix -notmatch '^(\d+)\.(\d+)\.\d+$') { throw "Invalid VersionPrefix: $prefix" }
-          $major = [int]$Matches[1]
-          $minor = [int]$Matches[2]
-          $run = [int]$env:GITHUB_RUN_NUMBER
-          if ($major -gt 65534 -or $minor -gt 65534 -or $run -gt 65534) { throw 'Release version exceeds the .NET assembly version component limit.' }
-          $version = "$major.$minor.$run"
-          if (git tag --list "v$version") { throw "Tag v$version already exists; choose a different version prefix." }
+          $version = dotnet msbuild src\AReport.Core\AReport.Core.csproj -nologo -getProperty:Version
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read Version.' }
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid Version: $version" }
+          if (git tag --list "v$version") { throw "Tag v$version already exists; update Version in Directory.Build.props." }
           "value=$version" >> $env:GITHUB_OUTPUT
 
       - name: Build

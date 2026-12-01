@@ -1,0 +1,18 @@
+<UserControl x:Class="AReport.Designer.Views.LogoMark"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False" IsHitTestVisible="False"
+             Width="{DynamicResource Size.Logo}" Height="{DynamicResource Size.Logo}">
+    <!-- The A-Report mark: a report page with a coloured header band on a navy tile. Same drawing as assets/icon.png. -->
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="64" Height="64">
+            <Rectangle Width="64" Height="64" RadiusX="14" RadiusY="14" Fill="{DynamicResource Brush.LogoTile}" />
+            <Path Data="M16,10 L40,10 L50,20 L50,54 L16,54 Z" Fill="{DynamicResource Brush.LogoPage}" />
+            <Path Data="M40,10 L50,20 L40,20 Z" Fill="{DynamicResource Brush.LogoFold}" />
+            <Rectangle Canvas.Left="21" Canvas.Top="26" Width="24" Height="5" Fill="{DynamicResource Brush.Accent}" />
+            <Rectangle Canvas.Left="21" Canvas.Top="36" Width="24" Height="2.5" Fill="{DynamicResource Brush.LogoInk}" />
+            <Rectangle Canvas.Left="21" Canvas.Top="42" Width="24" Height="2.5" Fill="{DynamicResource Brush.LogoInk}" />
+            <Rectangle Canvas.Left="21" Canvas.Top="48" Width="16" Height="2.5" Fill="{DynamicResource Brush.LogoInk}" />
+        </Canvas>
+    </Viewbox>
+</UserControl>
