@@ -32,7 +32,7 @@
 
                 <TextBlock Text="3. Show your data" Style="{StaticResource Text.Subtitle}" Margin="{StaticResource Inset.1}" />
                 <TextBlock TextWrapping="Wrap" Margin="{StaticResource Inset.1}"
-                           Text="{}Use the Data tab to describe the variables and data sources your application will provide. Then write their names in braces inside a text box, such as {Customer.Name}, or pick them from the placeholder list. A table or a data band repeats for every item of a data source. Load sample data to see real values when you preview." />
+                           Text="{}Use the Data tab to describe the variables and data sources your application will provide. Then write their names in braces inside a text box, such as {Customer.Name}, or pick them from the placeholder list. A table or a data band repeats for every item of a data source. Load sample data to see real values when you preview. To start from a report you already have, use Import in the top bar: Stimulsoft (.mrt) reports can be converted now, and FastReport is coming soon." />
 
                 <TextBlock Text="4. Preview and save" Style="{StaticResource Text.Subtitle}" Margin="{StaticResource Inset.1}" />
                 <TextBlock TextWrapping="Wrap" Margin="{StaticResource Inset.1}"

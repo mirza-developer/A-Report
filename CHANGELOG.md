@@ -12,6 +12,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - WPF designer and platform-independent view-models: canvas and section editing, dictionary and import dialogs, text formatting, undo/redo and PDF preview.
 - Core, designer view-model and Blazor registration test suites; design-system rules enforced by tests.
 - Designer redesign: command bar with icons and labels, an **Add** palette grouped into Basics, Data and codes, and Shapes, and a tabbed side panel (Properties, Sections, Data).
+- Designer **Import** menu in the top bar: Stimulsoft (.mrt) is connected to the existing converter; FastReport is listed as "coming soon".
 - Designer teaching aids: welcome card on an empty report, a hint line that follows the selection, tooltips, and a help guide on `F1`.
 - Designer light and dark themes: **Auto** follows the Windows setting live, **Light** and **Dark** override it; the choice is remembered. The report page stays white.
 - New app icon (`assets/icon.png`, `assets/icon.ico` with 16–256 px images) and an in-app vector logo.

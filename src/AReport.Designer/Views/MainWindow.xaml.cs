@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -108,6 +109,16 @@ public partial class MainWindow : Window
     {
         if (_compact)
             PropertiesPanel.Visibility = PropertiesToggle.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // ---------- import menu ----------
+
+    private void OnImportClick(object sender, RoutedEventArgs e)
+    {
+        ImportMenu.DataContext = _viewModel;
+        ImportMenu.PlacementTarget = ImportButton;
+        ImportMenu.Placement = PlacementMode.Bottom;
+        ImportMenu.IsOpen = true;
     }
 
     // ---------- help ----------

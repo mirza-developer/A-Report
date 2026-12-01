@@ -54,6 +54,17 @@
                     <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.Save}" Content="Save" Command="{Binding SaveCommand}" ToolTip="Save (Ctrl+S)" AutomationProperties.Name="Save report" Margin="{StaticResource Inset.1}" />
                     <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.SaveAs}" Content="Save as" Command="{Binding SaveAsCommand}" ToolTip="Save as a new file (Ctrl+Shift+S)" AutomationProperties.Name="Save report as" Margin="{StaticResource Inset.1}" />
                     <Border Width="1" Background="{DynamicResource Brush.Border}" Margin="{StaticResource Inset.1}" />
+                    <Button x:Name="ImportButton" Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.Import}" Content="Import ▾" Click="OnImportClick"
+                            ToolTip="Convert a report made in another tool" AutomationProperties.Name="Import a report from another tool" Margin="{StaticResource Inset.1}">
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="ImportMenu">
+                                <MenuItem Header="From Stimulsoft report (.mrt)…" Command="{Binding ImportStimulsoftCommand}"
+                                          ToolTip="Convert a Stimulsoft .mrt report into this designer" AutomationProperties.Name="Import from Stimulsoft" />
+                                <MenuItem Header="From FastReport (.frx) — coming soon" IsEnabled="False"
+                                          ToolTip="FastReport import is not available yet" AutomationProperties.Name="Import from FastReport, coming soon" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
                     <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.Undo}" Content="Undo" Command="{Binding UndoCommand}" ToolTip="Undo (Ctrl+Z)" AutomationProperties.Name="Undo" Margin="{StaticResource Inset.1}" />
                     <Button Style="{StaticResource Button.Command}" local:Tile.Icon="{StaticResource Icon.Redo}" Content="Redo" Command="{Binding RedoCommand}" ToolTip="Redo (Ctrl+Y)" AutomationProperties.Name="Redo" Margin="{StaticResource Inset.1}" />
                     <Border Width="1" Background="{DynamicResource Brush.Border}" Margin="{StaticResource Inset.1}" />

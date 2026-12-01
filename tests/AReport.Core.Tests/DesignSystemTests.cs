@@ -196,6 +196,19 @@ public class DesignSystemTests
     }
 
     [Fact]
+    public void The_command_bar_has_an_import_menu_with_stimulsoft_connected_and_fastreport_disabled()
+    {
+        var window = File.ReadAllText(Path.Combine(DesignerDir, "Views", "MainWindow.xaml"));
+        Assert.Contains("x:Name=\"ImportButton\"", window);
+        Assert.Contains("Command=\"{Binding ImportStimulsoftCommand}\"", window);
+
+        var fastReport = Regex.Match(window, "<MenuItem[^>]*FastReport[^>]*/>", RegexOptions.Singleline);
+        Assert.True(fastReport.Success, "the FastReport menu item is missing");
+        Assert.Contains("IsEnabled=\"False\"", fastReport.Value);
+        Assert.DoesNotContain("Command=", fastReport.Value);
+    }
+
+    [Fact]
     public void The_app_icon_files_exist_and_the_ico_holds_several_sizes()
     {
         var png = Path.Combine(Root, "assets", "icon.png");

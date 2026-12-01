@@ -135,7 +135,7 @@ Spacing follows a **4 px grid** (R3): only these values appear in margins and pa
 
 ```
 +-----------------------------------------------------------------------------------+
-| [logo] A-Report | New Open Save Save as | Undo Redo | [Preview PDF]  zoom Theme Help|  command bar
+| [logo] A-Report | New Open Save Save as | Import v | Undo Redo | [Preview PDF]  zoom Theme Help|  command bar
 +-----------------------------------------------------------------------------------+
 | Text format: font size B I RTL | Left Center Right   (only with a text selected)  |  format bar
 +---------+-------------------------------------------------+-----------------------+
@@ -152,11 +152,11 @@ Spacing follows a **4 px grid** (R3): only these values appear in margins and pa
 
 | Area | What it holds | Why |
 |---|---|---|
-| **Command bar** | File, edit, **Preview PDF** (the only primary button), then zoom, theme and help on the right | The things you do to a whole report |
+| **Command bar** | File, **Import** (a menu: Stimulsoft now, FastReport shown disabled as "coming soon"), edit, **Preview PDF** (the only primary button), then zoom, theme and help on the right | The things you do to a whole report |
 | **Format bar** | Font, size, bold, italic, RTL and alignment — only while a text element is selected | Appears when relevant, so it never adds noise |
 | **Add palette** (left) | Elements to place, in three groups: *Basics* (text, rectangle, line, image), *Data and codes* (table, data band, QR code, Data Matrix, Code 128) and *Shapes* | One place to add things; groups tell you what each is for |
 | **Canvas** | The page at true size | The work |
-| **Side panel** (right) | Three tabs. **Properties**: the selected element (or the report and page when nothing is selected), with Duplicate, Delete, order and Edit columns above it. **Sections**: bands and data-band parts. **Data**: dictionary, sample data, Stimulsoft import and placeholders | Editing *this thing* is separate from setting up *the report* and *its data* |
+| **Side panel** (right) | Three tabs. **Properties**: the selected element (or the report and page when nothing is selected), with Duplicate, Delete, order and Edit columns above it. **Sections**: bands and data-band parts. **Data**: dictionary, sample data, a Stimulsoft import shortcut and placeholders | Editing *this thing* is separate from setting up *the report* and *its data* |
 | **Hint bar** | One sentence about what to do next | Teaching in context (section 7) |
 | **Status bar** | Last action, unsaved state, selection, page size, zoom | Facts, not advice |
 
