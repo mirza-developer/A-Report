@@ -32,7 +32,25 @@ public enum ShapeKind
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
-public enum BarcodeSymbology { QrCode, DataMatrix, Code128 }
+public enum BarcodeSymbology
+{
+    QrCode, DataMatrix, Code128,
+
+    /// <summary>Digits, capital letters and - . space $ / + %.</summary>
+    Code39,
+
+    /// <summary>13 digits; the check digit is added when 12 are given.</summary>
+    Ean13,
+
+    /// <summary>8 digits; the check digit is added when 7 are given.</summary>
+    Ean8,
+
+    /// <summary>12 digits; the check digit is added when 11 are given.</summary>
+    UpcA,
+
+    /// <summary>Interleaved 2 of 5: digits in pairs (13 digits become ITF-14 with a check digit).</summary>
+    Itf,
+}
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum VariableType { Text, Number, Date, Boolean }

@@ -26,6 +26,7 @@
     <Color x:Key="Color.PageMuted">#F3F4F6</Color>
     <Color x:Key="Color.PageBorder">#8A94A3</Color>
     <Color x:Key="Color.PageShadow">#C4C9D1</Color>
+    <Color x:Key="Color.PageFlag">#B91C1C</Color>
     <Color x:Key="Color.LogoTile">#1F3A5F</Color>
     <Color x:Key="Color.LogoPage">#FFFFFF</Color>
     <Color x:Key="Color.LogoFold">#C7D2E3</Color>
@@ -55,6 +56,7 @@
     <SolidColorBrush x:Key="Brush.PageMuted" Color="{StaticResource Color.PageMuted}" />
     <SolidColorBrush x:Key="Brush.PageBorder" Color="{StaticResource Color.PageBorder}" />
     <SolidColorBrush x:Key="Brush.PageShadow" Color="{StaticResource Color.PageShadow}" />
+    <SolidColorBrush x:Key="Brush.PageFlag" Color="{StaticResource Color.PageFlag}" />
     <SolidColorBrush x:Key="Brush.LogoTile" Color="{StaticResource Color.LogoTile}" />
     <SolidColorBrush x:Key="Brush.LogoPage" Color="{StaticResource Color.LogoPage}" />
     <SolidColorBrush x:Key="Brush.LogoFold" Color="{StaticResource Color.LogoFold}" />

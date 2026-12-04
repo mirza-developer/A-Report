@@ -6,6 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using System.Windows.Threading;
 using AReport.Designer.Services;
 
 namespace AReport.Designer.Views;
@@ -15,6 +16,7 @@ public partial class MainWindow : Window
     // Breakpoints from DESIGN.md section 5.
     private const double CompactBelow = 900;
     private const double LabelsBelow = 1100;
+    private const int ChecksTabIndex = 3;   // Properties, Sections, Data, Checks
 
     // One client for the whole run; the short timeout keeps a bad connection from ever delaying anything.
     private static readonly HttpClient UpdateHttp = new() { Timeout = TimeSpan.FromSeconds(8) };
@@ -25,6 +27,7 @@ public partial class MainWindow : Window
     private bool _labelsHidden;
     private bool _layoutApplied;
     private bool _updateCheckStarted;
+    private readonly DispatcherTimer _checkTimer = new() { Interval = TimeSpan.FromMilliseconds(600) };
 
     public string VersionText => $"Version {typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "unknown"}";
 
@@ -43,11 +46,24 @@ public partial class MainWindow : Window
         _viewModel.UseUpdateChecker(new GitHubUpdateChecker(UpdateHttp), RunningVersion());
 
         _viewModel.ThemeChanged += (_, _) => _theme.Apply();
+
+        // The PDF layout check runs a moment after the last change, so dragging stays smooth.
+        _checkTimer.Tick += (_, _) =>
+        {
+            _checkTimer.Stop();
+            _viewModel.RefreshChecks();
+        };
+        _viewModel.Changed += (_, _) => ScheduleChecks();
+        _viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(DesignerViewModel.Design) or nameof(DesignerViewModel.HasSampleData)) ScheduleChecks();
+        };
+        _viewModel.ChecksChanged += (_, _) => Surface.Flagged = _viewModel.FlaggedElementIds;
         _theme.Applied += (_, _) => Surface.InvalidateVisual();
         // Picking an element on the page brings its properties forward.
         _viewModel.SelectionChanged += (_, _) =>
         {
-            if (_viewModel.SelectedElement is not null) SideTabs.SelectedIndex = 0;
+            if (_viewModel.SelectedElement is not null && SideTabs.SelectedIndex != ChecksTabIndex) SideTabs.SelectedIndex = 0;   // stay on the list while stepping through checks
         };
 
         SizeChanged += (_, e) => ApplyLayoutMode(e.NewSize.Width);
@@ -55,6 +71,7 @@ public partial class MainWindow : Window
         {
             _layoutApplied = false;
             ApplyLayoutMode(ActualWidth);
+            ScheduleChecks();
 
             // First start-up check, after the window is on screen. It is silent unless a newer release exists.
             if (_updateCheckStarted) return;
@@ -131,6 +148,20 @@ public partial class MainWindow : Window
     {
         if (_compact)
             PropertiesPanel.Visibility = PropertiesToggle.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // ---------- checks ----------
+
+    private void ScheduleChecks()
+    {
+        _checkTimer.Stop();
+        _checkTimer.Start();
+    }
+
+    private void OnShowChecks(object sender, RoutedEventArgs e)
+    {
+        SideTabs.SelectedIndex = ChecksTabIndex;
+        if (_compact) PropertiesToggle.IsChecked = true;
     }
 
     // ---------- import menu ----------

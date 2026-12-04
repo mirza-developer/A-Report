@@ -21,6 +21,12 @@ public interface IDesignerShell
     /// <summary>Edits variables, data sources and images. Returns the edited dictionary, or null when cancelled.</summary>
     ReportDictionary? EditDictionary(ReportDictionary dictionary);
 
+    /// <summary>
+    /// Asks whether the other pages of an imported report may be saved as separate .art files in <paramref name="folder"/>
+    /// (a design holds one page). Files that already exist are listed in <paramref name="existing"/> and are never overwritten. True = save.
+    /// </summary>
+    bool ConfirmSaveImportedPages(IReadOnlyList<string> fileNames, IReadOnlyList<string> existing, string folder);
+
     /// <summary>Shows what an import converted and what it could not.</summary>
     void ShowImportReport(ImportResult result);
 
@@ -31,7 +37,7 @@ public interface IDesignerShell
 public static class FileFilters
 {
     public const string Design = "A-Report design (*.art)|*.art";
-    public const string Image = "Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg";
+    public const string Image = "Images (*.png;*.jpg;*.jpeg;*.gif;*.bmp)|*.png;*.jpg;*.jpeg;*.gif;*.bmp";
     public const string SampleData = "Sample data (*.json)|*.json";
     public const string Stimulsoft = "Stimulsoft report (*.mrt)|*.mrt";
 }

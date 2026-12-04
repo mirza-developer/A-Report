@@ -42,7 +42,7 @@ Put `invoice.art` (made in the designer) in `wwwroot/reports/`, then:
             .AddVariable("InvoiceNumber", "INV-42")
             .AddVariable("Customer", new { Name = "Ada", Address = "12 Analytical Engine Road" })
             .AddDataSource("Lines", lines)                       // any IEnumerable, DataTable, list of dictionaries…
-            .AddImageFile("logo", "wwwroot/img/logo.png");       // PNG or JPEG
+            .AddImageFile("logo", "wwwroot/img/logo.png");       // PNG, JPEG, GIF or BMP
         _report = await Reports.GenerateAsync("invoice", data, title: "Invoice 42");
 
         // or: await Browser.DownloadAsync(_report);
@@ -67,10 +67,10 @@ UTF-8 JSON, with geometry in millimetres. The current version is `"schemaVersion
 |---|---|
 | `text` | Template with `{placeholders}`, font family, size, bold/italic, colour, alignment, wrapping, direction and rotation |
 | `rectangle`, `line`, `shape` | Fill/stroke colour and width; shape includes geometric primitives and arrows |
-| `image` | `imageKey` (supplied at run time) or `embeddedImageBase64`; fit `Contain` or `Stretch`; PNG/JPEG |
-| `table` | Repeats a row per item of a data source, header repeats on every page, column weights, formats, zebra rows |
-| `repeater` | Data-band header, repeating row and optional footer; rows grow and flow across pages |
-| `barcode` | QR, Data Matrix or Code 128 with placeholder content |
+| `image` | `imageKey` (supplied at run time) or `embeddedImageBase64`; fit `Contain` or `Stretch`; PNG, JPEG, GIF (first frame) or BMP |
+| `table` | Repeats a row per item of a data source, header repeats on every page, column weights, formats, zebra rows, optional sorting |
+| `repeater` | Data-band header, repeating row and optional footer; rows grow and flow across pages; optional sorting and group levels (each with a header and footer, group totals) |
+| `barcode` | QR, Data Matrix, Code 128, Code 39, EAN-13, EAN-8, UPC-A or ITF (Interleaved 2 of 5) with placeholder content; EAN/UPC check digits are added or verified |
 
 Ordinary body elements can set `repeatOnEveryPage` for page-level headers, footers or watermarks. Flowing tables and repeaters paginate their rows instead; ordinary body content below a flow element can move to a later page with it.
 
@@ -85,10 +85,10 @@ Ordinary body elements can set `repeatOnEveryPage` for page-level headers, foote
 
 * Embedded fonts must have TrueType `glyf` outlines. CFF/CFF2 OpenType faces (including some `.otf` and `.ttc` fonts) are not embedded; unsupported faces are skipped during font discovery and fallback is used where available. `.ttc` collections are supported only when the selected face has TrueType outlines.
 * Underline and strikeout are not supported. Combining marks and diacritics are not positioned with OpenType GPOS; complex-script output can therefore differ from a shaping engine with full mark positioning. Validate target scripts and installed fonts on the deployment OS. Missing glyphs use fallback fonts or produce a warning.
-* Stimulsoft import is a conversion, not a visual-equivalence guarantee. Only the first page is imported. Group bands, charts, master-detail relations, sorting and conditional formatting are unsupported and reported. Images are limited to supported PNG/JPEG data. Unknown barcode types are approximated as Code 128 and warned about; verify that the result encodes the intended data.
+* Stimulsoft import is a conversion, not a visual-equivalence guarantee. Every page is converted, but an A-Report design holds one page: the designer opens page 1 and offers to save the other pages as separate `.art` files next to the `.mrt` file (existing files are never overwritten). Data-band sorting and group bands (a plain field condition, header, footer, sort direction) are converted. Groups by an expression, group options such as `KeepGroupTogether` and page breaks, charts, master-detail relations and conditional formatting are unsupported and reported. Images can be PNG, JPEG, GIF or BMP. QR, Data Matrix, Code 128, Code 39, EAN-13, EAN-8, UPC-A and ITF barcodes are converted; other barcode types (for example PDF417, UPC-E or Codabar) are approximated as Code 128 and warned about, so verify that the result encodes the intended data.
 * Import messages report known unsupported conversions, not all possible differences between Stimulsoft and A-Report. Review and preview every imported report before production use.
-* Images supported by the renderer: PNG (8-bit, non-interlaced) and JPEG (grayscale/RGB). GIF/BMP/CMYK/16-bit images are rejected with a warning.
-* Canvas output is a design preview. Font substitution and some rendering details may differ from the final PDF; compare the exported PDF when layout fidelity matters.
+* Images supported by the renderer: PNG (8-bit, non-interlaced), JPEG (grayscale/RGB), GIF (first frame; transparent pixels become white) and BMP (uncompressed, 1 to 32 bits per pixel). CMYK JPEG, 16-bit PNG, RLE-compressed BMP and other formats such as WebP or TIFF are rejected with a warning.
+* The designer canvas is a design view drawn with WPF. After each change the designer runs the real PDF layout on the sample data and lists where the PDF will differ in the **Checks** tab, flagging those elements on the page: text that does not fit, fonts that are replaced, missing images and data, barcodes that cannot be encoded. What it cannot show is the exact shape and spacing of the letters, which WPF and the PDF engine draw differently. Preview the PDF (F5) when layout fidelity matters.
 
 ## Building and testing
 

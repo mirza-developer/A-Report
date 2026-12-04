@@ -139,6 +139,7 @@ public class DesignSystemTests
         Text("PageText", "Page");
         Text("PageTextSecondary", "Page");
         Text("PageTextSecondary", "PageMuted");
+        Text("PageFlag", "Page");
 
         Control("BorderStrong", "Surface");
         foreach (var surface in new[] { "Background", "Surface", "Canvas" }) Control("Selection", surface);
@@ -207,6 +208,24 @@ public class DesignSystemTests
         var help = File.ReadAllText(Path.Combine(DesignerDir, "Views", "HelpDialog.xaml"));
         Assert.Contains("CheckForUpdatesOnStartup", help);
         Assert.Contains("OnCheckForUpdates", help);
+    }
+
+    [Fact]
+    public void The_checks_tab_lists_where_the_pdf_differs_and_the_canvas_flags_those_elements()
+    {
+        var window = File.ReadAllText(Path.Combine(DesignerDir, "Views", "MainWindow.xaml"));
+        Assert.Contains("Binding ChecksTabHeader", window);
+        Assert.Contains("ItemsSource=\"{Binding Checks}\"", window);
+        Assert.Contains("DataContext.SelectCheckCommand", window);
+        Assert.Contains("Binding ChecksSummary", window);
+
+        var code = File.ReadAllText(Path.Combine(DesignerDir, "Views", "MainWindow.xaml.cs"));
+        Assert.Contains("RefreshChecks", code);
+        Assert.Contains("Surface.Flagged", code);
+
+        var surface = File.ReadAllText(Path.Combine(DesignerDir, "Views", "DesignSurface.cs"));
+        Assert.Contains("Brush.PageFlag", surface);
+        Assert.Contains("DrawFlag", surface);
     }
 
     [Fact]

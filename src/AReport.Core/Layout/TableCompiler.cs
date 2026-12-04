@@ -65,6 +65,7 @@ public static class TableCompiler
             Footer = footer,
             RepeatHeaderOnEveryPage = true,
             ZebraColor = table.ZebraColor,
+            SortBy = table.SortBy,
         };
     }
 }

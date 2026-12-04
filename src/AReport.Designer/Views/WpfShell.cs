@@ -49,6 +49,16 @@ public sealed class WpfShell(Window owner) : IDesignerShell
         return dialog.ShowDialog() == true ? dialog.Result : null;
     }
 
+    public bool ConfirmSaveImportedPages(IReadOnlyList<string> fileNames, IReadOnlyList<string> existing, string folder)
+    {
+        var text = new System.Text.StringBuilder()
+            .Append("This Stimulsoft report has more than one page, and an A-Report design holds one page. The first page is open now.\n\n")
+            .Append("Save the other pages as separate designs in:\n").Append(folder).Append("\n\n")
+            .Append(string.Join("\n", fileNames.Select(name => "• " + name + (existing.Contains(name) ? " (already exists, will be skipped)" : ""))))
+            .Append("\n\nSave them now?");
+        return MessageBox.Show(owner, text.ToString(), "Import: more pages", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+    }
+
     public void ShowImportReport(ImportResult result)
     {
         var dialog = new ImportReportDialog(result) { Owner = owner };

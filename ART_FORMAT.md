@@ -48,10 +48,28 @@ Common properties are `type`, `id`, `name`, `x`, `y`, `width`, `height`, `repeat
 | `rectangle` | `fillColor`, `strokeColor`, `strokeWidthMm`; nullable colors represent no fill/stroke. |
 | `line` | `strokeColor`, `strokeWidthMm`. |
 | `shape` | `shape`, `fillColor`, `strokeColor`, `strokeWidthMm`, `cornerRadiusMm`. Shape values: `Rectangle`, `RoundedRectangle`, `Ellipse`, `Triangle`, `RightTriangle`, `Diamond`, `Pentagon`, `Hexagon`, `Star`, `ArrowRight`, `ArrowLeft`, `ArrowUp`, `ArrowDown`. |
-| `image` | `imageKey`, `embeddedImageBase64`, `fit` (`Contain`, `Stretch`). A registered runtime image is preferred; embedded data is a fallback. Supported encodings are limited to the PNG/JPEG forms in the README. |
-| `barcode` | `symbology` (`QrCode`, `DataMatrix`, `Code128`), `content` template, `errorCorrection` (`Low`, `Medium`, `Quartile`, `High` for QR), `showText` (Code 128), `foreColor`, `backColor`, `quietZoneModules`. |
-| `table` | `dataSource`, `columns`, `headerHeightMm`, `rowHeightMm`, `fontFamily`, `fontSize`, `headerFillColor`, `headerTextColor`, `textColor`, `gridColor`, `zebraColor`. Each column has `header`, `binding`, `weight`, `alignment`, optional `format` and optional `footer` template. `binding` of `#` gives the row number; weights set relative widths. |
-| `repeater` | `dataSource`, `header`, `row`, optional `footer`, `repeatHeaderOnEveryPage`, `zebraColor`. These sections are bands; rows repeat for data, header may repeat on subsequent pages, footer appears after the rows. The model `height` is a designer extent, not the runtime height. |
+| `image` | `imageKey`, `embeddedImageBase64`, `fit` (`Contain`, `Stretch`). A registered runtime image is preferred; embedded data is a fallback. Supported encodings are PNG, JPEG, GIF (first frame) and BMP, in the forms listed in the README. |
+| `barcode` | `symbology` (`QrCode`, `DataMatrix`, `Code128`, `Code39`, `Ean13`, `Ean8`, `UpcA`, `Itf`), `content` template, `errorCorrection` (`Low`, `Medium`, `Quartile`, `High` for QR), `showText` (linear symbologies: the encoded text is printed under the bars), `foreColor`, `backColor`, `quietZoneModules`. |
+| `table` | `dataSource`, `columns`, `headerHeightMm`, `rowHeightMm`, `fontFamily`, `fontSize`, `headerFillColor`, `headerTextColor`, `textColor`, `gridColor`, `zebraColor`, optional `sortBy`. Each column has `header`, `binding`, `weight`, `alignment`, optional `format` and optional `footer` template. `binding` of `#` gives the row number; weights set relative widths. |
+| `repeater` | `dataSource`, `header`, `row`, optional `footer`, `repeatHeaderOnEveryPage`, `zebraColor`, optional `sortBy` and `groups`. These sections are bands; rows repeat for data, header may repeat on subsequent pages, footer appears after the rows. The model `height` is a designer extent, not the runtime height. |
+
+### Barcodes
+
+| `symbology` | Content | Notes |
+|---|---|---|
+| `QrCode`, `DataMatrix` | Any text | Square symbols; `quietZoneModules` of 1 is usual. |
+| `Code128` | ASCII text | |
+| `Code39` | `0-9 A-Z - . space $ / + %` (lower case is folded to upper case) | The `*` start/stop characters are added; they cannot be typed. |
+| `Ean13`, `Ean8`, `UpcA` | 12, 7 or 11 digits (check digit added) or 13, 8 or 12 digits (check digit verified) | A wrong check digit is a warning and nothing is drawn. UPC-A has the same bars as EAN-13 with a leading zero. A quiet zone of 9 modules is typical. |
+| `Itf` | Digits in pairs; an odd count gets a leading 0 | 13 digits are read as ITF-14 and the GS1 check digit is added. |
+
+For linear symbologies the encoded text (with its check digit) is printed under the bars when `showText` is true.
+
+### Sorting and groups
+
+`sortBy` (on `table` and `repeater`) is a list of `{ "field": "Amount", "descending": true }`. Rows are ordered by the first field, ties by the next, and equal rows keep the order they were supplied in. Numbers sort as numbers, dates chronologically, text with the report culture, and empty values first. `field` may start with the data source name (`Items.Amount`). The supplied data is never changed.
+
+`groups` (on `repeater`) is a list of group levels, outermost first. Each has `name`, `field`, `sort` (`Ascending`, `Descending`, or `None` when the data already arrives grouped: a new group then starts whenever the value changes), a `header` band and an optional `footer` band. Rows are ordered by the group fields (except `None`) and then by `sortBy`. Before the first row of a group its header is printed, after the last row its footer, closing the innermost group first. In a group header the row bindings read the group's first row, in a footer its last row. `Sum`, `Avg`, `Min`, `Max` and `Count()` over the data source inside a group band cover that group only. A group header is kept together with its first row on the same page. Neither `sortBy` nor `groups` is written to the file unless used.
 
 ## Templates and binding
 

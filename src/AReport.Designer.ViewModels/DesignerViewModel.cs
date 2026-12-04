@@ -35,7 +35,7 @@ public sealed partial class DesignerViewModel : ObservableObject
     private Container _active = Container.Body;
     private readonly Lazy<IReadOnlyList<string>> _fontFamilies;
 
-    public DesignerViewModel(IDesignerShell shell, IReportService? reports = null, Func<IReadOnlyList<string>>? fontFamilies = null, DesignerSettingsStore? settings = null)
+    public DesignerViewModel(IDesignerShell shell, IReportService? reports = null, Func<IReadOnlyList<string>>? fontFamilies = null, DesignerSettingsStore? settings = null, IDesignChecker? checker = null)
     {
         _shell = shell;
         _settings = settings ?? new DesignerSettingsStore();
@@ -69,6 +69,7 @@ public sealed partial class DesignerViewModel : ObservableObject
         SetAlignmentCommand = new RelayCommand(p => SetAlignment(p as string ?? ""), _ => HasTextSelection);
         CycleThemeCommand = new RelayCommand(CycleTheme);
         InitializeUpdateCommands();
+        InitializeChecks(checker);
         DismissWelcomeCommand = new RelayCommand(DismissWelcome);
         ShowWelcomeAgainCommand = new RelayCommand(ShowWelcomeAgain);
 
@@ -674,7 +675,10 @@ public sealed partial class DesignerViewModel : ObservableObject
     {
         try
         {
-            var result = new StimulsoftImporter().ImportFile(path);
+            var pages = new StimulsoftImporter().ImportAllPagesFile(path);
+            var result = pages[0];
+            if (pages.Count > 1) result = result.WithMessages(SaveOtherPages(path, pages));
+
             Load(result.Design, null);
             IsDirty = true;   // it is a new .art design that has not been saved yet
             LastImport = result;
@@ -692,6 +696,49 @@ public sealed partial class DesignerViewModel : ObservableObject
         {
             _shell.ShowError("Error: cannot import the report", ex.Message);
         }
+    }
+
+    /// <summary>
+    /// A design holds one page, so the other pages of a Stimulsoft report are offered as separate .art files next to the .mrt file
+    /// ("Report-page2.art"). Nothing is written without a yes, and existing files are never overwritten.
+    /// </summary>
+    private List<ImportMessage> SaveOtherPages(string path, IReadOnlyList<ImportResult> pages)
+    {
+        var messages = new List<ImportMessage>();
+        string folder = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+        string baseName = Path.GetFileNameWithoutExtension(path);
+        var targets = pages.Skip(1).Select(page => (Page: page, FileName: $"{baseName}-page{page.PageNumber}.art")).ToList();
+        var existing = targets.Where(t => File.Exists(Path.Combine(folder, t.FileName))).Select(t => t.FileName).ToList();
+
+        if (!_shell.ConfirmSaveImportedPages(targets.Select(t => t.FileName).ToList(), existing, folder))
+        {
+            messages.Add(new ImportMessage(ImportSeverity.Warning,
+                $"The report has {pages.Count} pages. Only page 1 is open; pages 2 to {pages.Count} were not imported. Import the file again to save them."));
+            return messages;
+        }
+
+        foreach (var (page, fileName) in targets)
+        {
+            string target = Path.Combine(folder, fileName);
+            if (existing.Contains(fileName))
+            {
+                messages.Add(new ImportMessage(ImportSeverity.Warning, $"Page {page.PageNumber} was not saved: {fileName} already exists."));
+                continue;
+            }
+
+            try
+            {
+                _serializer.SaveToFileAsync(page.Design, target).GetAwaiter().GetResult();
+                int pageWarnings = page.Messages.Count(m => m.Severity == ImportSeverity.Warning);
+                messages.Add(new ImportMessage(pageWarnings == 0 ? ImportSeverity.Info : ImportSeverity.Warning,
+                    $"Page {page.PageNumber} was saved as {fileName}" + (pageWarnings == 0 ? "." : $" with {pageWarnings} warning(s): " + string.Join(" ", page.Messages.Where(m => m.Severity == ImportSeverity.Warning).Select(m => m.Text)))));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                messages.Add(new ImportMessage(ImportSeverity.Warning, $"Page {page.PageNumber} could not be saved as {fileName}: {ex.Message}"));
+            }
+        }
+        return messages;
     }
 
     // ---------- format bar (the selected text) ----------

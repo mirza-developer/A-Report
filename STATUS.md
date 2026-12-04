@@ -25,11 +25,12 @@ The importer supports a defined subset; “no warnings” means only that the im
 
 | Feature | Current behavior |
 |---|---|
-| First report page; page/report headers and footers; data-band header, row and footer | Converted to the `.art` model. Extra singleton bands are skipped with a warning. |
+| Report pages; page/report headers and footers; data-band header, row and footer | Converted to the `.art` model, one design per page (the designer opens page 1 and offers to save the others as separate files). Extra singleton bands are skipped with a warning. |
 | Text, common expressions, supported primitives/shapes, images and supported barcode types | Converted where representable. Expressions that cannot be converted are retained literally and warned about. |
-| Multiple pages, group bands, charts, master-detail/relations, sorting and conditional formatting | Unsupported; importer reports these losses. |
-| Unsupported image encodings | Image is skipped and the reader's warning is shown. PNG/JPEG support is limited to the renderer's documented formats. |
-| Barcode types other than Code 128, QR and Data Matrix | Approximated as Code 128 with a warning; verify that the encoded symbology is acceptable. |
+| Data-band sorting; group header/footer bands grouping by a plain field | Converted (sort keys, group levels, group sort direction, group totals). Groups by expressions and group options such as `KeepGroupTogether` or page breaks are skipped or ignored with warnings. |
+| Charts, master-detail/relations, conditional formatting | Unsupported; importer reports these losses. |
+| Unsupported image encodings | Image is skipped and the reader's warning is shown. PNG, JPEG, GIF (first frame) and BMP are supported in the renderer's documented forms. |
+| Barcode types other than Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF, QR and Data Matrix | Approximated as Code 128 with a warning; verify that the encoded symbology is acceptable. |
 | Underline and strikeout font styles | Omitted with warnings. |
 
 ## Known limitations and validation still needed
@@ -37,7 +38,8 @@ The importer supports a defined subset; “no warnings” means only that the im
 * CFF/CFF2 OpenType fonts are not embedded. Only TrueType `glyf` outlines are supported; a `.ttc` face is usable only if it has those outlines. This is an explicit current limitation, not a claim of CFF support.
 * Underline/strikeout and OpenType mark positioning are not implemented. Complex-script results may differ where combining marks require positioning.
 * The repository does not contain the referenced 26-report `.mrt` corpus, so those reports were not rerun here. The real Stimulsoft renderer was also unavailable; visual comparison against it remains unverified.
-* The WPF app and dialogs were compiled, but an interactive visual/usability check at the documented window breakpoints remains outstanding. The canvas is a WPF design preview, not a pixel-identical PDF renderer.
+* The newest designer changes (light/dark themes, new icon, Import menu, update banner, Checks tab and flags, new barcode tiles) were written and unit-tested without a Windows build: the Core and view-model code was compiled and its tests were run, but the WPF project (XAML and code-behind) was not compiled in the authoring environment. Build it on Windows first and review its XAML for compile errors.
+* The WPF app and dialogs were compiled earlier, but an interactive visual/usability check at the documented window breakpoints remains outstanding. The canvas is a WPF design view, not a pixel-identical PDF renderer; the Checks tab runs the real PDF layout and lists where the PDF differs (text that does not fit, replaced fonts, missing images and data, barcodes that cannot be encoded). The exact shape of the letters can still differ.
 * The GitHub CI/release workflows were not triggered from this workspace. The Windows solution tests above include Blazor tests, but do not validate the remote workflow environment.
 
 ## Suggested next steps

@@ -49,7 +49,7 @@ public sealed class LayoutEngine : ILayoutEngine
         {
             var warnings = new DistinctWarnings();
             var pages = new Builder(this, design, merged, warnings, hint).Build();
-            document = new LaidOutDocument(documentTitle, pages, warnings.ToList());
+            document = new LaidOutDocument(documentTitle, pages, warnings.ToList(), warnings.Issues.ToList());
             if (pages.Count == hint) break;
             hint = pages.Count;
         }
@@ -159,8 +159,8 @@ public sealed class LayoutEngine : ILayoutEngine
             return list;
         }
 
-        private BindingContext Context(int page, object? row = null, string? source = null, int line = 0) =>
-            new(_data, page + 1, _hint > 0 ? _hint : 1, _e._time.GetLocalNow(), _e._options.Culture, _e._options.StrictBindings, row, source, line);
+        private BindingContext Context(int page, object? row = null, string? source = null, int line = 0, IReadOnlyList<object?>? groupRows = null) =>
+            new(_data, page + 1, _hint > 0 ? _hint : 1, _e._time.GetLocalNow(), _e._options.Culture, _e._options.StrictBindings, row, source, line, groupRows);
 
         // ---------- body flow ----------
 
@@ -227,9 +227,13 @@ public sealed class LayoutEngine : ILayoutEngine
 
         private (int Page, double EndY) FlowRepeater(int elementIndex, RepeaterElement rep, int page, double y)
         {
-            IReadOnlyList<object?> rows = [];
-            if (!_data.TryGetDataSource(rep.DataSource, out rows))
+            IReadOnlyList<object?> source = [];
+            if (!_data.TryGetDataSource(rep.DataSource, out source))
                 _warn.Add($"Data source '{rep.DataSource}' was not provided.");
+
+            var groups = UsableGroups(rep);
+            var rows = OrderRows(rep, groups, source);
+            var plan = new GroupPlan(this, rep, groups, rows);
 
             EnsurePage(page);
             int current = page;
@@ -244,23 +248,50 @@ public sealed class LayoutEngine : ILayoutEngine
                 cursor += h;
             }
 
+            void NextPage()
+            {
+                _bottoms[current] = Math.Max(_bottoms[current], cursor);
+                current++;
+                EnsurePage(current);
+                cursor = _bodyTop;
+                if (hasHeader && rep.RepeatHeaderOnEveryPage) EmitHeader();
+            }
+
+            // A group header or footer; "keepWith" is the height that must still fit under a header so it never ends a page alone.
+            void EmitGroupBand(Band band, object? row, int line, IReadOnlyList<object?> groupRows, double keepWith)
+            {
+                if (band.HeightMm <= 0 && band.Elements.Count == 0) return;
+                var ctx = Context(current, row, rep.DataSource, line, groupRows);
+                double h = SectionHeight(band, ctx);
+                if (cursor + h + keepWith > _bodyBottom + Epsilon && cursor > _bodyTop + Epsilon)
+                {
+                    NextPage();
+                    ctx = Context(current, row, rep.DataSource, line, groupRows);
+                }
+                EmitSection(Bucket(current, elementIndex), band, rep.X, cursor, ctx, null, h);
+                cursor += h;
+            }
+
             if (hasHeader) EmitHeader();
 
-            int line = 0;
-            foreach (var row in rows)
+            for (int i = 0; i < rows.Count; i++)
             {
-                line++;
+                int line = i + 1;
+                var row = rows[i];
                 var probe = Context(current, row, rep.DataSource, line);
                 double rowHeight = SectionHeight(rep.Row, probe);
 
+                // The groups that end before this row print their footers, innermost first; the ones that start with it, their headers.
+                int changed = plan.ChangedLevel(i);
+                if (i > 0)
+                    for (int level = groups.Count - 1; level >= changed; level--)
+                        if (groups[level].Footer is { } groupFooter)
+                            EmitGroupBand(groupFooter, rows[i - 1], i, plan.RowsOf(level, i - 1), 0);
+                for (int level = changed; level < groups.Count; level++)
+                    EmitGroupBand(groups[level].Header, row, line, plan.RowsOf(level, i), rowHeight);
+
                 if (cursor + rowHeight > _bodyBottom + Epsilon && cursor > _bodyTop + Epsilon)
-                {
-                    _bottoms[current] = Math.Max(_bottoms[current], cursor);
-                    current++;
-                    EnsurePage(current);
-                    cursor = _bodyTop;
-                    if (hasHeader && rep.RepeatHeaderOnEveryPage) EmitHeader();
-                }
+                    NextPage();
 
                 var ctx = Context(current, row, rep.DataSource, line);
                 string? zebra = line % 2 == 0 ? rep.ZebraColor : null;
@@ -268,17 +299,18 @@ public sealed class LayoutEngine : ILayoutEngine
                 cursor += rowHeight;
             }
 
+            if (rows.Count > 0)
+                for (int level = groups.Count - 1; level >= 0; level--)
+                    if (groups[level].Footer is { } groupFooter)
+                        EmitGroupBand(groupFooter, rows[^1], rows.Count, plan.RowsOf(level, rows.Count - 1), 0);
+
             if (rep.Footer is { } footer)
             {
                 var ctx = Context(current, null, rep.DataSource);
                 double h = SectionHeight(footer, ctx);
                 if (cursor + h > _bodyBottom + Epsilon && cursor > _bodyTop + Epsilon)
                 {
-                    _bottoms[current] = Math.Max(_bottoms[current], cursor);
-                    current++;
-                    EnsurePage(current);
-                    cursor = _bodyTop;
-                    if (hasHeader && rep.RepeatHeaderOnEveryPage) EmitHeader();
+                    NextPage();
                     ctx = Context(current, null, rep.DataSource);
                 }
                 EmitSection(Bucket(current, elementIndex), footer, rep.X, cursor, ctx, null, h);
@@ -287,6 +319,130 @@ public sealed class LayoutEngine : ILayoutEngine
 
             _bottoms[current] = Math.Max(_bottoms[current], cursor);
             return (current, cursor);
+        }
+
+        // ---------- sorting and grouping ----------
+
+        private List<GroupDefinition> UsableGroups(RepeaterElement rep)
+        {
+            var usable = new List<GroupDefinition>();
+            foreach (var group in rep.Groups ?? [])
+            {
+                if (string.IsNullOrWhiteSpace(group.Field)) _warn.Add($"Group '{group.Name}' of '{rep.Label}' has no field and was ignored.");
+                else usable.Add(group);
+            }
+            return usable;
+        }
+
+        /// <summary>Orders the rows by the group fields (outermost first), then by the sort keys. Equal rows keep their supplied order.</summary>
+        private IReadOnlyList<object?> OrderRows(RepeaterElement rep, List<GroupDefinition> groups, IReadOnlyList<object?> rows)
+        {
+            var keys = new List<(string Field, bool Descending)>();
+            foreach (var group in groups)
+                if (group.Sort != GroupSort.None) keys.Add((group.Field, group.Sort == GroupSort.Descending));
+            foreach (var sort in rep.SortBy ?? [])
+            {
+                if (string.IsNullOrWhiteSpace(sort.Field)) _warn.Add($"'{rep.Label}' has a sort key without a field, which was ignored.");
+                else keys.Add((sort.Field, sort.Descending));
+            }
+            if (keys.Count == 0 || rows.Count < 2) return rows;
+
+            var items = new (object? Row, int Index, object?[] Values)[rows.Count];
+            for (int i = 0; i < rows.Count; i++)
+                items[i] = (rows[i], i, keys.Select(k => FieldValue(rows[i], k.Field, rep.DataSource)).ToArray());
+
+            Array.Sort(items, (a, b) =>
+            {
+                for (int k = 0; k < keys.Count; k++)
+                {
+                    int result = CompareValues(a.Values[k], b.Values[k]);
+                    if (result != 0) return keys[k].Descending ? -result : result;
+                }
+                return a.Index.CompareTo(b.Index);   // stable
+            });
+            return items.Select(item => item.Row).ToArray();
+        }
+
+        /// <summary>The value of a field of a row. A leading data source name ("Items.Amount") is allowed.</summary>
+        private object? FieldValue(object? row, string field, string dataSource)
+        {
+            string path = field.Trim();
+            if (dataSource.Length > 0 && path.StartsWith(dataSource + ".", StringComparison.OrdinalIgnoreCase))
+                path = path[(dataSource.Length + 1)..];
+            return _e._resolver.TryResolve(row, path, out var value) ? value : null;
+        }
+
+        private int CompareValues(object? a, object? b)
+        {
+            if (a is null || b is null) return a is null ? (b is null ? 0 : -1) : 1;   // empty values sort first
+            if (IsNumber(a) && IsNumber(b))
+                return ToDecimal(a).CompareTo(ToDecimal(b));
+            if (a is DateTime or DateTimeOffset && b is DateTime or DateTimeOffset)
+                return ToDateTime(a).CompareTo(ToDateTime(b));
+            if (a is bool x && b is bool y) return x.CompareTo(y);
+            return _e._options.Culture.CompareInfo.Compare(
+                Convert.ToString(a, CultureInfo.InvariantCulture), Convert.ToString(b, CultureInfo.InvariantCulture), CompareOptions.None);
+        }
+
+        private static bool IsNumber(object value) => value is sbyte or byte or short or ushort or int or uint or long or ulong or float or double or decimal;
+
+        private static decimal ToDecimal(object value)
+        {
+            try { return Convert.ToDecimal(value, CultureInfo.InvariantCulture); }
+            catch (OverflowException) { return value is double d && d < 0 ? decimal.MinValue : decimal.MaxValue; }
+        }
+
+        private static DateTimeOffset ToDateTime(object value) => value is DateTimeOffset o ? o : new DateTimeOffset(((DateTime)value).ToUniversalTime());
+
+        /// <summary>Where each group level starts and ends in the ordered rows.</summary>
+        private sealed class GroupPlan
+        {
+            private readonly object?[] _rows;
+            private readonly int[] _changed;
+            private readonly int[][] _start, _end;
+
+            public GroupPlan(Builder builder, RepeaterElement rep, List<GroupDefinition> groups, IReadOnlyList<object?> rows)
+            {
+                _rows = rows.ToArray();
+                int n = _rows.Length, levels = groups.Count;
+
+                // The outermost level whose value differs from the previous row (levels when nothing changed).
+                _changed = new int[n];
+                var keys = new object?[n][];
+                for (int i = 0; i < n; i++)
+                {
+                    keys[i] = groups.Select(g => builder.FieldValue(_rows[i], g.Field, rep.DataSource)).ToArray();
+                    _changed[i] = i == 0 ? 0 : levels;
+                    for (int level = 0; i > 0 && level < levels; level++)
+                        if (builder.CompareValues(keys[i][level], keys[i - 1][level]) != 0) { _changed[i] = level; break; }
+                }
+
+                _start = new int[levels][];
+                _end = new int[levels][];
+                for (int level = 0; level < levels; level++)
+                {
+                    _start[level] = new int[n];
+                    _end[level] = new int[n];
+                    int start = 0;
+                    for (int i = 0; i < n; i++)
+                    {
+                        if (_changed[i] <= level) start = i;
+                        _start[level][i] = start;
+                    }
+                    int end = n;
+                    for (int i = n - 1; i >= 0; i--)
+                    {
+                        _end[level][i] = end;
+                        if (_changed[i] <= level) end = i;
+                    }
+                }
+            }
+
+            public int ChangedLevel(int row) => _changed[row];
+
+            /// <summary>The rows of the group (at <paramref name="level"/>) that contains <paramref name="row"/>.</summary>
+            public IReadOnlyList<object?> RowsOf(int level, int row) =>
+                new ArraySegment<object?>(_rows, _start[level][row], _end[level][row] - _start[level][row]);
         }
 
         private void PlaceReportFooter()
@@ -399,6 +555,19 @@ public sealed class LayoutEngine : ILayoutEngine
         private void EmitElement(List<DrawItem> items, ReportElement element, double x, double y, BindingContext ctx, string? rowFill, double? height)
         {
             double h = height ?? element.Height;
+            _warn.CurrentElementId = element.Id;   // warnings raised below belong to this element
+            try
+            {
+                EmitElementItems(items, element, x, y, h, ctx, rowFill);
+            }
+            finally
+            {
+                _warn.CurrentElementId = null;
+            }
+        }
+
+        private void EmitElementItems(List<DrawItem> items, ReportElement element, double x, double y, double h, BindingContext ctx, string? rowFill)
+        {
             switch (element)
             {
                 case TextElement t:
@@ -525,12 +694,7 @@ public sealed class LayoutEngine : ILayoutEngine
             BarcodeMatrix matrix;
             try
             {
-                matrix = b.Symbology switch
-                {
-                    BarcodeSymbology.QrCode => QrEncoder.Encode(content, Enum.TryParse<QrEccLevel>(b.ErrorCorrection, true, out var level) ? level : QrEccLevel.Medium),
-                    BarcodeSymbology.DataMatrix => DataMatrixEncoder.Encode(content),
-                    _ => Code128Encoder.Encode(content),
-                };
+                matrix = BarcodeEncoder.Encode(b.Symbology, content, b.ErrorCorrection);
             }
             catch (ArgumentException ex)
             {
@@ -543,7 +707,7 @@ public sealed class LayoutEngine : ILayoutEngine
             if (back is not null) items.Add(new RectItem(x, y, b.Width, h, back, null, 0));
 
             double quiet = Math.Max(0, b.QuietZoneModules);
-            if (b.Symbology == BarcodeSymbology.Code128)
+            if (BarcodeEncoder.IsLinear(b.Symbology))
             {
                 double textHeight = b.ShowText ? BarcodeTextHeightMm : 0;
                 double barsHeight = Math.Max(1, h - textHeight);
@@ -552,7 +716,7 @@ public sealed class LayoutEngine : ILayoutEngine
                 if (b.ShowText)
                 {
                     var font = new FontSpec("Helvetica", 8, false, false);
-                    var block = _e._text.Arrange(content, font, x, y + barsHeight, b.Width, textHeight, HAlign.Center, VAlign.Middle, false, 0,
+                    var block = _e._text.Arrange(BarcodeEncoder.HumanReadable(b.Symbology, content), font, x, y + barsHeight, b.Width, textHeight, HAlign.Center, VAlign.Middle, false, 0,
                         TextDirection.LeftToRight, DigitStyle.Latin, _warn.Add);
                     items.Add(new TextItem(x, y + barsHeight, b.Width, textHeight, font, fore, block.Lines));
                 }

@@ -383,10 +383,21 @@ public class StimulsoftImporterTests
 
         Assert.Equal(ImageFit.Stretch, Assert.IsType<ImageElement>(Assert.Single(_importer.Import(Mrt(Image("Logo", $"<ImageBytes>{png}</ImageBytes>"))).Design.Elements)).Fit);
 
-        string gif = Convert.ToBase64String("GIF89a......"u8.ToArray());
-        var unsupported = _importer.Import(Mrt(Image("Pic", $"<ImageBytes>{gif}</ImageBytes>")));
+        string webp = Convert.ToBase64String("RIFF....WEBPVP8 "u8.ToArray());
+        var unsupported = _importer.Import(Mrt(Image("Pic", $"<ImageBytes>{webp}</ImageBytes>")));
         Assert.Empty(unsupported.Design.Elements);
         Assert.Contains(unsupported.Messages, m => m.Severity == ImportSeverity.Warning && m.Text.Contains("Unsupported image format"));
+
+        // GIF and BMP pictures are decoded now, and keep their original bytes in the design.
+        string gif = Convert.ToBase64String(TestImages.Gif(3, 2, [255, 0, 0, 0, 0, 255], (x, _) => x % 2));
+        var gifResult = _importer.Import(Mrt(Image("Pic", $"<ImageBytes>{gif}</ImageBytes>")));
+        Assert.Equal(gif, Assert.IsType<ImageElement>(Assert.Single(gifResult.Design.Elements)).EmbeddedImageBase64);
+        Assert.Empty(gifResult.Messages);
+
+        string bmp = Convert.ToBase64String(TestImages.Bmp(3, 2, 24, (_, _) => [1, 2, 3]));
+        var bmpResult = _importer.Import(Mrt(Image("Pic", $"<ImageBytes>{bmp}</ImageBytes>")));
+        Assert.Equal(bmp, Assert.IsType<ImageElement>(Assert.Single(bmpResult.Design.Elements)).EmbeddedImageBase64);
+        Assert.Empty(bmpResult.Messages);
 
         var bound = _importer.Import(Mrt(Image("Photo", "<DataColumn>Items.Photo</DataColumn>")));
         Assert.Contains(bound.Messages, m => m.Text.Contains("Items.Photo"));
@@ -396,7 +407,15 @@ public class StimulsoftImporterTests
     [InlineData("StiCode128AutoBarCodeType", BarcodeSymbology.Code128, false)]
     [InlineData("StiQRCodeBarCodeType", BarcodeSymbology.QrCode, false)]
     [InlineData("StiDataMatrixBarCodeType", BarcodeSymbology.DataMatrix, false)]
-    [InlineData("StiEAN13BarCodeType", BarcodeSymbology.Code128, true)]
+    [InlineData("StiEAN13BarCodeType", BarcodeSymbology.Ean13, false)]
+    [InlineData("StiEAN8BarCodeType", BarcodeSymbology.Ean8, false)]
+    [InlineData("StiUpcABarCodeType", BarcodeSymbology.UpcA, false)]
+    [InlineData("StiCode39BarCodeType", BarcodeSymbology.Code39, false)]
+    [InlineData("StiInterleaved2of5BarCodeType", BarcodeSymbology.Itf, false)]
+    [InlineData("StiITF14BarCodeType", BarcodeSymbology.Itf, false)]
+    [InlineData("StiCode39ExtBarCodeType", BarcodeSymbology.Code39, true)]      // extended characters are not available
+    [InlineData("StiPdf417BarCodeType", BarcodeSymbology.Code128, true)]        // still approximated, and warned about
+    [InlineData("StiUpcEBarCodeType", BarcodeSymbology.Code128, true)]
     public void Imports_barcodes(string type, BarcodeSymbology expected, bool warns)
     {
         string comps = """

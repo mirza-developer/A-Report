@@ -173,6 +173,16 @@
                                     ToolTip="Add a Data Matrix code" AutomationProperties.Name="Add data matrix" Margin="{StaticResource Inset.1}" />
                             <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.Code128}" Content="Code 128" Command="{Binding AddElementCommand}" CommandParameter="barcode-code128"
                                     ToolTip="Add a Code 128 barcode" AutomationProperties.Name="Add code 128" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.Code128}" Content="Code 39" Command="{Binding AddElementCommand}" CommandParameter="barcode-code39"
+                                    ToolTip="Add a Code 39 barcode (letters, digits and - . space $ / + %)" AutomationProperties.Name="Add code 39" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.Code128}" Content="EAN-13" Command="{Binding AddElementCommand}" CommandParameter="barcode-ean13"
+                                    ToolTip="Add an EAN-13 product barcode (the check digit is added for you)" AutomationProperties.Name="Add ean-13" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.Code128}" Content="EAN-8" Command="{Binding AddElementCommand}" CommandParameter="barcode-ean8"
+                                    ToolTip="Add an EAN-8 product barcode" AutomationProperties.Name="Add ean-8" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.Code128}" Content="UPC-A" Command="{Binding AddElementCommand}" CommandParameter="barcode-upca"
+                                    ToolTip="Add a UPC-A product barcode" AutomationProperties.Name="Add upc-a" Margin="{StaticResource Inset.1}" />
+                            <Button Style="{StaticResource Button.Tile}" local:Tile.Icon="{StaticResource Icon.Code128}" Content="ITF" Command="{Binding AddElementCommand}" CommandParameter="barcode-itf"
+                                    ToolTip="Add an Interleaved 2 of 5 barcode (digits)" AutomationProperties.Name="Add itf" Margin="{StaticResource Inset.1}" />
                         </UniformGrid>
 
                         <TextBlock x:Name="ShapesHeading" Text="Shapes" Style="{StaticResource Text.Section}" />
@@ -391,6 +401,43 @@
                             </StackPanel>
                         </ScrollViewer>
                     </TabItem>
+                    <TabItem Header="{Binding ChecksTabHeader}" AutomationProperties.Name="Checks tab">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="{StaticResource Inset.2}">
+                                <TextBlock Text="{Binding ChecksSummary}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="{StaticResource Inset.1}" />
+                                <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="{StaticResource Inset.1}"
+                                           Text="This page is a design view. These checks run the real PDF layout on your sample data and show where the PDF will look different: text that does not fit, fonts that are replaced, missing images and data, barcodes that cannot be encoded. Press F5 to see the PDF itself." />
+                                <ItemsControl ItemsSource="{Binding Checks}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:CheckRow}">
+                                            <Button Style="{StaticResource Button.Ghost}" HorizontalContentAlignment="Stretch" Margin="{StaticResource Inset.1}"
+                                                    Command="{Binding DataContext.SelectCheckCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                                    ToolTip="Select this element on the page" AutomationProperties.Name="{Binding Message}">
+                                                <StackPanel HorizontalAlignment="Stretch">
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Left" Text="{Binding SeverityText}" FontWeight="SemiBold" Margin="{StaticResource Inset.Right2}">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding Where}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                    </DockPanel>
+                                                    <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
                 </TabControl>
             </Border>
         </Grid>
@@ -412,6 +459,9 @@
             <DockPanel Margin="{StaticResource Inset.2}" LastChildFill="True">
                 <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}, Path=VersionText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="{StaticResource Inset.1}" />
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="{Binding ChecksTabHeader}" Style="{StaticResource Button.Ghost}" Click="OnShowChecks" Foreground="{DynamicResource Brush.Warning}"
+                            Visibility="{Binding HasChecks, Converter={StaticResource BoolToVisibility}}" ToolTip="The PDF will differ from this page in some places. Open the list."
+                            AutomationProperties.Name="Open the checks list" Margin="{StaticResource Inset.1}" />
                     <TextBlock Text="{Binding UnsavedText}" Foreground="{DynamicResource Brush.Warning}" Style="{StaticResource Text.Caption}" Margin="{StaticResource Inset.1}" />
                     <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Text.Caption}" Margin="{StaticResource Inset.1}" />
                     <TextBlock Text="{Binding PageSizeText}" Style="{StaticResource Text.Caption}" Margin="{StaticResource Inset.1}" />

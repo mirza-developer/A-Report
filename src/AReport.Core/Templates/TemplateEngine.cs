@@ -101,7 +101,7 @@ public sealed class TemplateEngine(IValueResolver resolver) : ITemplateEngine
         return false;
     }
 
-    /// <summary>Sum/Avg/Min/Max(Source.Field) and Count(Source) over a whole data source. Count() uses the current repeater's source.</summary>
+    /// <summary>Sum/Avg/Min/Max(Source.Field) and Count(Source) over a whole data source (or the current group inside a group band). Count() uses the current repeater's source.</summary>
     private bool TryAggregate(string function, string arguments, BindingContext context, out object? value)
     {
         value = null;
@@ -116,6 +116,10 @@ public sealed class TemplateEngine(IValueResolver resolver) : ITemplateEngine
         else { source = argument[..dot].Trim(); field = argument[(dot + 1)..].Trim(); }
 
         if (source is null || !context.Data.TryGetDataSource(source, out var rows)) return false;
+
+        // In a group header or footer the totals of the row source are the totals of that group.
+        if (context.GroupRows is not null && string.Equals(source, context.RowSource, StringComparison.OrdinalIgnoreCase))
+            rows = context.GroupRows;
 
         if (function.Equals("Count", StringComparison.OrdinalIgnoreCase))
         {
