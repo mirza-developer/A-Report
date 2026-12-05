@@ -256,7 +256,7 @@ public class StimulsoftMultiPageImportTests
 
         Assert.Contains(results[0].Messages, m => m.Text.Contains("Data relations"));
         Assert.DoesNotContain(results[1].Messages, m => m.Text.Contains("Data relations"));
-        Assert.DoesNotContain(results[0].Messages, m => m.Text.Contains("only the first page"));
+        Assert.DoesNotContain(results[0].Messages, m => m.Text.Contains("only page 1"));
     }
 
     [Fact]
@@ -265,7 +265,7 @@ public class StimulsoftMultiPageImportTests
         var result = _importer.Import(TwoPages);
 
         Assert.Equal("Monthly", result.Design.Name);
-        Assert.Contains(result.Messages, m => m.Severity == ImportSeverity.Warning && m.Text.Contains("3 pages") && m.Text.Contains("only the first page"));
+        Assert.Contains(result.Messages, m => m.Severity == ImportSeverity.Warning && m.Text.Contains("3 pages") && m.Text.Contains("only page 1 was converted") && m.Text.Contains("separate .art files"));
     }
 
     [Fact]

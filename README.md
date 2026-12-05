@@ -4,8 +4,8 @@ Design reports in a Windows app, render them to PDF inside your .NET 9 / Blazor 
 
 | Piece | What it is |
 |---|---|
-| **`AReport.Core`** (NuGet) | Loads `.art` report files, binds your data, paginates tables and writes PDF. No third-party dependencies. |
-| **`AReport.Blazor`** (NuGet) | `AddAReport()` for DI, a `<ReportViewer>` component and a browser download helper for Blazor Server. |
+| [**`AReport.Core`** (NuGet)](https://www.nuget.org/packages/AReport.Core/) | Loads `.art` report files, binds your data, paginates tables and writes PDF. No third-party dependencies. |
+| [**`AReport.Blazor`** (NuGet)](https://www.nuget.org/packages/AReport.Blazor/) | `AddAReport()` for DI, a `<ReportViewer>` component and a browser download helper for Blazor Server. |
 | **`AReport.Designer.ViewModels`** | Platform-independent designer state, commands, editing and undo/redo. |
 | **`AReport.Designer`** | Windows (WPF) designer that creates and edits `.art` files. Follows [DESIGN.md](DESIGN.md). |
 
@@ -81,14 +81,7 @@ Ordinary body elements can set `repeatOnEveryPage` for page-level headers, foote
 * Content below a growing table or repeater can move down with it; preview reports with representative data and check pagination.
 * Text that does not fit its box is clipped and reported as a warning.
 
-## Limitations
-
-* Embedded fonts must have TrueType `glyf` outlines. CFF/CFF2 OpenType faces (including some `.otf` and `.ttc` fonts) are not embedded; unsupported faces are skipped during font discovery and fallback is used where available. `.ttc` collections are supported only when the selected face has TrueType outlines.
-* Underline and strikeout are not supported. Combining marks and diacritics are not positioned with OpenType GPOS; complex-script output can therefore differ from a shaping engine with full mark positioning. Validate target scripts and installed fonts on the deployment OS. Missing glyphs use fallback fonts or produce a warning.
-* Stimulsoft import is a conversion, not a visual-equivalence guarantee. Every page is converted, but an A-Report design holds one page: the designer opens page 1 and offers to save the other pages as separate `.art` files next to the `.mrt` file (existing files are never overwritten). Data-band sorting and group bands (a plain field condition, header, footer, sort direction) are converted. Groups by an expression, group options such as `KeepGroupTogether` and page breaks, charts, master-detail relations and conditional formatting are unsupported and reported. Images can be PNG, JPEG, GIF or BMP. QR, Data Matrix, Code 128, Code 39, EAN-13, EAN-8, UPC-A and ITF barcodes are converted; other barcode types (for example PDF417, UPC-E or Codabar) are approximated as Code 128 and warned about, so verify that the result encodes the intended data.
-* Import messages report known unsupported conversions, not all possible differences between Stimulsoft and A-Report. Review and preview every imported report before production use.
-* Images supported by the renderer: PNG (8-bit, non-interlaced), JPEG (grayscale/RGB), GIF (first frame; transparent pixels become white) and BMP (uncompressed, 1 to 32 bits per pixel). CMYK JPEG, 16-bit PNG, RLE-compressed BMP and other formats such as WebP or TIFF are rejected with a warning.
-* The designer canvas is a design view drawn with WPF. After each change the designer runs the real PDF layout on the sample data and lists where the PDF will differ in the **Checks** tab, flagging those elements on the page: text that does not fit, fonts that are replaced, missing images and data, barcodes that cannot be encoded. What it cannot show is the exact shape and spacing of the letters, which WPF and the PDF engine draw differently. Preview the PDF (F5) when layout fidelity matters.
+See [current limitations and verification status](STATUS.md#known-limitations-and-validation-still-needed) before deploying reports.
 
 ## Building and testing
 

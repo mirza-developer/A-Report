@@ -79,7 +79,7 @@ public class MultiPageImportTests : IDisposable
         Assert.False(File.Exists(_shell.Path_("Monthly-page2.art")));
         Assert.False(File.Exists(_shell.Path_("Monthly-page3.art")));
         Assert.Equal("first page", Assert.IsType<TextElement>(Assert.Single(_vm.Design.Elements)).Text);   // page 1 is still open
-        Assert.Contains(Assert.Single(_shell.ImportReports).Messages, m => m.Text.Contains("pages 2 to 3 were not imported"));
+        Assert.Contains(Assert.Single(_shell.ImportReports).Messages, m => m.Text.Contains("pages 2 to 3 were converted but not saved") && m.Text.Contains("answer Yes"));
     }
 
     [Fact]

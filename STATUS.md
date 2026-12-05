@@ -10,10 +10,10 @@ This is a record of the last reported local verification, not a live CI result o
 | Automated tests | Real xUnit `dotnet test A-Report.slnx -c Release --no-build` passed: Core 521, Designer 103, Blazor 6. |
 | Designer sections | Page/report bands are drawn on the canvas and can be enabled, sized and activated in the Sections panel. The report body can be explicitly reselected. |
 | Data bands | Canvas draws the data-band boundary and header/row/footer cells. Users can edit each section, set its height, and add/remove a footer. Element drag and resize use page coordinates while preserving section-relative model coordinates. |
-| Design tools | Toolbox exposes text, line, image, table, data band, all modeled shapes, QR, Data Matrix and Code 128. Canvas previews shapes and literal barcodes; unresolved barcode templates are shown as labeled placeholders. |
+| Design tools | Toolbox exposes text, line, image, table, data band, all modeled shapes, QR, Data Matrix, Code 128, Code 39, EAN-13, EAN-8, UPC-A and ITF. Canvas previews shapes and literal barcodes; unresolved barcode templates are shown as labeled placeholders. |
 | Text and colors | Format bar exposes font family, size, bold, italic, alignment and RTL. Properties include editable colors and palette choices. Installed Windows fonts populate the family picker. |
 | Dictionary/import UI | Dictionary and Stimulsoft import commands are reachable from the toolbox. Dictionary placeholders can be inserted into text/barcode selections. Import messages no longer promise visual equivalence. |
-| Import diagnostics | Added explicit warnings for duplicate singleton bands, conditional formatting on bands/components, unsupported underline/strikeout, and orphan footers that cannot be represented. Existing warnings cover pages, group bands, sorting, master-detail, unsupported components/images and approximated barcode symbologies. |
+| Import diagnostics | Added explicit warnings for duplicate singleton bands, conditional formatting on bands/components, unsupported underline/strikeout, and orphan footers that cannot be represented. Warnings also cover pages that are not open in the designer (importing a multi-page report), groups by an expression and unsupported group options, unreadable sort definitions, master-detail relations, unsupported components/images and approximated barcode symbologies. |
 | Windows font check | On this Windows host, tests discovered Tahoma and Microsoft YaHei, checked representative glyph coverage and verified their TrueType outlines can be subsetted. |
 | Documentation | Updated `README.md`, `DESIGN.md` and this status file to reflect implemented features and known limits. |
 
@@ -21,25 +21,27 @@ The baseline uncovered a parallel-test race: `PropertyRow` shared a mutable `Nul
 
 ## Stimulsoft compatibility boundaries
 
-The importer supports a defined subset; “no warnings” means only that the importer did not identify a known unsupported item. It does **not** establish visual equivalence.
+The importer supports a defined subset; “no warnings” means only that the importer did not identify a known unsupported item. It does **not** establish visual equivalence. Review and preview every imported report before production use.
 
 | Feature | Current behavior |
 |---|---|
-| Report pages; page/report headers and footers; data-band header, row and footer | Converted to the `.art` model, one design per page (the designer opens page 1 and offers to save the others as separate files). Extra singleton bands are skipped with a warning. |
+| Report pages; page/report headers and footers; data-band header, row and footer | Every page is converted to its own design (a design holds one page). The designer opens page 1 and offers to save the other pages as separate `.art` files next to the `.mrt` file, never overwriting existing files; declining leaves them unsaved and says so in the import report. Extra singleton bands are skipped with a warning. |
 | Text, common expressions, supported primitives/shapes, images and supported barcode types | Converted where representable. Expressions that cannot be converted are retained literally and warned about. |
-| Data-band sorting; group header/footer bands grouping by a plain field | Converted (sort keys, group levels, group sort direction, group totals). Groups by expressions and group options such as `KeepGroupTogether` or page breaks are skipped or ignored with warnings. |
-| Charts, master-detail/relations, conditional formatting | Unsupported; importer reports these losses. |
-| Unsupported image encodings | Image is skipped and the reader's warning is shown. PNG, JPEG, GIF (first frame) and BMP are supported in the renderer's documented forms. |
-| Barcode types other than Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF, QR and Data Matrix | Approximated as Code 128 with a warning; verify that the encoded symbology is acceptable. |
+| Data-band sorting; group header/footer bands grouping by a plain field | Converted: sort keys, group levels (nested too), group sort direction and group-scoped totals. Not converted, and reported: groups defined by an expression (the group and its footer are skipped), group options such as `KeepGroupTogether` and page breaks (ignored), and sort definitions that cannot be read. |
+| Charts, master-detail relations, conditional formatting | Unsupported; the importer reports these losses. |
+| Unsupported image encodings | Image is skipped and the reader's warning is shown. PNG, JPEG, GIF (first frame) and BMP are supported in the renderer's documented forms below. |
+| Barcode types other than Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF, QR and Data Matrix | Approximated as Code 128 with a warning; verify that the result encodes the intended data and that the symbology is acceptable. |
 | Underline and strikeout font styles | Omitted with warnings. |
 
 ## Known limitations and validation still needed
 
-* CFF/CFF2 OpenType fonts are not embedded. Only TrueType `glyf` outlines are supported; a `.ttc` face is usable only if it has those outlines. This is an explicit current limitation, not a claim of CFF support.
-* Underline/strikeout and OpenType mark positioning are not implemented. Complex-script results may differ where combining marks require positioning.
+* CFF/CFF2 OpenType fonts are not embedded. Only TrueType `glyf` outlines are supported; a `.ttc` face is usable only if it has those outlines. Unsupported faces are skipped during font discovery and fallback is used where available.
+* Underline/strikeout and OpenType mark positioning are not implemented. Complex-script results may differ where combining marks require positioning. Validate target scripts and installed fonts on the deployment OS; missing glyphs use fallback fonts or produce a warning.
+* Images supported by the renderer are PNG (8-bit, non-interlaced), JPEG (grayscale/RGB), GIF (first frame; transparent pixels become white) and BMP (uncompressed, 1 to 32 bits per pixel). CMYK JPEG, 16-bit or interlaced PNG, RLE-compressed BMP and other formats such as WebP or TIFF are rejected with a warning.
+* The WPF canvas is a design preview, not a pixel-identical PDF renderer. The Checks tab runs the real PDF layout on sample data and flags issues such as clipped text, replaced fonts, missing images and data, or barcodes that cannot be encoded. Letter shapes and spacing can still differ; preview the PDF (F5) when layout fidelity matters.
 * The repository does not contain the referenced 26-report `.mrt` corpus, so those reports were not rerun here. The real Stimulsoft renderer was also unavailable; visual comparison against it remains unverified.
 * The newest designer changes (light/dark themes, new icon, Import menu, update banner, Checks tab and flags, new barcode tiles) were written and unit-tested without a Windows build: the Core and view-model code was compiled and its tests were run, but the WPF project (XAML and code-behind) was not compiled in the authoring environment. Build it on Windows first and review its XAML for compile errors.
-* The WPF app and dialogs were compiled earlier, but an interactive visual/usability check at the documented window breakpoints remains outstanding. The canvas is a WPF design view, not a pixel-identical PDF renderer; the Checks tab runs the real PDF layout and lists where the PDF differs (text that does not fit, replaced fonts, missing images and data, barcodes that cannot be encoded). The exact shape of the letters can still differ.
+* The WPF app and dialogs were compiled earlier, but an interactive visual/usability check at the documented window breakpoints remains outstanding.
 * The GitHub CI/release workflows were not triggered from this workspace. The Windows solution tests above include Blazor tests, but do not validate the remote workflow environment.
 
 ## Suggested next steps

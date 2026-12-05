@@ -2,12 +2,12 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [1.2.1] - Unreleased
+## [1.2.1] 
 
 ### Fixed
 - Include the compiled `ReportViewer` component and its JavaScript static asset in `AReport.Blazor`.
 
-## [1.0.0] - Unreleased
+## [1.0.0] 
 
 ### Added
 - `.art` version 2: report and page bands, dictionary, shapes, barcodes, repeaters and richer text; version 1 files remain readable.
@@ -17,7 +17,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - WPF designer and platform-independent view-models: canvas and section editing, dictionary and import dialogs, text formatting, undo/redo and PDF preview.
 - Core, designer view-model and Blazor registration test suites; design-system rules enforced by tests.
 - Designer redesign: command bar with icons and labels, an **Add** palette grouped into Basics, Data and codes, and Shapes, and a tabbed side panel (Properties, Sections, Data).
-- Stimulsoft import: every page is converted (the designer opens page 1 and offers to save the others as separate `.art` files), data-band sorting and group bands (header, footer, sort direction, group totals) are converted, and EAN-13, EAN-8, UPC-A, Code 39 and ITF barcodes are mapped to native symbologies instead of being approximated as Code 128.
+- Stimulsoft import: every page is converted to its own design (the designer opens page 1 and offers to save the other pages as separate `.art` files), data-band sorting and group bands that group by a plain field (header, footer, sort direction, group totals) are converted while groups by an expression and group options such as `KeepGroupTogether` are reported as unsupported, and EAN-13, EAN-8, UPC-A, Code 39 and ITF barcodes are mapped to native symbologies instead of being approximated as Code 128.
 - Layout: `sortBy` on tables and repeaters, and `groups` on repeaters (nested group headers and footers, group-scoped totals, headers kept with their first row).
 - Barcodes: Code 39, EAN-13, EAN-8, UPC-A and Interleaved 2 of 5 (ITF), with check digits added or verified; one shared `BarcodeEncoder` for the PDF layout and the designer canvas.
 - Images: GIF (first frame) and BMP (uncompressed) are decoded and drawn in the PDF.
@@ -28,6 +28,3 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Designer light and dark themes: **Auto** follows the Windows setting live, **Light** and **Dark** override it; the choice is remembered. The report page stays white.
 - New app icon (`assets/icon.png`, `assets/icon.ico` with 16–256 px images) and an in-app vector logo.
 - Complete `DESIGN.md` (tokens for both themes with computed contrast, layout, components, teaching rules, R1–R20) with tests for theme parity, contrast, resource references and icon files.
-
-### Known limitations
-- CFF/CFF2 fonts, underline, strikeout and OpenType mark positioning are unsupported. Stimulsoft import covers a subset and does not guarantee visual fidelity; see [README.md](README.md#limitations) and [STATUS.md](STATUS.md).

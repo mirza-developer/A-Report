@@ -713,7 +713,7 @@ public sealed partial class DesignerViewModel : ObservableObject
         if (!_shell.ConfirmSaveImportedPages(targets.Select(t => t.FileName).ToList(), existing, folder))
         {
             messages.Add(new ImportMessage(ImportSeverity.Warning,
-                $"The report has {pages.Count} pages. Only page 1 is open; pages 2 to {pages.Count} were not imported. Import the file again to save them."));
+                $"The report has {pages.Count} pages. Page 1 is open; pages 2 to {pages.Count} were converted but not saved. Import the file again and answer Yes to save them as separate .art files."));
             return messages;
         }
 

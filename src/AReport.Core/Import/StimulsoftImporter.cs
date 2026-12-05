@@ -10,13 +10,17 @@ namespace AReport.Import;
 /// <summary>
 /// Converts Stimulsoft Reports (<c>.mrt</c>, XML format) to <see cref="ReportDesign"/>. Page, bands, text (fonts, colours, borders,
 /// alignment, rotation, Persian digits), images, lines, rectangles, shapes, barcodes, the dictionary and the usual expressions
-/// (fields, variables, <c>Sum/Count/Avg/Min/Max</c>, <c>Line</c>, <c>PageNumber</c>) are converted. Everything else is listed in
+/// (fields, variables, <c>Sum/Count/Avg/Min/Max</c>, <c>Line</c>, <c>PageNumber</c>) are converted. Every Stimulsoft page becomes its own
+/// design (<see cref="ImportAllPages"/>; a design holds one page), and data-band sorting and group bands that group by a plain field
+/// are converted. Groups defined by an expression, group options such as <c>KeepGroupTogether</c> and page breaks, charts, master-detail
+/// relations and conditional formatting are not supported. Everything not converted is listed in
 /// <see cref="ImportResult.Messages"/> instead of being dropped silently.
 /// </summary>
 public sealed partial class StimulsoftImporter
 {
     private const double PixelMm = 25.4 / 96;
 
+    /// <summary>Converts the first page of the file only; the result says so when the report has more (use <see cref="ImportAllPagesFile"/> for every page).</summary>
     public ImportResult ImportFile(string path)
     {
         var result = Import(File.ReadAllText(path), Path.GetFileNameWithoutExtension(path));
@@ -27,13 +31,13 @@ public sealed partial class StimulsoftImporter
     public IReadOnlyList<ImportResult> ImportAllPagesFile(string path) =>
         ImportAllPages(File.ReadAllText(path), Path.GetFileNameWithoutExtension(path));
 
-    /// <summary>Converts the first page only, and says so when the report has more (use <see cref="ImportAllPages"/> for all of them).</summary>
+    /// <summary>Converts the first page only and adds a warning when the report has more. <see cref="ImportAllPages"/> converts every page (the designer uses it and offers to save the other pages as separate files).</summary>
     public ImportResult Import(string xml, string? fallbackName = null)
     {
         var all = ImportAllPages(xml, fallbackName);
         var first = all[0];
         if (all.Count == 1) return first;
-        return first.WithMessages([new ImportMessage(ImportSeverity.Warning, $"The report has {all.Count} pages; only the first page design was imported.")]);
+        return first.WithMessages([new ImportMessage(ImportSeverity.Warning, $"The report has {all.Count} pages and only page 1 was converted by this call. Convert every page with ImportAllPages; the designer does, and offers to save the other pages as separate .art files.")]);
     }
 
     public IReadOnlyList<ImportResult> ImportAllPages(string xml, string? fallbackName = null)
