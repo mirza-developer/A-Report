@@ -2,6 +2,20 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0]
+
+### Fixed
+- Stimulsoft import preserves `{DateString}` as a variable instead of converting it to `{Now:d}`, whether or not the variable is declared in the report dictionary. Other reserved expressions, including `{DateTimeString}`, keep their existing mappings.
+
+### Changed
+- Imported reports that previously used `{DateString}` for the current date must use `{Now:d}` in the `.art` design. Existing `.art` files are not changed automatically. Reserved names are listed in the [format reference](ART_FORMAT.md#reserved-names).
+- Clarified Stimulsoft import behavior: each source page becomes a separate design, the designer opens page 1 and offers to save the others without overwriting existing files, and data-band sorting and plain-field groups are converted. Expression-based groups, unsupported group options, and unreadable sorts are reported.
+- Moved limitations from the README to [STATUS.md](STATUS.md), including import fidelity, image and font support, barcode approximations, and differences between the WPF design canvas and PDF output.
+- Added NuGet package links for `AReport.Core` and `AReport.Blazor` to the README.
+
+### Tests
+- Added importer and designer regression tests for `{DateString}` in text and barcodes, declared and undeclared variables, saved pages, `.art` round trips, PDF output and the remaining reserved date/time mappings.
+
 ## [1.2.1] 
 
 ### Fixed

@@ -766,7 +766,7 @@ public sealed partial class StimulsoftImporter
             case "PageNumber": return "PageNumber";
             case "TotalPageCount" or "PageCount": return "PageCount";
             case "Line": return "Line";
-            case "DateString" or "Date" or "Today": return "Now:d";
+            case "Date" or "Today": return "Now:d";
             case "DateTimeString" or "Now" or "DateTime.Now": return "Now:g";
             case "TimeString" or "Time": return "Now:t";
             case "PageNofM": return "PageNumber}/{PageCount";

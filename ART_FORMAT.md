@@ -75,6 +75,12 @@ For linear symbologies the encoded text (with its check digit) is printed under 
 
 Use `{Name}`, `{Customer.Name}`, `{Amount:N2}` or `{Now:yyyy-MM-dd}`; `{{` and `}}` escape literal braces. Resolution is case-insensitive for names. Inside a repeater row, `{.Field}` explicitly addresses that row; `{Source.Field}` for its source and `{Field}` also resolve against the row before variables. For other tokens the engine checks aggregates, built-ins (`PageNumber`, `PageCount`, `TotalPageCount`, `Now`, and `Line` when in a row), current row, variables, then a field from the first row of a named data source. `.Field` is specifically row-only. Page numbers and `Line` are 1-based.
 
+### Reserved names
+
+In `.art` templates, `PageNumber`, `PageCount`, `TotalPageCount`, `Now`, and `Line` are built-in names (case-insensitive). Built-ins take precedence over variables; `Line` is built-in only inside a row. Avoid using these names for variables. `Sum`, `Avg`, `Min`, `Max`, and `Count` are aggregate function names when followed by arguments in parentheses.
+
+During Stimulsoft import, these exact-case expressions have special meanings even if a source variable has the same name: `PageNumber`, `TotalPageCount`, `PageCount`, `Line`, `Date`, `Today`, `DateTimeString`, `Now`, `DateTime.Now`, `TimeString`, `Time`, and `PageNofM`. The importer maps `Date` and `Today` to `{Now:d}`; `DateTimeString`, `Now`, and `DateTime.Now` to `{Now:g}`; `TimeString` and `Time` to `{Now:t}`; and `PageNofM` to `{PageNumber}/{PageCount}`. `DateString` is **not** reserved: it stays `{DateString}` and can be supplied as a variable. For a current date, use `{Now:d}` in the `.art` design. Existing `.art` files are not changed by re-import behavior.
+
 Aggregates are `Sum`, `Avg`, `Min`, `Max` on a numeric `Source.Field`, and `Count(Source)`; `Count()` uses the current row source. For Stimulsoft-style multiple arguments, the last argument is used. Non-convertible numeric cells are ignored; an aggregate with no numeric values returns zero. Format strings use `ReportOptions.Culture` (invariant by default). Unresolved tokens produce an empty string and warning, or `ReportBindingException` when `StrictBindings` is true. These expressions are not a general-purpose expression language.
 
 `ReportData` accepts variables, enumerable/data-table/data-view/single-object sources and registered image bytes or files. Names are case-insensitive. `ReportData.FromJson` accepts `variables` and `dataSources` for sample input; the designer can also generate sample data.

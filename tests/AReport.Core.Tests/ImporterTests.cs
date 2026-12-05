@@ -182,8 +182,14 @@ public class StimulsoftImporterTests
     [InlineData("{PageNumber}", "{PageNumber}")]
     [InlineData("Page {PageNumber} of {TotalPageCount}", "Page {PageNumber} of {PageCount}")]
     [InlineData("{Line}", "{Line}")]
-    [InlineData("{DateString}", "{Now:d}")]
+    [InlineData("{DateString}", "{DateString}")]
+    [InlineData("{Date}", "{Now:d}")]
+    [InlineData("{Today}", "{Now:d}")]
     [InlineData("{DateTimeString}", "{Now:g}")]
+    [InlineData("{TimeString}", "{Now:t}")]
+    [InlineData("{Time}", "{Now:t}")]
+    [InlineData("{Now}", "{Now:g}")]
+    [InlineData("{DateTime.Now}", "{Now:g}")]
     [InlineData("{Items.Price}", "{Items.Price}")]
     [InlineData("Customer: {Customer}", "Customer: {Customer}")]
     [InlineData("{Count()}", "{Count()}")]
@@ -200,6 +206,103 @@ public class StimulsoftImporterTests
             + Band("DataBand", "DataBand1", "0,2,7.49,0.4", "", "<DataSourceName>Items</DataSourceName>");
         var result = _importer.Import(Mrt(comps));
         Assert.Equal(expected, Assert.IsType<TextElement>(Assert.Single(result.Design.PageHeader!.Elements)).Text);
+    }
+
+    [Theory]
+    [InlineData("DateString", "DateString")]
+    [InlineData("DateString", "datestring")]
+    [InlineData("datestring", "DateString")]
+    public void Declared_date_string_is_preserved_in_text_and_barcodes(string name, string expression)
+    {
+        string dictionary = $"<Variables><value>,{name},{name},,System.String,custom</value></Variables>";
+        string barcode = """
+            <Barcode1 Ref="5" type="BarCode" isKey="true"><ClientRectangle>0,1,2,1</ClientRectangle>
+              <Code>PLACEHOLDER</Code><BarCodeType Ref="6" type="StiQRCodeBarCodeType" isKey="true"/><Name>Barcode1</Name></Barcode1>
+            """;
+        string components = TextComponent("Text1", "0,0,3,0.5", $"Value: {{{expression}}}") + barcode.Replace("PLACEHOLDER", $"{{{expression}}}");
+
+        var result = _importer.Import(Mrt(components, dictionary));
+
+        Assert.Equal($"Value: {{{expression}}}", Assert.IsType<TextElement>(result.Design.Elements[0]).Text);
+        Assert.Equal($"{{{expression}}}", Assert.IsType<BarcodeElement>(result.Design.Elements[1]).Content);
+        Assert.Equal(name, Assert.Single(result.Design.Dictionary.Variables).Name);
+        Assert.Empty(result.Messages);
+    }
+
+    [Theory]
+    [InlineData("DateString")]
+    [InlineData("datestring")]
+    public async Task Undeclared_date_string_remains_a_variable_after_round_trip(string name)
+    {
+        var imported = _importer.Import(Mrt(TextComponent("Text1", "0,0,5,0.5", $"Date: {{{name}}}")));
+        var serializer = new ArtSerializer();
+        var design = serializer.Deserialize(serializer.Serialize(imported.Design));
+
+        Assert.Equal($"Date: {{{name}}}", Assert.IsType<TextElement>(Assert.Single(design.Elements)).Text);
+        Assert.Empty(imported.Messages);
+        var result = await TestKit.Service().GenerateAsync(design, new ReportData().AddVariable(name, "Custom date"));
+        Assert.Empty(result.Warnings);
+        Assert.True(PdfInspector.Parse(result.Content).HasText("Date: Custom date"));
+    }
+
+    [Theory]
+    [InlineData("Date", "Now:d")]
+    [InlineData("Today", "Now:d")]
+    [InlineData("DateTimeString", "Now:g")]
+    [InlineData("TimeString", "Now:t")]
+    [InlineData("Time", "Now:t")]
+    public void Reserved_date_names_are_converted_even_when_declared(string name, string expected)
+    {
+        string dictionary = $"<Variables><value>,{name},{name},,System.String,custom</value></Variables>";
+        var result = _importer.Import(Mrt(TextComponent("Text1", "0,0,5,0.5", $"{{{name}}}"), dictionary));
+
+        Assert.Equal($"{{{expected}}}", Assert.IsType<TextElement>(Assert.Single(result.Design.Elements)).Text);
+    }
+
+    [Fact]
+    public void Undeclared_date_string_remains_a_barcode_variable()
+    {
+        const string barcode = """
+            <Barcode1 Ref="5" type="BarCode" isKey="true"><ClientRectangle>0,1,2,1</ClientRectangle>
+              <Code>{DateString}</Code><BarCodeType Ref="6" type="StiQRCodeBarCodeType" isKey="true"/><Name>Barcode1</Name></Barcode1>
+            """;
+        var result = _importer.Import(Mrt(barcode));
+
+        Assert.Equal("{DateString}", Assert.IsType<BarcodeElement>(Assert.Single(result.Design.Elements)).Content);
+        Assert.Empty(result.Messages);
+    }
+
+    [Fact]
+    public async Task Declared_date_string_survives_art_round_trip_and_renders_the_supplied_value()
+    {
+        const string dictionary = "<Variables><value>,DateString,DateString,,System.String,DefaultDay</value></Variables>";
+        var imported = _importer.Import(Mrt(TextComponent("Text1", "0,0,5,0.5", "Date: {DateString}"), dictionary)).Design;
+        var serializer = new ArtSerializer();
+        var reloaded = serializer.Deserialize(serializer.Serialize(imported));
+
+        Assert.Equal("Date: {DateString}", Assert.IsType<TextElement>(Assert.Single(reloaded.Elements)).Text);
+        Assert.Equal("DefaultDay", Assert.Single(reloaded.Dictionary.Variables).DefaultValue);
+        Assert.Equal("Date: شنبه", TestKit.Templates().Render("Date: {DateString}", TestKit.Context(new ReportData().AddVariable("DateString", "شنبه"))));
+
+        var defaultPdf = await TestKit.Service().GenerateAsync(reloaded, new ReportData());
+        Assert.Empty(defaultPdf.Warnings);
+        Assert.True(PdfInspector.Parse(defaultPdf.Content).HasText("Date: DefaultDay"));
+
+        var customPdf = await TestKit.Service().GenerateAsync(reloaded, new ReportData().AddVariable("datestring", "Saturday 1403-01-01"));
+        Assert.Empty(customPdf.Warnings);
+        Assert.True(PdfInspector.Parse(customPdf.Content).HasText("Date: Saturday 1403-01-01"));
+    }
+
+    [Fact]
+    public async Task Declared_date_string_without_a_value_warns_instead_of_using_the_current_date()
+    {
+        const string dictionary = "<Variables><value>,DateString,DateString,,System.String,</value></Variables>";
+        var design = _importer.Import(Mrt(TextComponent("Text1", "0,0,5,0.5", "Date: {DateString}"), dictionary)).Design;
+
+        var result = await TestKit.Service().GenerateAsync(design, new ReportData());
+
+        Assert.Contains(result.Warnings, warning => warning.Contains("{DateString}") && warning.Contains("could not be resolved"));
+        Assert.True(PdfInspector.Parse(result.Content).HasText("Date:"));
     }
 
     [Fact]

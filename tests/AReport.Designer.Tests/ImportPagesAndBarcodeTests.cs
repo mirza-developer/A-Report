@@ -60,6 +60,36 @@ public class MultiPageImportTests : IDisposable
     }
 
     [Fact]
+    public void Declared_date_string_is_preserved_on_the_opened_and_saved_pages()
+    {
+        var path = _shell.Path_("Dates.mrt");
+        var xml = ThreePages.Replace("<ReportName>Monthly</ReportName>", "<Dictionary><Variables><value>,DateString,DateString,,System.String,custom</value></Variables></Dictionary><ReportName>Monthly</ReportName>")
+            .Replace("first page", "{DateString}")
+            .Replace("second page", "{DateString}");
+        File.WriteAllText(path, xml);
+
+        _vm.ImportFile(path);
+
+        Assert.Equal("{DateString}", Assert.IsType<TextElement>(Assert.Single(_vm.Design.Elements)).Text);
+        var second = Load("Dates-page2.art");
+        Assert.Equal("{DateString}", Assert.IsType<TextElement>(Assert.Single(second.Elements)).Text);
+        Assert.Equal("DateString", Assert.Single(second.Dictionary.Variables).Name);
+    }
+
+    [Fact]
+    public void Undeclared_date_string_is_preserved_on_each_page()
+    {
+        var path = _shell.Path_("Dates.mrt");
+        File.WriteAllText(path, ThreePages.Replace("first page", "{DateString}").Replace("second page", "{DateString}"));
+
+        _vm.ImportFile(path);
+
+        Assert.Equal("{DateString}", Assert.IsType<TextElement>(Assert.Single(_vm.Design.Elements)).Text);
+        Assert.Equal("{DateString}", Assert.IsType<TextElement>(Assert.Single(Load("Dates-page2.art").Elements)).Text);
+        Assert.DoesNotContain(Assert.Single(_shell.ImportReports).Messages, message => message.Text.Contains("{DateString}"));
+    }
+
+    [Fact]
     public void What_happened_to_each_page_is_in_the_import_report()
     {
         _vm.ImportFile(Write());
