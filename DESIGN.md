@@ -1,7 +1,7 @@
 # A-Report Designer — Design System
 
 The rules for the look, layout and behaviour of **AReport.Designer**, the Windows (WPF) app that creates `.art` report files.
-Everything in `src/AReport.Designer` must follow this document. Rules are numbered (**R1…R21**) so reviews can cite them.
+Everything in `src/AReport.Designer` must follow this document. Rules are numbered (**R1…R22**) so reviews can cite them.
 `DesignSystemTests` checks R1, R2, R9, R16, R17 and R19 automatically on every build.
 
 ## 1. Principles
@@ -58,6 +58,7 @@ The report page does not change with the theme. Anything drawn **on the page** u
 | `Color.PageTextSecondary` | `#4B5563` | `#4B5563` | Placeholders and band captions drawn on the page |
 | `Color.PageMuted` | `#F3F4F6` | `#F3F4F6` | Fill of band outlines and placeholders on the page |
 | `Color.PageBorder` | `#8A94A3` | `#8A94A3` | Page and table outlines |
+| `Color.PageFlag` | `#B91C1C` | `#B91C1C` | Dashed outline and "!" badge of an element the Checks list reports (stays dark red on the white page in both themes) |
 | `Color.PageShadow` | `#C4C9D1` | `#0A0C0F` | Page drop shadow, and the shadow of the slide-over panel |
 | `Color.LogoTile` | `#1F3A5F` | `#1F3A5F` | Navy tile of the logo |
 | `Color.LogoPage` | `#FFFFFF` | `#FFFFFF` | White sheet in the logo |
@@ -154,12 +155,12 @@ Spacing follows a **4 px grid** (R3): only these values appear in margins and pa
 |---|---|---|
 | **Command bar** | File, **Import** (a menu: Stimulsoft now, FastReport shown disabled as "coming soon"), edit, **Preview PDF** (the only primary button), then zoom, theme and help on the right | The things you do to a whole report |
 | **Format bar** | Font, size, bold, italic, RTL and alignment — only while a text element is selected | Appears when relevant, so it never adds noise |
-| **Add palette** (left) | Elements to place, in three groups: *Basics* (text, rectangle, line, image), *Data and codes* (table, data band, QR code, Data Matrix, Code 128) and *Shapes* | One place to add things; groups tell you what each is for |
+| **Add palette** (left) | Elements to place, in three groups: *Basics* (text, rectangle, line, image), *Data and codes* (table, data band, and the barcodes: QR code, Data Matrix, Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF) and *Shapes* | One place to add things; groups tell you what each is for |
 | **Canvas** | The page at true size | The work |
-| **Side panel** (right) | Three tabs. **Properties**: the selected element (or the report and page when nothing is selected), with Duplicate, Delete, order and Edit columns above it. **Sections**: bands and data-band parts. **Data**: dictionary, sample data, a Stimulsoft import shortcut and placeholders | Editing *this thing* is separate from setting up *the report* and *its data* |
+| **Side panel** (right) | Four tabs. **Properties**: the selected element (or the report and page when nothing is selected), with Duplicate, Delete, order and Edit columns above it. **Sections**: bands and data-band parts. **Data**: dictionary, sample data, a Stimulsoft import shortcut and placeholders. **Checks**: the list of places where the PDF will differ from this page | Editing *this thing* is separate from setting up *the report* and *its data* |
 | **Update banner** | Appears under the command bar only when a newer designer release exists: what is new, **Download**, **What's new**, **Later**, **Skip this version** | The person chooses; nothing downloads or installs on its own (section 7.1) |
 | **Hint bar** | One sentence about what to do next | Teaching in context (section 7) |
-| **Status bar** | Last action, unsaved state, selection, page size, zoom | Facts, not advice |
+| **Status bar** | Last action, **Checks (n)** when there is something to look at, unsaved state, selection, page size, zoom | Facts, not advice |
 
 Selecting an element on the page brings the **Properties** tab forward.
 
@@ -207,6 +208,21 @@ When the designer starts it asks GitHub for the latest published release of A-Re
 | **Skip this version** | Remembers that version and stays quiet about it; a newer version is announced again. |
 
 Rules (R21): the check is silent when offline, rate-limited or when nothing is new; it never blocks start-up (8 second timeout, run after the window shows); only `https` links on `github.com` are opened; nothing is downloaded or installed without a click; **Help** has a "Check for updates" button (always answers in the status bar, even for a skipped version) and a check box to turn the start-up check off. Only the request itself leaves the computer: no report, file name or personal data.
+
+### 7.2 Where the PDF differs from this page
+
+The page on screen is a design view drawn by WPF; the PDF is made by the report engine with its own fonts and text measuring. Rather than pretend they are identical, the designer **runs the real PDF layout on the sample data** a moment after every change (and when the report or the sample data is opened) and says where the two will differ:
+
+* text that does not fit its box and will be clipped;
+* a font that is not installed and is replaced (the message names both fonts);
+* a picture that was not supplied, damaged picture data, or an unsupported picture format;
+* a barcode that cannot be encoded (wrong check digit, characters its type cannot hold);
+* data sources and placeholders that the data does not provide, and groups or sort keys without a field;
+* errors that stop the PDF altogether (for example margins that leave no printable area).
+
+Each finding appears in the **Checks** tab (the tab title shows the count, and the status bar shows **Checks (n)** that opens it). When it belongs to one element, that element gets a dashed `Color.PageFlag` outline and a "!" badge on the page, and clicking the row selects it. Rows say "Check" or "Error" in words; the flag has a badge as well as a colour (R13). A report with nothing to report says so: "Nothing found. The PDF should match this page; only the shape of the letters can differ slightly." Everything the Add palette creates must start without findings.
+
+R22: if the page view cannot show something exactly as the PDF will, the Checks must say so. The designer never silently draws something different.
 
 ## 8. Canvas
 
@@ -288,6 +304,7 @@ R14: sentence case ("Save as", not "Save As"); verbs for commands ("Preview PDF"
 | R18 | Anything drawn on the report page uses `Page*` colours; the page is white in both themes. | **Test** (page colours) + Review |
 | R19 | Every icon is paired with a label, or a tooltip and an automation name; the app icon files exist with all sizes. | **Test** (icon files) + Review |
 | R20 | Teach in context: welcome card, hint line, tooltips, `F1`. No modal teaching, no repeated tips, dismissal is remembered. | Review + view-model tests |
+| R22 | Where the page view differs from the PDF, the Checks list and a flag on the element say so. | View-model + layout tests |
 | R21 | Network features never interrupt: silent on failure, short timeout, off switch, the person chooses before anything is downloaded. | View-model tests + review |
 
 ## 14. Out of scope and rendering notes

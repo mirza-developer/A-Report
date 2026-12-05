@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using AReport.Barcodes;
 using AReport.Imaging;
 using AReport.Model;
 
@@ -9,20 +10,37 @@ namespace AReport.Import;
 /// <summary>
 /// Converts Stimulsoft Reports (<c>.mrt</c>, XML format) to <see cref="ReportDesign"/>. Page, bands, text (fonts, colours, borders,
 /// alignment, rotation, Persian digits), images, lines, rectangles, shapes, barcodes, the dictionary and the usual expressions
-/// (fields, variables, <c>Sum/Count/Avg/Min/Max</c>, <c>Line</c>, <c>PageNumber</c>) are converted. Everything else is listed in
+/// (fields, variables, <c>Sum/Count/Avg/Min/Max</c>, <c>Line</c>, <c>PageNumber</c>) are converted. Every Stimulsoft page becomes its own
+/// design (<see cref="ImportAllPages"/>; a design holds one page), and data-band sorting and group bands that group by a plain field
+/// are converted. Groups defined by an expression, group options such as <c>KeepGroupTogether</c> and page breaks, charts, master-detail
+/// relations and conditional formatting are not supported. Everything not converted is listed in
 /// <see cref="ImportResult.Messages"/> instead of being dropped silently.
 /// </summary>
 public sealed partial class StimulsoftImporter
 {
     private const double PixelMm = 25.4 / 96;
 
+    /// <summary>Converts the first page of the file only; the result says so when the report has more (use <see cref="ImportAllPagesFile"/> for every page).</summary>
     public ImportResult ImportFile(string path)
     {
         var result = Import(File.ReadAllText(path), Path.GetFileNameWithoutExtension(path));
         return result;
     }
 
+    /// <summary>Converts every page of the file: one design per Stimulsoft page, the first one named after the report.</summary>
+    public IReadOnlyList<ImportResult> ImportAllPagesFile(string path) =>
+        ImportAllPages(File.ReadAllText(path), Path.GetFileNameWithoutExtension(path));
+
+    /// <summary>Converts the first page only and adds a warning when the report has more. <see cref="ImportAllPages"/> converts every page (the designer uses it and offers to save the other pages as separate files).</summary>
     public ImportResult Import(string xml, string? fallbackName = null)
+    {
+        var all = ImportAllPages(xml, fallbackName);
+        var first = all[0];
+        if (all.Count == 1) return first;
+        return first.WithMessages([new ImportMessage(ImportSeverity.Warning, $"The report has {all.Count} pages and only page 1 was converted by this call. Convert every page with ImportAllPages; the designer does, and offers to save the other pages as separate .art files.")]);
+    }
+
+    public IReadOnlyList<ImportResult> ImportAllPages(string xml, string? fallbackName = null)
     {
         ArgumentNullException.ThrowIfNull(xml);
         XDocument document;
@@ -39,20 +57,23 @@ public sealed partial class StimulsoftImporter
         if (root is null || root.Name.LocalName != "StiSerializer")
             throw new ReportException("The file is not a Stimulsoft report (.mrt).");
 
-        var state = new State { UnitMm = UnitFactor(Text(root, "ReportUnit")) };
-        var design = new ReportDesign
-        {
-            Name = FirstNonEmpty(Text(root, "ReportName"), Text(root, "ReportAlias"), fallbackName, "Imported report"),
-        };
-
-        ImportDictionary(root, design, state);
-
         var pages = root.Descendants().Where(e => TypeOf(e) == "Page" && e.Attribute("Ref") is not null).ToList();
         if (pages.Count == 0) throw new ReportException("The Stimulsoft report has no page.");
-        if (pages.Count > 1) state.Warn($"The report has {pages.Count} pages; only the first page design was imported.");
 
-        ImportPage(pages[0], design, state);
-        return new ImportResult(design, state.Messages);
+        string reportName = FirstNonEmpty(Text(root, "ReportName"), Text(root, "ReportAlias"), fallbackName, "Imported report");
+        var results = new List<ImportResult>();
+        for (int index = 0; index < pages.Count; index++)
+        {
+            var state = new State { UnitMm = UnitFactor(Text(root, "ReportUnit")) };
+            string pageName = FirstNonEmpty(Text(pages[index], "Name"), $"Page {index + 1}");
+            var design = new ReportDesign { Name = index == 0 ? reportName : $"{reportName} - {pageName}" };
+
+            // Every page design gets the dictionary; its warnings are listed once, with the first page.
+            ImportDictionary(root, design, index == 0 ? state : new State { UnitMm = state.UnitMm });
+            ImportPage(pages[index], design, state);
+            results.Add(new ImportResult(design, state.Messages, index + 1, pages.Count));
+        }
+        return results;
     }
 
     // ---------- state ----------
@@ -152,7 +173,24 @@ public sealed partial class StimulsoftImporter
         // Page-level components print on every page; bands are converted in reading order.
         var ordered = components.OrderBy(c => RectOf(c, state).Y).ToList();
         var pendingHeaders = new List<XElement>();
+        var pendingGroupHeaders = new List<XElement>();
+        List<GroupDefinition?> groupSlots = [];   // one per group header of the last data band (null = skipped), outermost first
+        int groupFooterCount = 0;
         RepeaterElement? lastRepeater = null;
+
+        // Group bands count the rows of the data band they belong to: a header the next data band, a footer the previous one.
+        string previousSource = "";
+        for (int i = 0; i < ordered.Count; i++)
+        {
+            string type = TypeOf(ordered[i]), bandName = Text(ordered[i], "Name") ?? ordered[i].Name.LocalName;
+            if (type == "DataBand") previousSource = Text(ordered[i], "DataSourceName") ?? "";
+            else if (type == "GroupFooterBand") state.BandSources[bandName] = previousSource;
+            else if (type == "GroupHeaderBand")
+            {
+                var next = ordered.Skip(i + 1).FirstOrDefault(c => TypeOf(c) == "DataBand");
+                state.BandSources[bandName] = next is null ? "" : Text(next, "DataSourceName") ?? "";
+            }
+        }
 
         foreach (var component in components.Where(c => !IsBand(TypeOf(c))))
             ImportFreeComponent(component, design, state);
@@ -180,9 +218,21 @@ public sealed partial class StimulsoftImporter
                     pendingHeaders.Add(component);
                     lastRepeater = null;
                     break;
+                case "GroupHeaderBand":
+                    pendingGroupHeaders.Add(component);
+                    lastRepeater = null;
+                    break;
                 case "DataBand":
-                    lastRepeater = ImportDataBand(component, pendingHeaders, design, state);
+                    lastRepeater = ImportDataBand(component, pendingHeaders, pendingGroupHeaders, groupSlots, design, state);
                     pendingHeaders.Clear();
+                    pendingGroupHeaders.Clear();
+                    groupFooterCount = 0;
+                    break;
+                case "GroupFooterBand":
+                    if (lastRepeater is null)
+                        state.Warn($"Group footer band '{Text(component, "Name")}' has no data band before it and was skipped.");
+                    else
+                        AppendGroupFooter(lastRepeater, component, groupSlots, groupFooterCount++, state);
                     break;
                 case "FooterBand" or "ColumnFooterBand":
                     if (lastRepeater is null)
@@ -204,6 +254,8 @@ public sealed partial class StimulsoftImporter
         }
         if (pendingHeaders.Count > 0)
             state.Warn("A header band without a data band was skipped.");
+        foreach (var orphan in pendingGroupHeaders)
+            state.Warn($"Group header band '{Text(orphan, "Name")}' has no data band after it and was skipped.");
     }
 
     private static bool IsBand(string type) =>
@@ -243,7 +295,7 @@ public sealed partial class StimulsoftImporter
         return result;
     }
 
-    private RepeaterElement ImportDataBand(XElement dataBand, List<XElement> headers, ReportDesign design, State state)
+    private RepeaterElement ImportDataBand(XElement dataBand, List<XElement> headers, List<XElement> groupHeaders, List<GroupDefinition?> groupSlots, ReportDesign design, State state)
     {
         var rect = RectOf(dataBand, state);
         string source = Text(dataBand, "DataSourceName") ?? "";
@@ -282,13 +334,95 @@ public sealed partial class StimulsoftImporter
         foreach (var child in dataBand.Element("Components")?.Elements() ?? [])
             AddComponent(child, 0, 0, repeater.Row.Elements, state, bandRelative: true);
 
-        if (!string.IsNullOrEmpty(Text(dataBand, "Sort")) && Text(dataBand, "Sort") != "")
-            state.Warn($"Sorting of data band '{repeater.Name}' is not imported; sort the data before passing it in.");
+        groupSlots.Clear();
+        foreach (var groupHeader in groupHeaders)
+            groupSlots.Add(ImportGroup(groupHeader, rect.X, repeater, state));
+        ImportSort(dataBand, repeater, state);
         if (!string.IsNullOrEmpty(Text(dataBand, "MasterComponent")))
             state.Warn($"Data band '{repeater.Name}' is a detail of another band (master-detail), which is not supported.");
 
         design.Elements.Add(repeater);
         return repeater;
+    }
+
+    // ---------- sorting and groups ----------
+
+    /// <summary>The <c>Sort</c> of a data band is a list of "ASC" or "DESC" followed by a column name, pair after pair.</summary>
+    private static void ImportSort(XElement dataBand, RepeaterElement repeater, State state)
+    {
+        var sort = dataBand.Element("Sort");
+        if (sort is null || string.IsNullOrWhiteSpace(sort.Value)) return;
+
+        var values = sort.Elements("value").Select(v => v.Value.Trim()).ToList();
+        var keys = new List<SortField>();
+        bool understood = values.Count > 0 && values.Count % 2 == 0;
+        for (int i = 0; understood && i < values.Count; i += 2)
+        {
+            bool descending = values[i].Equals("DESC", StringComparison.OrdinalIgnoreCase);
+            if ((!descending && !values[i].Equals("ASC", StringComparison.OrdinalIgnoreCase)) || values[i + 1].Length == 0) understood = false;
+            else keys.Add(new SortField { Field = Decode(values[i + 1]), Descending = descending });
+        }
+
+        if (!understood)
+        {
+            state.Warn($"Sorting of data band '{repeater.Name}' could not be understood and was not imported; sort the data before passing it in.");
+            return;
+        }
+        repeater.SortBy = keys;
+    }
+
+    /// <summary>Converts a group header band to a group level of the data band. Returns null (with a warning) when its condition is not a plain field.</summary>
+    private GroupDefinition? ImportGroup(XElement header, double dataBandX, RepeaterElement repeater, State state)
+    {
+        string name = Text(header, "Name") ?? "Group";
+        string condition = (Text(header, "Condition") ?? "").Trim();
+        string expression = condition.StartsWith('{') && condition.EndsWith('}') ? condition[1..^1].Trim() : condition;
+        if (expression.Length == 0 || !PathPattern().IsMatch(expression))
+        {
+            state.Warn($"Group band '{name}' groups by the expression '{condition}', which is not a plain field. The group and its footer were skipped.");
+            return null;
+        }
+
+        var rect = RectOf(header, state);
+        var group = new GroupDefinition
+        {
+            Name = name,
+            Field = Decode(expression),
+            Sort = Text(header, "SortDirection") switch { "Descending" => GroupSort.Descending, "None" => GroupSort.None, _ => GroupSort.Ascending },
+            Header = new Band { HeightMm = Round(rect.H) },
+        };
+        foreach (var child in header.Element("Components")?.Elements() ?? [])
+            AddComponent(child, rect.X - dataBandX, 0, group.Header.Elements, state, bandRelative: true);
+
+        foreach (var property in new[] { "KeepGroupTogether", "NewPageBefore", "NewPageAfter", "ResetPageNumber" })
+            if (IsTrue(Text(header, property)))
+                state.Warn($"Group band '{name}' uses {property}, which is not supported and was ignored.");
+
+        (repeater.Groups ??= []).Add(group);
+        return group;
+    }
+
+    /// <summary>The first group footer after the data band closes the innermost group, the next one the group around it, and so on.</summary>
+    private void AppendGroupFooter(RepeaterElement repeater, XElement footer, List<GroupDefinition?> slots, int count, State state)
+    {
+        string name = Text(footer, "Name") ?? "Group footer";
+        int index = slots.Count - 1 - count;
+        if (index < 0)
+        {
+            state.Warn($"Group footer band '{name}' has no group header to belong to and was skipped.");
+            return;
+        }
+        if (slots[index] is not { } group) return;   // its header was skipped, and said so
+
+        var rect = RectOf(footer, state);
+        double dataBandX = repeater.X - state.MarginLeft;
+        group.Footer = new Band { HeightMm = Round(rect.H) };
+        foreach (var child in footer.Element("Components")?.Elements() ?? [])
+            AddComponent(child, rect.X - dataBandX, 0, group.Footer.Elements, state, bandRelative: true);
+
+        foreach (var property in new[] { "NewPageBefore", "NewPageAfter" })
+            if (IsTrue(Text(footer, property)))
+                state.Warn($"Group band '{name}' uses {property}, which is not supported and was ignored.");
     }
 
     private void AppendFooter(RepeaterElement repeater, XElement footer, State state)
@@ -550,16 +684,11 @@ public sealed partial class StimulsoftImporter
     private BarcodeElement? ImportBarcode(XElement c, string name, double x, double y, (double X, double Y, double W, double H) rect, State state)
     {
         string kind = c.Element("BarCodeType") is { } t ? TypeOf(t) : "";
-        var symbology = kind switch
-        {
-            var k when k.Contains("QRCode", StringComparison.OrdinalIgnoreCase) => BarcodeSymbology.QrCode,
-            var k when k.Contains("DataMatrix", StringComparison.OrdinalIgnoreCase) => BarcodeSymbology.DataMatrix,
-            var k when k.Contains("Code128", StringComparison.OrdinalIgnoreCase) => BarcodeSymbology.Code128,
-            _ => BarcodeSymbology.Code128,
-        };
-        if (!kind.Contains("QRCode", StringComparison.OrdinalIgnoreCase) && !kind.Contains("DataMatrix", StringComparison.OrdinalIgnoreCase)
-            && !kind.Contains("Code128", StringComparison.OrdinalIgnoreCase))
-            state.Warn($"Barcode '{name}' of type {kind} was imported as Code 128; check that it still scans.");
+        var (symbology, exact) = BarcodeSymbologyOf(kind);
+        if (!exact)
+            state.Warn($"Barcode '{name}' of type {kind} was imported as {BarcodeEncoder.DisplayName(symbology)}; check that it still scans.");
+        if (kind.Contains("Code39Ext", StringComparison.OrdinalIgnoreCase))
+            state.Warn($"Barcode '{name}' is Code 39 Extended; it was imported as standard Code 39, which only holds capital letters, digits and - . space $ / + %.");
 
         return new BarcodeElement
         {
@@ -569,6 +698,25 @@ public sealed partial class StimulsoftImporter
             ShowText = !string.Equals(Text(c, "ShowLabelText"), "False", StringComparison.OrdinalIgnoreCase),
             ForeColor = ColorHex(Text(c, "ForeColor")) ?? "#000000",
             BackColor = ColorHex(Text(c, "BackColor")),
+            QuietZoneModules = BarcodeEncoder.DefaultQuietZoneModules(symbology),
+        };
+    }
+
+    /// <summary>Maps a Stimulsoft barcode type to an A-Report symbology. <c>Exact</c> is false when the type is only approximated (as Code 128).</summary>
+    internal static (BarcodeSymbology Symbology, bool Exact) BarcodeSymbologyOf(string kind)
+    {
+        bool Is(string text) => kind.Contains(text, StringComparison.OrdinalIgnoreCase);
+        return kind switch
+        {
+            _ when Is("QRCode") => (BarcodeSymbology.QrCode, true),
+            _ when Is("DataMatrix") => (BarcodeSymbology.DataMatrix, true),
+            _ when Is("Code128") => (BarcodeSymbology.Code128, true),
+            _ when Is("Code39") => (BarcodeSymbology.Code39, true),
+            _ when Is("EAN13") => (BarcodeSymbology.Ean13, true),
+            _ when Is("EAN8") => (BarcodeSymbology.Ean8, true),
+            _ when Is("UPCA") => (BarcodeSymbology.UpcA, true),
+            _ when Is("Interleaved2of5") || Is("ITF14") => (BarcodeSymbology.Itf, true),
+            _ => (BarcodeSymbology.Code128, false),
         };
     }
 
@@ -618,7 +766,7 @@ public sealed partial class StimulsoftImporter
             case "PageNumber": return "PageNumber";
             case "TotalPageCount" or "PageCount": return "PageCount";
             case "Line": return "Line";
-            case "DateString" or "Date" or "Today": return "Now:d";
+            case "Date" or "Today": return "Now:d";
             case "DateTimeString" or "Now" or "DateTime.Now": return "Now:g";
             case "TimeString" or "Time": return "Now:t";
             case "PageNofM": return "PageNumber}/{PageCount";

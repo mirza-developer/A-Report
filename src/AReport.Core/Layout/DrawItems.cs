@@ -1,3 +1,4 @@
+using AReport.Templates;
 using AReport.Barcodes;
 using AReport.Fonts;
 using AReport.Imaging;
@@ -36,8 +37,11 @@ public sealed class LaidOutPage(double widthMm, double heightMm)
     public List<DrawItem> Items { get; } = [];
 }
 
-public sealed class LaidOutDocument(string title, IReadOnlyList<LaidOutPage> pages, IReadOnlyList<string> warnings)
+public sealed class LaidOutDocument(string title, IReadOnlyList<LaidOutPage> pages, IReadOnlyList<string> warnings, IReadOnlyList<LayoutIssue>? issues = null)
 {
+    /// <summary>The warnings that belong to one element (the same text as in <see cref="Warnings"/>, with the element's id).</summary>
+    public IReadOnlyList<LayoutIssue> Issues { get; } = issues ?? [];
+
     public string Title { get; } = title;
     public IReadOnlyList<LaidOutPage> Pages { get; } = pages;
     public IReadOnlyList<string> Warnings { get; } = warnings;

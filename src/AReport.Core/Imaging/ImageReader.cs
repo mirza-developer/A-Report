@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 
 namespace AReport.Imaging;
 
-/// <summary>Reads just enough of PNG and JPEG files to embed them in a PDF (no pixel decoding for JPEG).</summary>
+/// <summary>Reads just enough of PNG and JPEG files to embed them in a PDF (no pixel decoding for JPEG). GIF (first frame) and BMP files are decoded and re-encoded as PNG.</summary>
 public static class ImageReader
 {
     private static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
@@ -22,8 +22,21 @@ public static class ImageReader
         if (data[0] == 0xFF && data[1] == 0xD8)
             return TryReadJpeg(data, out image, out error);
 
-        error = "Unsupported image format. Only PNG and JPEG are supported.";
+        // GIF (first frame) and BMP are decoded once and carried as PNG, so the PDF writer has a single path for them.
+        if (GifDecoder.IsGif(data))
+            return TryTranscode(GifDecoder.TryDecode(data, out var gw, out var gh, out var gRgb, out error), gw, gh, gRgb, out image, ref error);
+        if (BitmapDecoder.IsBmp(data))
+            return TryTranscode(BitmapDecoder.TryDecode(data, out var bw, out var bh, out var bRgb, out error), bw, bh, bRgb, out image, ref error);
+
+        error = "Unsupported image format. PNG, JPEG, GIF and BMP are supported.";
         return false;
+    }
+
+    private static bool TryTranscode(bool decoded, int width, int height, byte[] rgb, out ReportImage? image, ref string error)
+    {
+        image = null;
+        if (!decoded) return false;
+        return TryReadPng(PngEncoder.EncodeRgb(width, height, rgb), out image, out error);
     }
 
     private static bool TryReadPng(byte[] data, out ReportImage? image, out string error)

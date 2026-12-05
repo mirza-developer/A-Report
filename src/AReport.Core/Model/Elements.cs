@@ -141,6 +141,10 @@ public sealed class TableElement : ReportElement
 
     /// <summary>Optional fill of every second row.</summary>
     public string? ZebraColor { get; set; }
+
+    /// <summary>Order of the rows. Without it the rows keep the order they were supplied in.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<SortField>? SortBy { get; set; }
 }
 
 public sealed class TableColumn
@@ -238,4 +242,51 @@ public sealed class RepeaterElement : ReportElement
     /// <summary>Background of every second row for text cells without their own fill.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ZebraColor { get; set; }
+
+    /// <summary>Order of the rows inside each group (or of all rows when there are no groups). Without it the rows keep the order they were supplied in.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<SortField>? SortBy { get; set; }
+
+    /// <summary>
+    /// Group levels, outermost first. Rows are ordered by the group fields and every change of a group value prints that group's
+    /// header before, and its footer after, its rows.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<GroupDefinition>? Groups { get; set; }
+}
+
+/// <summary>One field a data band or table sorts by.</summary>
+public sealed class SortField
+{
+    /// <summary>A field of the row, for example <c>Amount</c> or <c>Customer.Name</c>. A leading data source name is allowed (<c>Items.Amount</c>).</summary>
+    public string Field { get; set; } = "";
+
+    public bool Descending { get; set; }
+}
+
+public enum GroupSort
+{
+    Ascending,
+    Descending,
+
+    /// <summary>The data already arrives grouped: a new group starts whenever the value changes, in the order supplied.</summary>
+    None,
+}
+
+/// <summary>A group level of a data band: rows with the same <see cref="Field"/> value are printed together between a header and a footer.</summary>
+public sealed class GroupDefinition
+{
+    public string Name { get; set; } = "Group";
+
+    /// <summary>The field that decides the group, for example <c>Category</c>. A leading data source name is allowed.</summary>
+    public string Field { get; set; } = "";
+
+    public GroupSort Sort { get; set; } = GroupSort.Ascending;
+
+    /// <summary>Printed before the first row of each group. Elements are relative to the data band's left edge. Row bindings read the group's first row.</summary>
+    public Band Header { get; set; } = new() { HeightMm = 7 };
+
+    /// <summary>Printed after the last row of each group. Totals such as <c>Sum(Items.Amount)</c> cover that group only.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Band? Footer { get; set; }
 }

@@ -1,3 +1,4 @@
+using AReport.Barcodes;
 using AReport.Imaging;
 using AReport.Model;
 using AReport.Serialization;
@@ -39,9 +40,21 @@ public static class ElementFactory
         "barcode-qr" => new BarcodeElement { Name = "QR code", X = x, Y = y, Symbology = BarcodeSymbology.QrCode, Width = 25, Height = 25 },
         "barcode-datamatrix" => new BarcodeElement { Name = "Data Matrix", X = x, Y = y, Symbology = BarcodeSymbology.DataMatrix, Width = 25, Height = 25 },
         "barcode-code128" => new BarcodeElement { Name = "Code 128", X = x, Y = y, Symbology = BarcodeSymbology.Code128, Width = 60, Height = 18 },
+        "barcode-code39" => Linear("Code 39", x, y, BarcodeSymbology.Code39, "ABC-123"),
+        "barcode-ean13" => Linear("EAN-13", x, y, BarcodeSymbology.Ean13, "590123412345"),
+        "barcode-ean8" => Linear("EAN-8", x, y, BarcodeSymbology.Ean8, "7351353", width: 45),
+        "barcode-upca" => Linear("UPC-A", x, y, BarcodeSymbology.UpcA, "03600029145"),
+        "barcode-itf" => Linear("ITF", x, y, BarcodeSymbology.Itf, "123456"),
         _ when kind.StartsWith("shape-", StringComparison.Ordinal) && Enum.TryParse<ShapeKind>(kind[6..], true, out var shape) =>
             new ShapeElement { Name = shape.ToString(), X = x, Y = y, Shape = shape, FillColor = null },
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown element kind."),
+    };
+
+    /// <summary>A one-dimensional barcode with sample content that encodes, so it draws at once and the quiet zone scanners need.</summary>
+    private static BarcodeElement Linear(string name, double x, double y, BarcodeSymbology symbology, string content, double width = 60) => new()
+    {
+        Name = name, X = x, Y = y, Symbology = symbology, Content = content, Width = width, Height = 18,
+        QuietZoneModules = BarcodeEncoder.DefaultQuietZoneModules(symbology),
     };
 
     private static RepeaterElement DataBand(double x, double y)

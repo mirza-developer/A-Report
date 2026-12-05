@@ -39,6 +39,17 @@ internal sealed class FakeShell : IDesignerShell, IDisposable
 
     public void ShowImportReport(ImportResult result) => ImportReports.Add(result);
 
+    /// <summary>What the person answers when asked to save the other pages of an imported report.</summary>
+    public bool SaveImportedPages { get; set; } = true;
+
+    public List<(IReadOnlyList<string> FileNames, IReadOnlyList<string> Existing, string Folder)> PageQuestions { get; } = [];
+
+    public bool ConfirmSaveImportedPages(IReadOnlyList<string> fileNames, IReadOnlyList<string> existing, string folder)
+    {
+        PageQuestions.Add((fileNames, existing, folder));
+        return SaveImportedPages;
+    }
+
     public Exception? OpenExternallyFails { get; set; }
 
     public void OpenExternally(string path)

@@ -4,8 +4,8 @@ Design reports in a Windows app, render them to PDF inside your .NET 9 / Blazor 
 
 | Piece | What it is |
 |---|---|
-| **`AReport.Core`** (NuGet) | Loads `.art` report files, binds your data, paginates tables and writes PDF. No third-party dependencies. |
-| **`AReport.Blazor`** (NuGet) | `AddAReport()` for DI, a `<ReportViewer>` component and a browser download helper for Blazor Server. |
+| [**`AReport.Core`** (NuGet)](https://www.nuget.org/packages/AReport.Core/) | Loads `.art` report files, binds your data, paginates tables and writes PDF. No third-party dependencies. |
+| [**`AReport.Blazor`** (NuGet)](https://www.nuget.org/packages/AReport.Blazor/) | `AddAReport()` for DI, a `<ReportViewer>` component and a browser download helper for Blazor Server. |
 | **`AReport.Designer.ViewModels`** | Platform-independent designer state, commands, editing and undo/redo. |
 | **`AReport.Designer`** | Windows (WPF) designer that creates and edits `.art` files. Follows [DESIGN.md](DESIGN.md). |
 
@@ -42,7 +42,7 @@ Put `invoice.art` (made in the designer) in `wwwroot/reports/`, then:
             .AddVariable("InvoiceNumber", "INV-42")
             .AddVariable("Customer", new { Name = "Ada", Address = "12 Analytical Engine Road" })
             .AddDataSource("Lines", lines)                       // any IEnumerable, DataTable, list of dictionaries…
-            .AddImageFile("logo", "wwwroot/img/logo.png");       // PNG or JPEG
+            .AddImageFile("logo", "wwwroot/img/logo.png");       // PNG, JPEG, GIF or BMP
         _report = await Reports.GenerateAsync("invoice", data, title: "Invoice 42");
 
         // or: await Browser.DownloadAsync(_report);
@@ -67,10 +67,10 @@ UTF-8 JSON, with geometry in millimetres. The current version is `"schemaVersion
 |---|---|
 | `text` | Template with `{placeholders}`, font family, size, bold/italic, colour, alignment, wrapping, direction and rotation |
 | `rectangle`, `line`, `shape` | Fill/stroke colour and width; shape includes geometric primitives and arrows |
-| `image` | `imageKey` (supplied at run time) or `embeddedImageBase64`; fit `Contain` or `Stretch`; PNG/JPEG |
-| `table` | Repeats a row per item of a data source, header repeats on every page, column weights, formats, zebra rows |
-| `repeater` | Data-band header, repeating row and optional footer; rows grow and flow across pages |
-| `barcode` | QR, Data Matrix or Code 128 with placeholder content |
+| `image` | `imageKey` (supplied at run time) or `embeddedImageBase64`; fit `Contain` or `Stretch`; PNG, JPEG, GIF (first frame) or BMP |
+| `table` | Repeats a row per item of a data source, header repeats on every page, column weights, formats, zebra rows, optional sorting |
+| `repeater` | Data-band header, repeating row and optional footer; rows grow and flow across pages; optional sorting and group levels (each with a header and footer, group totals) |
+| `barcode` | QR, Data Matrix, Code 128, Code 39, EAN-13, EAN-8, UPC-A or ITF (Interleaved 2 of 5) with placeholder content; EAN/UPC check digits are added or verified |
 
 Ordinary body elements can set `repeatOnEveryPage` for page-level headers, footers or watermarks. Flowing tables and repeaters paginate their rows instead; ordinary body content below a flow element can move to a later page with it.
 
@@ -81,14 +81,7 @@ Ordinary body elements can set `repeatOnEveryPage` for page-level headers, foote
 * Content below a growing table or repeater can move down with it; preview reports with representative data and check pagination.
 * Text that does not fit its box is clipped and reported as a warning.
 
-## Limitations
-
-* Embedded fonts must have TrueType `glyf` outlines. CFF/CFF2 OpenType faces (including some `.otf` and `.ttc` fonts) are not embedded; unsupported faces are skipped during font discovery and fallback is used where available. `.ttc` collections are supported only when the selected face has TrueType outlines.
-* Underline and strikeout are not supported. Combining marks and diacritics are not positioned with OpenType GPOS; complex-script output can therefore differ from a shaping engine with full mark positioning. Validate target scripts and installed fonts on the deployment OS. Missing glyphs use fallback fonts or produce a warning.
-* Stimulsoft import is a conversion, not a visual-equivalence guarantee. Only the first page is imported. Group bands, charts, master-detail relations, sorting and conditional formatting are unsupported and reported. Images are limited to supported PNG/JPEG data. Unknown barcode types are approximated as Code 128 and warned about; verify that the result encodes the intended data.
-* Import messages report known unsupported conversions, not all possible differences between Stimulsoft and A-Report. Review and preview every imported report before production use.
-* Images supported by the renderer: PNG (8-bit, non-interlaced) and JPEG (grayscale/RGB). GIF/BMP/CMYK/16-bit images are rejected with a warning.
-* Canvas output is a design preview. Font substitution and some rendering details may differ from the final PDF; compare the exported PDF when layout fidelity matters.
+See [current limitations and verification status](STATUS.md#known-limitations-and-validation-still-needed) before deploying reports.
 
 ## Building and testing
 

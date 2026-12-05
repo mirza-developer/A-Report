@@ -11,7 +11,9 @@ public sealed class FontSystem
     private readonly FontLibrary? _library;
     private readonly FontOptions _options;
     private readonly ConcurrentDictionary<string, StandardFace> _standard = new();
-    private readonly ConcurrentDictionary<(string, bool, bool, int), IFace?> _cache = new();
+    // The face chosen for a character and, when it is a stand-in for a font that was not found, what to tell the person.
+    // The note is kept with the face so every layout that uses the font warns, not just the first one.
+    private readonly ConcurrentDictionary<(string, bool, bool, int), (IFace? Face, string? Note)> _cache = new();
 
     public FontSystem(FontLibrary? library = null, FontOptions? options = null)
     {
@@ -35,10 +37,16 @@ public sealed class FontSystem
         if (script == Script.Common && current is not null && current.Covers(codePoint)) return current;
 
         var key = (spec.Family.ToLowerInvariant(), spec.Bold, spec.Italic, codePoint);
-        if (_cache.TryGetValue(key, out var cached) && cached is not null) return cached;
+        if (_cache.TryGetValue(key, out var cached) && cached.Face is not null)
+        {
+            if (cached.Note is not null) warn?.Invoke(cached.Note);
+            return cached.Face;
+        }
 
-        var face = Resolve(spec, codePoint, script, warn);
-        if (face is not null) _cache[key] = face;
+        string? note = null;
+        var face = Resolve(spec, codePoint, script, n => note ??= n);
+        if (note is not null) warn?.Invoke(note);
+        if (face is not null) _cache[key] = (face, note);
         return face;
     }
 
@@ -65,7 +73,13 @@ public sealed class FontSystem
                 foreach (var name in names)
                 {
                     var candidate = _library.Find(name, spec.Bold, spec.Italic);
-                    if (candidate is not null && candidate.Covers(codePoint)) return candidate;
+                    if (candidate is not null && candidate.Covers(codePoint))
+                    {
+                        // A family that is not installed is silently replaced by the script's fallback font: say so.
+                        if (requested is null && !standardAlias && script is Script.Latin or Script.Common)
+                            warn?.Invoke($"Font '{spec.Family}' was not found; '{name}' is used instead.");
+                        return candidate;
+                    }
                 }
             }
 

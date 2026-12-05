@@ -16,7 +16,21 @@ namespace AReport.Designer.Views;
 /// </summary>
 public sealed class DesignSurface : FrameworkElement
 {
+    private IReadOnlySet<string> _flagged = new HashSet<string>();
+
+    /// <summary>Ids of the elements to mark with a warning flag (the ones the Checks list reports).</summary>
+    public IReadOnlySet<string> Flagged
+    {
+        get => _flagged;
+        set
+        {
+            _flagged = value ?? new HashSet<string>();
+            InvalidateVisual();
+        }
+    }
+
     private const double DipPerMm = 96.0 / 25.4;
+    private const double BarcodeTextHeightMm = 3.6;   // the same height the PDF layout reserves under linear barcodes
     private const double HitTolerancePx = 4;
     private const double MinSizeMm = 1;
 
@@ -95,6 +109,12 @@ public sealed class DesignSurface : FrameworkElement
         DrawBands(dc);
         foreach (var placed in SectionLayout.Enumerate(_vm.Design))
             DrawElement(dc, placed);
+
+        // Elements where the PDF will differ from this view (clipped text, missing image ...), from the Checks list.
+        if (_flagged.Count > 0)
+            foreach (var placed in SectionLayout.Enumerate(_vm.Design))
+                if (_flagged.Contains(placed.Element.Id))
+                    DrawFlag(dc, ViewRect(placed));
 
         if (_vm.SelectedElement is { } selected)
             DrawSelection(dc, selected);
@@ -340,12 +360,7 @@ public sealed class DesignSurface : FrameworkElement
         BarcodeMatrix matrix;
         try
         {
-            matrix = barcode.Symbology switch
-            {
-                BarcodeSymbology.QrCode => QrEncoder.Encode(barcode.Content, Enum.TryParse<QrEccLevel>(barcode.ErrorCorrection, true, out var level) ? level : QrEccLevel.Medium),
-                BarcodeSymbology.DataMatrix => DataMatrixEncoder.Encode(barcode.Content),
-                _ => Code128Encoder.Encode(barcode.Content),
-            };
+            matrix = BarcodeEncoder.Encode(barcode.Symbology, barcode.Content, barcode.ErrorCorrection);
         }
         catch (ArgumentException)
         {
@@ -355,10 +370,13 @@ public sealed class DesignSurface : FrameworkElement
 
         dc.DrawRectangle(Optional(barcode.BackColor) ?? Res("Brush.Page"), null, rect);
         double moduleWidth, moduleHeight, left, top;
-        if (matrix.Rows == 1)
+        double textHeight = 0;
+        if (BarcodeEncoder.IsLinear(barcode.Symbology))
         {
+            // Bars with the encoded text under them, laid out like the PDF (3.6 mm for the text).
+            textHeight = barcode.ShowText ? Math.Min(rect.Height / 2, BarcodeTextHeightMm * Scale) : 0;
             moduleWidth = rect.Width / (matrix.Columns + 2 * barcode.QuietZoneModules);
-            moduleHeight = rect.Height;
+            moduleHeight = Math.Max(1, rect.Height - textHeight);
             left = rect.X + barcode.QuietZoneModules * moduleWidth;
             top = rect.Y;
         }
@@ -373,14 +391,34 @@ public sealed class DesignSurface : FrameworkElement
         var brush = Color(barcode.ForeColor);
         foreach (var (row, start, length) in matrix.DarkRuns())
             dc.DrawRectangle(brush, null, new Rect(left + start * moduleWidth, top + row * moduleHeight, length * moduleWidth, moduleHeight));
+
+        if (textHeight > 0)
+            DrawText(dc, BarcodeEncoder.HumanReadable(barcode.Symbology, barcode.Content), "Helvetica", 8, false, false, brush,
+                new Rect(rect.X, rect.Y + moduleHeight, rect.Width, textHeight), HAlign.Center, VAlign.Middle, false);
     }
 
     private void DrawBarcodePlaceholder(DrawingContext dc, BarcodeElement barcode, Rect rect)
     {
         var pen = new Pen(Res("Brush.PageBorder"), 1) { DashStyle = DashStyles.Dash };
         dc.DrawRectangle(Res("Brush.PageMuted"), pen, rect);
-        DrawText(dc, $"{barcode.Symbology} barcode · set content", "Helvetica", CaptionSizePt, false, false,
+        DrawText(dc, $"{BarcodeEncoder.DisplayName(barcode.Symbology)} · set content", "Helvetica", CaptionSizePt, false, false,
             Res("Brush.PageTextSecondary"), rect, HAlign.Center, VAlign.Middle, true);
+    }
+
+    /// <summary>A dashed outline and a "!" badge: the badge is there so the flag never depends on colour alone.</summary>
+    private void DrawFlag(DrawingContext dc, Rect rect)
+    {
+        var brush = Res("Brush.PageFlag");
+        dc.DrawRectangle(null, new Pen(brush, 1.5) { DashStyle = DashStyles.Dash }, rect);
+
+        const double radius = 7;
+        var center = new Point(rect.Right - radius, rect.Top + radius);
+        dc.DrawEllipse(brush, null, center, radius, radius);
+        // The "!" is centred by hand: DrawText pads by 1 mm, which would push it off a badge this small.
+        var mark = new FormattedText("!", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new Typeface(new FontFamily(FamilyName("Helvetica")), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal),
+            11, Res("Brush.Page"), VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        dc.DrawText(mark, new Point(center.X - mark.Width / 2, center.Y - mark.Height / 2));
     }
 
     private void DrawSelection(DrawingContext dc, ReportElement element)
