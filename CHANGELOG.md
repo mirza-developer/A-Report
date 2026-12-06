@@ -2,6 +2,20 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.0]
+
+### Added
+- FastReport import: the designer reads FastReport `.frx` reports (also gzip-compressed ones) from the Import menu and the Data tab, like the Stimulsoft import. Every report page becomes a design (page 1 opens, the others are offered as separate `.art` files), and bands, data sources and totals, data-band sorting, groups by a plain field, text with expressions and formats, pictures, lines, shapes and barcodes are converted. Anything that is not converted (conditional formatting, tables, charts, groups by an expression, master-detail, scripts and more) is listed in the import report.
+- `FastReportImporter` in `AReport.Core` (`Import`, `ImportAllPages`, `ImportFile`, `ImportAllPagesFile`), returning the same `ImportResult` as the Stimulsoft importer.
+
+### Changed
+- The Import menu entry for FastReport is enabled; it was shown as "coming soon".
+- Both importers share one table of all .NET colour names. Stimulsoft reports that use names such as `Firebrick` or `WhiteSmoke` now keep those colors instead of becoming transparent.
+- The designer's prompt about saving the other pages of an imported report no longer names Stimulsoft.
+
+### Tests
+- Importer tests for the FastReport format (synthetic reports modeled on the real files), view-model tests for the FastReport import workflow, and tests for the shared color names.
+
 ## [1.3.0]
 
 ### Fixed

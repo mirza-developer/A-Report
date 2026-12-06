@@ -52,7 +52,7 @@ public sealed class WpfShell(Window owner) : IDesignerShell
     public bool ConfirmSaveImportedPages(IReadOnlyList<string> fileNames, IReadOnlyList<string> existing, string folder)
     {
         var text = new System.Text.StringBuilder()
-            .Append("This Stimulsoft report has more than one page, and an A-Report design holds one page. The first page is open now.\n\n")
+            .Append("This report has more than one page, and an A-Report design holds one page. The first page is open now.\n\n")
             .Append("Save the other pages as separate designs in:\n").Append(folder).Append("\n\n")
             .Append(string.Join("\n", fileNames.Select(name => "• " + name + (existing.Contains(name) ? " (already exists, will be skipped)" : ""))))
             .Append("\n\nSave them now?");

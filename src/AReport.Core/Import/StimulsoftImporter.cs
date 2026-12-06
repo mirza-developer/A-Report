@@ -841,13 +841,6 @@ public sealed partial class StimulsoftImporter
     private static string Decode(string value) =>
         EscapePattern().Replace(value, m => ((char)int.Parse(m.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture)).ToString());
 
-    private static readonly Dictionary<string, string> NamedColors = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["Black"] = "#000000", ["White"] = "#FFFFFF", ["Red"] = "#FF0000", ["Green"] = "#008000", ["Blue"] = "#0000FF",
-        ["Yellow"] = "#FFFF00", ["Gray"] = "#808080", ["Grey"] = "#808080", ["LightGray"] = "#D3D3D3", ["DarkGray"] = "#A9A9A9",
-        ["Orange"] = "#FFA500", ["Silver"] = "#C0C0C0", ["Navy"] = "#000080", ["Maroon"] = "#800000", ["Purple"] = "#800080",
-    };
-
     /// <summary>Converts a Stimulsoft colour/brush ("Black", "[r:g:b]", "[a:r:g:b]", "r,g,b") to #RRGGBB; null for transparent/none.</summary>
     internal static string? ColorHex(string? value)
     {
@@ -855,7 +848,7 @@ public sealed partial class StimulsoftImporter
         value = value.Trim();
         if (value is "Transparent" or "EmptyBrush" or "Empty" or "None") return null;
         if (value.StartsWith("solid:", StringComparison.OrdinalIgnoreCase)) value = value[6..];
-        if (NamedColors.TryGetValue(value, out var named)) return named;
+        if (ColorNames.TryGet(value, out var named)) return named;
         if (value.StartsWith('#') && value.Length is 7 or 9) return "#" + value[^6..].ToUpperInvariant();
 
         var parts = value.Trim('[', ']').Split([':', ','], StringSplitOptions.TrimEntries);

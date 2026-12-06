@@ -38,7 +38,7 @@ This guide maps the current implementation for contributors and agents. Source a
 | `Layout/LayoutEngine.cs`, `TableCompiler.cs`, `TextLayouter.cs`, `DrawItems.cs` | Pagination, table compilation, text layout and render-neutral output |
 | `Pdf/PdfRenderer.cs`, `PdfFontResources.cs`, `PdfImageWriter.cs`, `PdfPrimitives.cs` | PDF output and embedded resources |
 | `Fonts/FontSystem.cs`, `FontLibrary.cs`, `TextShaper.cs`, `TrueTypeFont.cs`, `TrueTypeSubsetter.cs` | Font discovery, fallback, shaping and TrueType subsets |
-| `Imaging/`, `Barcodes/`, `Import/StimulsoftImporter.cs` | Image decoding (PNG, JPEG, GIF and BMP via PNG), barcode encoding (`BarcodeEncoder` is the single entry point) and `.mrt` conversion (one result per page) |
+| `Imaging/`, `Barcodes/`, `Import/StimulsoftImporter.cs`, `Import/FastReportImporter.cs` | Image decoding (PNG, JPEG, GIF and BMP via PNG), barcode encoding (`BarcodeEncoder` is the single entry point) and `.mrt` / `.frx` conversion (one result per page; `ColorNames` is the shared table of .NET colour names) |
 | `Services/DesignChecker.cs` | Runs the layout without a PDF and returns per-element issues; used by the designer's Checks tab |
 | `ReportOptions.cs`, `Fonts/FontOptions.cs`, `Exceptions.cs` | Configuration and public error types |
 
@@ -54,7 +54,7 @@ This guide maps the current implementation for contributors and agents. Source a
 
 ## Operational boundaries
 
-- The importer converts a subset of Stimulsoft `.mrt` and reports known losses; absence of messages is not a visual comparison. See [STATUS.md](STATUS.md).
+- The importers convert a subset of Stimulsoft `.mrt` and FastReport `.frx` reports and report known losses; absence of messages is not a visual comparison. See [STATUS.md](STATUS.md).
 - Font fallback depends on available deployment fonts and configuration. TrueType `glyf` outlines are supported; CFF/CFF2 and mark positioning are not. WPF preview and final PDF can differ.
 - `samples/reports/invoice.art` is a representative v2 report. Tests and their support/fixture files supply additional examples. No 26-report external corpus is included in this repository.
 - `.github/workflows/ci.yml` defines Windows solution and Ubuntu portable checks; `.github/workflows/release.yml` builds, tests, publishes NuGet packages and creates release artifacts on pushes to `master`. See [TESTING.md](TESTING.md) before running workflows.

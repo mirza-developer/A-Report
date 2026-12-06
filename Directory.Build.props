@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <LangVersion>13.0</LangVersion>
+    <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Deterministic>true</Deterministic>
@@ -8,7 +8,7 @@
     <AnalysisLevel>latest</AnalysisLevel>
     <TreatWarningsAsErrors Condition="'$(CI)' == 'true'">true</TreatWarningsAsErrors>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <Authors>Alireza Tavakoli</Authors>
     <Description>Native Report for Blazor.</Description>
     <PackageProjectUrl>https://github.com/mirza-developer/A-Report</PackageProjectUrl>
