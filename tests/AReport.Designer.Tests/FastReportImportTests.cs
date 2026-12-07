@@ -79,6 +79,34 @@ public class FastReportImportTests : IDisposable
     }
 
     [Fact]
+    public void A_report_whose_data_source_is_set_in_code_imports_as_a_repeating_band_without_warnings()
+    {
+        const string script = "using System;\nnamespace FastReport { public class ReportScript { private void Data1_AfterData(object sender, EventArgs e) { } } }";
+        string xml = $"""
+            <Report><ScriptText>{System.Security.SecurityElement.Escape(script)}</ScriptText>
+              <Dictionary><Parameter Name="RepDate" DataType="System.String"/></Dictionary>
+              <ReportPage Name="Page1" Landscape="true" PaperWidth="297" PaperHeight="210">
+                <ReportTitleBand Name="T" Width="1047.06" Height="37.8"><TextObject Name="d" Width="200" Height="18.9" Text="[RepDate]"/></ReportTitleBand>
+                <DataBand Name="Data1" Top="60" Width="1047.06" Height="29.35" AfterDataEvent="Data1_AfterData">
+                  <TextObject Name="a" Width="100" Height="28.35" Text="[Table.Line]"/><TextObject Name="b" Left="100" Width="100" Height="28.35" Text="[Table.Size]"/>
+                </DataBand>
+              </ReportPage>
+            </Report>
+            """;
+
+        _vm.ImportFastReportFile(Write(xml, "Register.frx"));
+
+        var repeater = Assert.IsType<RepeaterElement>(Assert.Single(_vm.Design.Elements));
+        Assert.Equal("Table", repeater.DataSource);
+        Assert.Equal(["Line", "Size"], Assert.Single(_vm.Design.Dictionary.DataSources).Fields.Select(f => f.Name));
+        Assert.DoesNotContain(Assert.Single(_shell.ImportReports).Messages, m => m.Severity == ImportSeverity.Warning);
+        Assert.Equal("Imported Register.frx", _vm.Status);                 // information is not a warning
+
+        // the placeholder list of the Data tab offers the fields, so they can be inserted in new text boxes
+        Assert.Contains(_vm.DictionaryItems, i => i.Placeholder == "{Table.Line}");
+    }
+
+    [Fact]
     public void A_report_with_several_pages_opens_page_one_and_saves_the_others_after_a_yes()
     {
         _vm.ImportFastReportFile(Write(ThreePages, "Monthly.frx"));

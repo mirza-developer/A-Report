@@ -131,10 +131,54 @@ public sealed partial class FastReportImporter
             state.Info("Dialog forms are not imported; the report parameters they filled must be supplied as variables.");
         if (!string.IsNullOrWhiteSpace(Attr(root, "BaseReport")))
             state.Warn($"The report inherits from '{Attr(root, "BaseReport")}'; the content of the base report is not imported.");
-        if (!string.IsNullOrWhiteSpace(root.Element("ScriptText")?.Value))
-            state.Warn("The report script (C# or VB code) is not imported; expressions that depend on it cannot be converted.");
+        if (ScriptLogic(root.Element("ScriptText")?.Value) is { } methods)
+        {
+            string where = methods.Count > 0 ? $" ({string.Join(", ", methods.Take(5))}{(methods.Count > 5 ? ", ..." : "")})" : "";
+            state.Warn($"The report script contains code{where} that is not imported; expressions and events that depend on it cannot be converted.");
+        }
         if (root.Descendants().Any(e => e.Name.LocalName.EndsWith("Connection", StringComparison.Ordinal)))
             state.Info("Data connections and queries are not imported; supply the data sources at run time.");
+    }
+
+    /// <summary>
+    /// FastReport writes a script skeleton (usings, a class and empty event handlers) into every report. This returns null for such a
+    /// skeleton, and otherwise the names of the methods that have a body (empty when the code is something else, such as a field).
+    /// </summary>
+    internal static IReadOnlyList<string>? ScriptLogic(string? script)
+    {
+        if (string.IsNullOrWhiteSpace(script)) return null;
+
+        var code = ScriptComments().Replace(script, " ");
+        code = ScriptUsings().Replace(code, " ");
+        code = ScriptContainers().Replace(code, " ");   // "namespace X {" and "class Y {": only their closing braces remain
+
+        var methods = new List<string>();
+        var leftover = new StringBuilder();
+        int index = 0;
+        while (index < code.Length)
+        {
+            var signature = ScriptMethod().Match(code, index);
+            if (!signature.Success)
+            {
+                leftover.Append(code, index, code.Length - index);
+                break;
+            }
+
+            leftover.Append(code, index, signature.Index - index);
+            int open = signature.Index + signature.Length - 1, depth = 0, end = open;
+            for (; end < code.Length; end++)
+            {
+                if (code[end] == '{') depth++;
+                else if (code[end] == '}' && --depth == 0) break;
+            }
+            string body = end < code.Length ? code[(open + 1)..end] : code[(open + 1)..];
+            if (body.Trim().Length > 0) methods.Add(signature.Groups["name"].Value);
+            index = Math.Min(code.Length, end + 1);
+        }
+
+        string rest = leftover.ToString().Replace("{", "").Replace("}", "").Replace(";", "");
+        bool otherCode = rest.Any(c => !char.IsWhiteSpace(c));
+        return methods.Count == 0 && !otherCode ? null : methods;
     }
 
     // ---------- dictionary ----------
@@ -441,11 +485,13 @@ public sealed partial class FastReportImporter
         var rect = RectOf(data);
         string name = Attr(data, "Name") ?? "Data band";
         string source = SourceOf(data, state);
+        if (source.Length == 0) source = InferSource(data, columnHeaders, design, state);
         if (source.Length == 0)
         {
             PlaceBandOnce(data, columnHeaders, design, state);
             return null;
         }
+        state.BandSources[name] = source;
 
         var repeater = new RepeaterElement
         {
@@ -507,6 +553,69 @@ public sealed partial class FastReportImporter
 
         design.Elements.Add(repeater);
         return repeater;
+    }
+
+    /// <summary>
+    /// FastReport applications often assign a band's data source in code, so the file has none. When every field the band shows comes
+    /// from one source ("[Table.Size]", "[Table.Code]"), the band repeats over that source. It is added to the dictionary and reported.
+    /// </summary>
+    private string InferSource(XElement data, List<XElement> columnHeaders, ReportDesign design, State state)
+    {
+        var references = new Dictionary<string, (int Count, List<string> Fields)>(StringComparer.OrdinalIgnoreCase);
+        foreach (var band in columnHeaders.Concat([data]).Concat(data.Elements("DataHeaderBand")).Concat(data.Elements("DataFooterBand")).Concat(data.Elements("ChildBand")))
+        {
+            foreach (var obj in band.Elements().Where(e => e.Name.LocalName.EndsWith("Object", StringComparison.Ordinal)))
+            {
+                var texts = new List<string>();
+                if (!IsFalse(Attr(obj, "AllowExpressions"))) texts.Add(Attr(obj, "Text") ?? "");
+                if (Attr(obj, "DataColumn") is { Length: > 0 } column) texts.Add("[" + column + "]");
+
+                foreach (var expression in texts.SelectMany(BracketExpressions))
+                {
+                    if (!PathPattern().IsMatch(expression) || expression.IndexOf('.') is var dot && dot <= 0) continue;
+                    string head = expression[..dot].Trim();
+                    if (state.Totals.ContainsKey(head) || design.Dictionary.Variables.Any(v => v.Name.Equals(head, StringComparison.OrdinalIgnoreCase))) continue;
+                    var entry = references.TryGetValue(head, out var known) ? known : (0, []);
+                    entry.Fields.Add(expression[(dot + 1)..].Trim());
+                    references[head] = (entry.Count + 1, entry.Fields);
+                }
+            }
+        }
+
+        if (references.Count == 0) return "";
+        var source = references.OrderByDescending(r => r.Value.Count).First();
+        string canonical = state.Sources.TryGetValue(source.Key, out var existing) ? existing : source.Key;
+
+        if (!state.Sources.ContainsKey(source.Key))
+        {
+            var definition = new DataSourceDefinition { Name = canonical };
+            foreach (var field in source.Value.Fields.Distinct(StringComparer.OrdinalIgnoreCase))
+                definition.Fields.Add(new DataFieldDefinition { Name = field, Type = VariableType.Text });
+            design.Dictionary.DataSources.Add(definition);
+            state.Sources[canonical] = canonical;
+            state.Fields[canonical] = definition.Fields.Select(f => f.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        state.Info($"Data band '{Attr(data, "Name")}' has no data source in the file (FastReport reports often set it in code). It repeats over '{canonical}', the source its fields refer to: supply a data source with that name.");
+        return canonical;
+    }
+
+    /// <summary>The expressions between the outermost brackets of a text.</summary>
+    private static IEnumerable<string> BracketExpressions(string text)
+    {
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (text[i] != '[') continue;
+            int depth = 0, j = i;
+            for (; j < text.Length; j++)
+            {
+                if (text[j] == '[') depth++;
+                else if (text[j] == ']' && --depth == 0) break;
+            }
+            if (j >= text.Length) yield break;
+            yield return text[(i + 1)..j].Trim();
+            i = j;
+        }
     }
 
     /// <summary>
@@ -1165,6 +1274,18 @@ public sealed partial class FastReportImporter
     // a data column or variable: letters (any script), digits, underscores, spaces and dots; no operators or calls
     [GeneratedRegex(@"^[\p{L}\p{N}_][\p{L}\p{N}_ \.]*$")]
     private static partial Regex PathPattern();
+
+    [GeneratedRegex(@"/\*.*?\*/|//[^\r\n]*", RegexOptions.Singleline)]
+    private static partial Regex ScriptComments();
+
+    [GeneratedRegex(@"^\s*using\s+[^;]+;", RegexOptions.Multiline)]
+    private static partial Regex ScriptUsings();
+
+    [GeneratedRegex(@"\b(?:namespace|class|struct)\s+[\w\.]+(?:\s*:\s*[\w\.,<>\s]+?)?\s*\{")]
+    private static partial Regex ScriptContainers();
+
+    [GeneratedRegex(@"(?:(?:public|private|protected|internal|static|override|virtual|async)\s+)*[\w<>\[\],\.]+\s+(?<name>\w+)\s*\([^)]*\)\s*\{")]
+    private static partial Regex ScriptMethod();
 
     [GeneratedRegex(@"^\s*([0-9]*\.?[0-9]+)\s*(pt|px)?\s*$", RegexOptions.IgnoreCase)]
     private static partial Regex FontSizePattern();

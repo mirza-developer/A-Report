@@ -580,3 +580,191 @@ public class ColorNamesTests
         Assert.Equal("#F5F5F5", StimulsoftImporter.ColorHex("WhiteSmoke"));
     }
 }
+
+public class FastReportRuntimeDataImportTests
+{
+    private readonly FastReportImporter _importer = new();
+
+    private const string W = "1047.06";
+
+    // The script FastReport writes into every report: usings, a class and empty event handlers.
+    private const string BoilerplateScript = "using System;\r\nusing System.Collections;\r\nusing System.Windows.Forms;\r\nusing FastReport;\r\nusing FastReport.Data;\r\n\r\nnamespace FastReport\r\n{\r\n  public class ReportScript\r\n  {\r\n\r\n    private void Data1_AfterData(object sender, EventArgs e)\r\n    {\r\n     \r\n     }\r\n\r\n    private void Data1_AfterPrint(object sender, EventArgs e)\r\n    {\r\n\r\n    }\r\n\r\n    private void ReportSummary1_BeforePrint(object sender, EventArgs e)\r\n    {\r\n     }\r\n  }\r\n}\r\n";
+
+    // ---------- the script ----------
+
+    [Fact]
+    public void The_empty_script_skeleton_that_fastreport_writes_is_not_reported()
+    {
+        Assert.Null(FastReportImporter.ScriptLogic(BoilerplateScript));
+        Assert.Null(FastReportImporter.ScriptLogic(null));
+        Assert.Null(FastReportImporter.ScriptLogic("   \r\n "));
+        Assert.Null(FastReportImporter.ScriptLogic("namespace FastReport { public class ReportScript { private void A(object s, EventArgs e) { /* nothing here */ // really\n } } }"));
+    }
+
+    [Fact]
+    public void A_script_with_code_is_reported_with_the_names_of_the_methods_that_have_a_body()
+    {
+        const string script = """
+            using System;
+            namespace FastReport
+            {
+              public class ReportScript
+              {
+                private void Empty_AfterPrint(object sender, EventArgs e) { }
+
+                private void Data1_BeforePrint(object sender, EventArgs e)
+                {
+                  if (Report.GetColumnValue("Table.Size") == null) { Text5.Text = "n/a"; }
+                }
+
+                public string Describe(int n) { return n > 0 ? "yes" : "no"; }
+              }
+            }
+            """;
+
+        Assert.Equal(["Data1_BeforePrint", "Describe"], FastReportImporter.ScriptLogic(script));
+    }
+
+    [Fact]
+    public void Script_code_that_is_not_a_method_still_counts_as_code()
+    {
+        var other = FastReportImporter.ScriptLogic("namespace FastReport { public class ReportScript { int counter = 5; } }");
+        Assert.NotNull(other);
+        Assert.Empty(other);
+    }
+
+    [Fact]
+    public void The_import_report_warns_about_real_script_code_only()
+    {
+        string Frx(string script) => $"""<Report><ScriptText>{System.Security.SecurityElement.Escape(script)}</ScriptText><ReportPage Name="Page1"/></Report>""";
+
+        Assert.DoesNotContain(_importer.Import(Frx(BoilerplateScript)).Messages, m => m.Text.Contains("script"));
+
+        var warned = _importer.Import(Frx("namespace FastReport { public class ReportScript { void Data1_BeforePrint(object s, EventArgs e) { Total = 1; } } }"));
+        var message = Assert.Single(warned.Messages, m => m.Text.Contains("script"));
+        Assert.Equal(ImportSeverity.Warning, message.Severity);
+        Assert.Contains("Data1_BeforePrint", message.Text);
+    }
+
+    // ---------- a data band whose source is set in code ----------
+
+    private static string Cell(string text, string left = "0") => $"""<TextObject Name="C{left}" Left="{left}" Width="100" Height="28.35" Text="{text}"/>""";
+
+    private static string Report(string dataBand, string dictionary = "", string extraBands = "") => $"""
+        <?xml version="1.0" encoding="utf-8"?>
+        <Report ScriptLanguage="CSharp">
+          <ScriptText>{System.Security.SecurityElement.Escape(BoilerplateScript)}</ScriptText>
+          <Dictionary>{dictionary}</Dictionary>
+          <ReportPage Name="Page1" Landscape="true" PaperWidth="297" PaperHeight="210">
+            <ReportTitleBand Name="ReportTitle1" Width="{W}" Height="47.25"><TextObject Name="Title" Width="400" Height="18.9" Text="[RepDate] - [RepTime]"/></ReportTitleBand>
+            <PageHeaderBand Name="PageHeader1" Top="50.95" Width="{W}" Height="30"><TextObject Name="H1" Width="100" Height="18.9" Text="Line" Border.Lines="All"/><TextObject Name="H2" Left="100" Width="100" Height="18.9" Text="Size" Border.Lines="All"/></PageHeaderBand>
+            {dataBand}
+            {extraBands}
+          </ReportPage>
+        </Report>
+        """;
+
+    private const string Parameters = """<Parameter Name="RepDate" DataType="System.String"/><Parameter Name="RepTime" DataType="System.String"/>""";
+
+    private static string DataBandWithoutSource(string cells = null!) =>
+        $"""<DataBand Name="Data1" Top="121.81" Width="{W}" Height="29.35" AfterPrintEvent="Data1_AfterPrint" AfterDataEvent="Data1_AfterData">{cells ?? Cell("[Row#]") + Cell("[Table.Line]", "100") + Cell("[Table.Size]", "200")}</DataBand>""";
+
+    [Fact]
+    public void A_data_band_without_a_source_repeats_over_the_source_its_fields_refer_to()
+    {
+        var result = _importer.Import(Report(DataBandWithoutSource(), Parameters));
+
+        var repeater = Assert.IsType<RepeaterElement>(Assert.Single(result.Design.Elements));
+        Assert.Equal(("Data1", "Table"), (repeater.Name, repeater.DataSource));
+        Assert.Equal(["{Line}", "{Table.Line}", "{Table.Size}"], repeater.Row.Elements.Cast<TextElement>().Select(t => t.Text));
+
+        var source = Assert.Single(result.Design.Dictionary.DataSources);
+        Assert.Equal("Table", source.Name);
+        Assert.Equal(["Line", "Size"], source.Fields.Select(f => f.Name));
+        Assert.Equal(["RepDate", "RepTime"], result.Design.Dictionary.Variables.Select(v => v.Name));
+
+        var info = Assert.Single(result.Messages);
+        Assert.Equal(ImportSeverity.Info, info.Severity);
+        Assert.Contains("'Data1'", info.Text);
+        Assert.Contains("'Table'", info.Text);
+        Assert.Contains("often set it in code", info.Text);
+        Assert.Contains("supply a data source with that name", info.Text);
+    }
+
+    [Fact]
+    public void An_imported_report_like_this_prints_a_row_for_every_item_of_the_source_it_is_given()
+    {
+        var design = _importer.Import(Report(DataBandWithoutSource(), Parameters)).Design;
+        var data = new ReportData().AddVariable("RepDate", "1405/01/01").AddVariable("RepTime", "10:30").AddDataSource("Table", new object?[]
+        {
+            new { Line = "L1", Size = "30x30" }, new { Line = "L2", Size = "60x60" }, new { Line = "L3", Size = "20x20" },
+        });
+
+        var document = TestKit.Layout().Layout(design, data);
+        var lines = document.Pages.SelectMany(p => p.Items).OfType<TextItem>().OrderBy(t => t.YMm).ThenBy(t => t.XMm).SelectMany(t => t.Lines.Select(l => l.Text)).ToList();
+
+        // the page header comes first, then the report title (FastReport's default order), then one row per item
+        Assert.Equal(["Line", "Size", "1405/01/01 - 10:30", "1", "L1", "30x30", "2", "L2", "60x60", "3", "L3", "20x20"], lines);
+        Assert.Empty(document.Warnings);
+    }
+
+    [Fact]
+    public void The_source_is_taken_from_the_dictionary_when_the_report_defines_it()
+    {
+        const string dictionary = """<TableDataSource Name="Table1" Alias="Table"><Column Name="Line" DataType="System.String"/><Column Name="Size" DataType="System.String"/></TableDataSource>""";
+        var result = _importer.Import(Report(DataBandWithoutSource(), dictionary + Parameters));
+
+        Assert.Equal("Table", Assert.IsType<RepeaterElement>(Assert.Single(result.Design.Elements)).DataSource);
+        Assert.Single(result.Design.Dictionary.DataSources);                     // not added twice
+    }
+
+    [Fact]
+    public void The_most_used_source_wins_and_parameters_and_totals_are_not_sources()
+    {
+        const string dictionary = """<Total Name="Sum1" Expression="[Table.Amount]"/><Parameter Name="Filter.Name" DataType="System.String"/>""";
+        string cells = Cell("[Table.A]") + Cell("[Table.B]", "100") + Cell("[Other.C]", "200") + Cell("[Sum1] [Filter.Name]", "300");
+
+        var result = _importer.Import(Report(DataBandWithoutSource(cells), dictionary));
+
+        var repeater = Assert.IsType<RepeaterElement>(Assert.Single(result.Design.Elements));
+        Assert.Equal("Table", repeater.DataSource);
+        Assert.Equal(["A", "B"], Assert.Single(result.Design.Dictionary.DataSources).Fields.Select(f => f.Name));
+    }
+
+    [Fact]
+    public void A_data_band_that_shows_no_fields_still_prints_once()
+    {
+        var result = _importer.Import(Report(DataBandWithoutSource(Cell("[Row#]") + Cell("[RepDate]", "100") + Cell("fixed", "200")), Parameters));
+
+        Assert.Empty(result.Design.Elements.OfType<RepeaterElement>());
+        Assert.Contains(result.Messages, m => m.Severity == ImportSeverity.Info && m.Text.Contains("'Data1'") && m.Text.Contains("once"));
+        Assert.Empty(result.Design.Dictionary.DataSources);
+    }
+
+    [Fact]
+    public void Fields_in_the_header_and_footer_of_the_band_count_towards_its_source()
+    {
+        string bands = $"""
+            <DataBand Name="Data1" Top="121.81" Width="{W}" Height="29.35">{Cell("[Row#]")}
+              <DataHeaderBand Name="Head" Top="100" Width="{W}" Height="18.9">{Cell("[Table.Title]")}</DataHeaderBand>
+            </DataBand>
+            """;
+        var repeater = Assert.IsType<RepeaterElement>(Assert.Single(_importer.Import(Report(bands)).Design.Elements));
+        Assert.Equal("Table", repeater.DataSource);
+    }
+
+    [Fact]
+    public void A_report_like_this_one_imports_without_a_single_warning_and_renders_to_a_pdf()
+    {
+        // RTL headings, parameters only in the dictionary, boilerplate script, event handlers named on the band, landscape page
+        string rtl = """<TextObject Name="Right" Left="700" Width="300" Height="18.9" Text="[Table.Line]" HorzAlign="Center" RightToLeft="true" Font="Tahoma, 10pt"/>""";
+        var result = _importer.Import(Report(DataBandWithoutSource(Cell("[Row#]") + rtl + Cell("[Table.Size]", "100")), Parameters));
+
+        Assert.DoesNotContain(result.Messages, m => m.Severity == ImportSeverity.Warning);
+        Assert.Equal((297.0, 210.0), (result.Design.Page.WidthMm, result.Design.Page.HeightMm));
+
+        var data = new ReportData().AddVariable("RepDate", "d").AddVariable("RepTime", "t").AddDataSource("Table", new object?[] { new { Line = "a", Size = "b" } });
+        var pdf = TestKit.Service().GenerateAsync(result.Design, data).GetAwaiter().GetResult();
+        Assert.True(pdf.Content.Length > 800);
+    }
+}
