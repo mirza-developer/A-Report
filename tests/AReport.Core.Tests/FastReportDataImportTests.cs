@@ -683,12 +683,10 @@ public class FastReportRuntimeDataImportTests
         Assert.Equal(["Line", "Size"], source.Fields.Select(f => f.Name));
         Assert.Equal(["RepDate", "RepTime"], result.Design.Dictionary.Variables.Select(v => v.Name));
 
-        var info = Assert.Single(result.Messages);
-        Assert.Equal(ImportSeverity.Info, info.Severity);
-        Assert.Contains("'Data1'", info.Text);
-        Assert.Contains("'Table'", info.Text);
-        Assert.Contains("often set it in code", info.Text);
-        Assert.Contains("supply a data source with that name", info.Text);
+        // nothing is lost, so there is no message; the dictionary says where the source came from
+        Assert.Empty(result.Messages);
+        Assert.Contains("'Data1'", source.Description);
+        Assert.Contains("Supply a data source with this name", source.Description);
     }
 
     [Fact]
@@ -719,6 +717,27 @@ public class FastReportRuntimeDataImportTests
     }
 
     [Fact]
+    public void A_source_that_already_exists_in_the_dictionary_keeps_its_own_description()
+    {
+        const string dictionary = """<TableDataSource Name="Table1" Alias="Table" Description="the register"><Column Name="Line" DataType="System.String"/></TableDataSource>""";
+        var result = _importer.Import(Report(DataBandWithoutSource(), dictionary));
+        Assert.Null(Assert.Single(result.Design.Dictionary.DataSources).Description);   // untouched: only inferred sources are described
+    }
+
+    [Fact]
+    public void Fields_of_several_sources_are_reported_and_the_most_used_wins()
+    {
+        string cells = Cell("[Table.A]") + Cell("[Table.B]", "100") + Cell("[Other.C]", "200");
+        var result = _importer.Import(Report(DataBandWithoutSource(cells)));
+
+        Assert.Equal("Table", Assert.IsType<RepeaterElement>(Assert.Single(result.Design.Elements)).DataSource);
+        var warning = Assert.Single(result.Messages);
+        Assert.Equal(ImportSeverity.Warning, warning.Severity);
+        Assert.Contains("Other, Table", warning.Text);
+        Assert.Contains("'Table'", warning.Text);
+    }
+
+    [Fact]
     public void The_most_used_source_wins_and_parameters_and_totals_are_not_sources()
     {
         const string dictionary = """<Total Name="Sum1" Expression="[Table.Amount]"/><Parameter Name="Filter.Name" DataType="System.String"/>""";
@@ -729,6 +748,7 @@ public class FastReportRuntimeDataImportTests
         var repeater = Assert.IsType<RepeaterElement>(Assert.Single(result.Design.Elements));
         Assert.Equal("Table", repeater.DataSource);
         Assert.Equal(["A", "B"], Assert.Single(result.Design.Dictionary.DataSources).Fields.Select(f => f.Name));
+        Assert.Contains(result.Messages, m => m.Severity == ImportSeverity.Warning && m.Text.Contains("several data sources"));
     }
 
     [Fact]

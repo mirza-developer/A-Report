@@ -588,7 +588,11 @@ public sealed partial class FastReportImporter
 
         if (!state.Sources.ContainsKey(source.Key))
         {
-            var definition = new DataSourceDefinition { Name = canonical };
+            var definition = new DataSourceDefinition
+            {
+                Name = canonical,
+                Description = $"Inferred from the fields of data band '{Attr(data, "Name")}': the report file does not name the band's data source (FastReport applications set it in code). Supply a data source with this name.",
+            };
             foreach (var field in source.Value.Fields.Distinct(StringComparer.OrdinalIgnoreCase))
                 definition.Fields.Add(new DataFieldDefinition { Name = field, Type = VariableType.Text });
             design.Dictionary.DataSources.Add(definition);
@@ -596,7 +600,10 @@ public sealed partial class FastReportImporter
             state.Fields[canonical] = definition.Fields.Select(f => f.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         }
 
-        state.Info($"Data band '{Attr(data, "Name")}' has no data source in the file (FastReport reports often set it in code). It repeats over '{canonical}', the source its fields refer to: supply a data source with that name.");
+        // One source behind all its fields is the expected case and needs no message: the source is in the dictionary, described as inferred.
+        // Fields of several sources are worth a word, because only the most used one is repeated.
+        if (references.Count > 1)
+            state.Warn($"Data band '{Attr(data, "Name")}' shows fields of several data sources ({string.Join(", ", references.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase))}). It repeats over '{canonical}', the one used most; fields of the others are read from each row of '{canonical}'.");
         return canonical;
     }
 
