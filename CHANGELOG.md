@@ -18,6 +18,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The designer's prompt about saving the other pages of an imported report no longer names Stimulsoft.
 
 ### Tests
+- A real FastReport report (`tests/AReport.Core.Tests/Fixtures/RepRegisterTab2.frx`: landscape, Persian right-to-left text, a logo, page header and footer, a data source set in code) is imported, laid out, saved, loaded and rendered in `FastReportRealWorldTests`, so the importer is checked against a real file on every test run.
 - Importer tests for the FastReport format (synthetic reports modeled on the real files), view-model tests for the FastReport import workflow, and tests for the shared color names.
 
 ## [1.3.0]

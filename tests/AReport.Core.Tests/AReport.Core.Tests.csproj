@@ -26,6 +26,8 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <Content Include="Fonts\*.ttf;Fonts\*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Real reports that the importers are tested against; copied next to the test assembly. -->
+    <Content Include="Fixtures\*.frx" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\samples\reports\*" Link="samples\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
