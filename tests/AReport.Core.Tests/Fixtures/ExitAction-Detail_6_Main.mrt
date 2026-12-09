@@ -1,0 +1,2797 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<StiSerializer version="1.02" type="Net" application="StiReport">
+  <Dictionary Ref="1" type="Dictionary" isKey="true">
+    <BusinessObjects isList="true" count="0" />
+    <Databases isList="true" count="0" />
+    <DataSources isList="true" count="1">
+      <TagMovementPrintDto Ref="2" type="Stimulsoft.Report.Dictionary.StiBusinessObjectSource" isKey="true">
+        <Alias>TagMovementPrintDto</Alias>
+        <Columns isList="true" count="5">
+          <value>ProductSerial,System.String</value>
+          <value>ProductCode,System.String</value>
+          <value>TechnicalCode,System.String</value>
+          <value>ProductName,System.String</value>
+          <value>SumCount,System.Decimal</value>
+        </Columns>
+        <Dictionary isRef="1" />
+        <Key>a2a803dd8e724dcd8cbe16986ed1d58a</Key>
+        <Name>TagMovementPrintDto</Name>
+        <NameInSource>TagMovementPrintDto</NameInSource>
+      </TagMovementPrintDto>
+    </DataSources>
+    <Relations isList="true" count="0" />
+    <Report isRef="0" />
+    <Resources isList="true" count="0" />
+    <Variables isList="true" count="28">
+      <value>,DateString,تاریخ_x0020_و_x0020_ساعت_x0020_تولید_x0020_گزارش,,System.String,,False,False,False,False,,_x0033_2fc06d0e5e54c578c52f3a889d75ad5</value>
+      <value>,CompanyName,CompanyName,,System.String,,False,False,False,False,,_x0031_80cd4854d85468596dd6b575d540324</value>
+      <value>,ActionTypeTitle,نوع_x0020_عملیات,,System.String,,False,False,False,False,,_x0039_21b39c145ff40e3bf220f9f3aaa0540</value>
+      <value>,OperationCode,کد_x0020_عملیات,,System.String,,False,False,False,False</value>
+      <value>,DateTimeString,تاریخ_x0020_و_x0020_ساعت_x0020_عملیات,,System.String,,False,False,False,False,,_x0037_5df37e88c5a4ef6a73241a5f0149fff</value>
+      <value>,User,کاربر,,System.String,,False,False,False,False</value>
+      <value>,GateCode,کد_x0020_گیت,,System.String,,False,False,False,False,,b2f98bf6b1644aa78b3a8f1e8779c7c8</value>
+      <value>,GateOpCode,کد_x0020_عملیات_x0020_گیت,,System.String,,False,False,False,False</value>
+      <value>,Document,سند,,System.String,,False,False,False,False,,_x0037_fc9b2b8644f4c14b5dc7b140a70b3a6</value>
+      <value>,Description,توضیحات,,System.String,,False,False,False,False</value>
+      <value>,شماره_سند_بارگیری,شماره_سند_بارگیری,,System.String,,False,False,False,False</value>
+      <value>,شماره_تلفن_مسئول_بارگیری,شماره_تلفن_مسئول_بارگیری,,System.String,,False,False,False,False,,_x0033_4737120cd2c41acba2551d1b51ed474</value>
+      <value>,TruckDriverName,نام_x0020_راننده,,System.String,,False,False,False,False</value>
+      <value>,TruckDriverPhone,موبایل_x0020_راننده,,System.String,,False,False,False,False</value>
+      <value>,TruckDriverNationalCode,کدملی_x0020_راننده,,System.String,,False,False,False,False</value>
+      <value>,TruckPlaque,پلاک_x0020_راننده,,System.String,,False,False,False,False</value>
+      <value>,TruckDriverLicenseCode,شماره_x0020_گواهینامه_x0020_راننده,,System.String,,False,False,False,False</value>
+      <value>,TruckType,نوع_x0020_ماشین,,System.String,,False,False,False,False</value>
+      <value>,TruckEnterWeight,وزن_x0020_ورود_x0020_ماشین,,System.String,,False,False,False,False</value>
+      <value>,TruckExitWeight,وزن_x0020_خروج_x0020_ماشین,,System.String,,False,False,False,False</value>
+      <value>,شماره_تماس_گیرنده,شماره_تماس_گیرنده,,System.String,,False,False,False,False</value>
+      <value>,آدرس_گیرنده,آدرس_گیرنده,,System.String,,False,False,False,False,,f6bb0d550b184be59f55562ec1516831</value>
+      <value>,شماره_بارنامه,شماره_x0020_بارنامه,,System.String,,False,False,False,False</value>
+      <value>,عنوان_باربری,عنوان_باربری,,System.String,,False,False,False,False</value>
+      <value>,کرایه_حمل,مبلغ_x0020_کرایه,,System.String,,False,False,False,False</value>
+      <value>,ارزش_محموله,مبلغ_x0020_بیمه,,System.String,,False,False,False,False</value>
+      <value>,عنوان_مشتری,عنوان_مشتری,,System.String,,False,False,False,False</value>
+      <value>,کوتاژهای_ارسال_شده,کوتاژهای_ارسال_شده,,System.String,,False,False,False,False</value>
+    </Variables>
+  </Dictionary>
+  <EngineVersion>EngineV2</EngineVersion>
+  <GlobalizationStrings isList="true" count="0" />
+  <Key>c594166eda35420a9c8e89ddb1a08f9c</Key>
+  <MetaTags isList="true" count="0" />
+  <Pages isList="true" count="1">
+    <Page1 Ref="3" type="Page" isKey="true">
+      <Border>None;Black;2;Solid;False;4;Black</Border>
+      <Brush>Transparent</Brush>
+      <Components isList="true" count="12">
+        <PageHeaderBand1 Ref="4" type="PageHeaderBand" isKey="true">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,0.2,7.49,1</ClientRectangle>
+          <Components isList="true" count="11">
+            <Image_Logo Ref="5" type="Image" isKey="true">
+              <Brush>Transparent</Brush>
+              <ClientRectangle>3.3,-0.1,0.1,0.1</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Enabled>False</Enabled>
+              <Expressions isList="true" count="0" />
+              <IconColor>68, 114, 196</IconColor>
+              <ImageBytes>iVBORw0KGgoAAAANSUhEUgAAAGQAAAByCAYAAAClbXTSAAAACXBIWXMAAC4jAAAuIwF4pT92AAAF
+42lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0w
+TXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRh
+LyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNi4wLWMwMDIgNzkuMTY0NDYwLCAyMDIwLzA1LzEy
+LTE2OjA0OjE3ICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3Jn
+LzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0i
+IiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOmRjPSJodHRw
+Oi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMu
+YWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNv
+bS94YXAvMS4wL21tLyIgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9z
+VHlwZS9SZXNvdXJjZUV2ZW50IyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgMjIu
+NSAoV2luZG93cykiIHhtcDpDcmVhdGVEYXRlPSIyMDIxLTEyLTA1VDA5OjQ0OjU1KzAzOjMwIiB4
+bXA6TW9kaWZ5RGF0ZT0iMjAyMi0wNS0yMlQxMTo1ODo0Mi0wNzowMCIgeG1wOk1ldGFkYXRhRGF0
+ZT0iMjAyMi0wNS0yMlQxMTo1ODo0Mi0wNzowMCIgZGM6Zm9ybWF0PSJpbWFnZS9wbmciIHBob3Rv
+c2hvcDpDb2xvck1vZGU9IjMiIHBob3Rvc2hvcDpJQ0NQcm9maWxlPSJzUkdCIElFQzYxOTY2LTIu
+MSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDpkZGU1ODg2Yi05YTU2LTVhNDQtYmRmOS04ZDE0
+YjRhNDY4MTIiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6NjdiNDQxMjQtNGE3YS1hOTQ1LTg2
+ZjYtOTM4ZDg1NzliMjZjIiB4bXBNTTpPcmlnaW5hbERvY3VtZW50SUQ9InhtcC5kaWQ6NjdiNDQx
+MjQtNGE3YS1hOTQ1LTg2ZjYtOTM4ZDg1NzliMjZjIj4gPHhtcE1NOkhpc3Rvcnk+IDxyZGY6U2Vx
+PiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0iY3JlYXRlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlp
+ZDo2N2I0NDEyNC00YTdhLWE5NDUtODZmNi05MzhkODU3OWIyNmMiIHN0RXZ0OndoZW49IjIwMjEt
+MTItMDVUMDk6NDQ6NTUrMDM6MzAiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hv
+cCAyMi41IChXaW5kb3dzKSIvPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0ic2F2ZWQiIHN0RXZ0Omlu
+c3RhbmNlSUQ9InhtcC5paWQ6ZGRlNTg4NmItOWE1Ni01YTQ0LWJkZjktOGQxNGI0YTQ2ODEyIiBz
+dEV2dDp3aGVuPSIyMDIyLTA1LTIyVDExOjU4OjQyLTA3OjAwIiBzdEV2dDpzb2Z0d2FyZUFnZW50
+PSJBZG9iZSBQaG90b3Nob3AgMjEuMiAoV2luZG93cykiIHN0RXZ0OmNoYW5nZWQ9Ii8iLz4gPC9y
+ZGY6U2VxPiA8L3htcE1NOkhpc3Rvcnk+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwv
+eDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+B1edxgAABHNJREFUeJztm+uOqzAMhIejff9X
+5vyqRNNAbrZnEjLSSivaEuMviUkGjvM8saWjf+wAtr61gYhpAxHTBiKmDURMG4iY/tIDx3Ew4rBU
+eh8vfUHpsmO1EZJbVE210FoJyFPip4GyEpCSpoCyCpDaZMtDmR3IifYkS0OZGchIYmWhzAxkVJJQ
+ZgVilUw5KLMB6akZNeeU0UxAPBMnA2UmIN6SgDILkKhk0aGoA/GoGTVt0qQOhCUalA0kL9qWvSKQ
+6zTFSMynTcZ0KQckl4BIKLm2QqEoAUkvPHqkXNvIxRIiFSA15pInlCcYpeOmUgFSkieUGhi1nw+L
+DaSncFpCaYHR+r0uMYGMGEsWUHpg9H6/WiwgvRdkVehHYIz+7lEMIJYX0gPFAobV738UDcTDWGqB
+YgnD+jwA+EV9RK1QPGCYny8KiNc2RC0UTxim540A4n3vXir0ETDMzj/zlJUqByUShkk73kBYvsIB
+Dozh9jyBMGAoPf3e1e5KU9YS8gTCNJdKxyLU1e7PG1QDyt2CHoibMu5qxqeeRE5dV9cxPfYorxFi
+vRFYUk0Bjxopd+1UdQgrIKViyjSXIjvH8J3dKJDSCtw7GbUJiLCDTVzH6JW6irlkDcXMdRwB0jIk
+lcwlyzjS81C2Tno3Cq2gjCbAsnP0xnL73VYgloYO01yyqCkuWzNsx1DFXGqF4mYBtwCxXFgpmUst
+caTfo1m4K5tLLZ3DvWPUAIl6lYxpLtVACYnlCUjU0993yYj2M56geMXyc647IEqGTmQsuU4Y2jFy
+u71MQ4ft9F2VjpL9sLWQwjpGDoiCoeO9EdiqsDjuRkh0Ip6mKVYsJ75rSkgcT1MWw9A5b/5nm0u1
+nw+rVEPYho6KuRRhIQCoK+pMQyf9TMVccusctXdZTEMn/Y6KueQCpeW2l23oeCSj13V0K/St6xCW
+oZP7DTuW0Tiyv+tZGLINHQso1n6G2UjpXakzDJ2rRpLh9Upbr9n2pZGtE7ah05MML9fRrKaM7mWx
+DR0pc6kjjh9ZbC5SDR3UQYmIpTWOrKx2e6MMnTsxzKXWOKpkuf1+XP4+ijaXUjFiuaspVYBWfYNK
+wei6i+VRbzComK5js94AZCpZvkGV6kB877yaS0/HImNpkvcIiXT76ObSpZ3utiKmrIhEMMylUhxd
+iqohnonoMZc8PBWTc0YWdQ8oI7e2Fkk0h+tZ1HOyLPQ9rmPp+eHSudyn32gggA0Uz0Uf9Vkw1jpk
+5KJHYMgvEpkLwx4o7O0Qd7FX6r0um5UFLCc2EKAOyvIj4yMFIMAzlNfAAHSAAOVb0uVhAFpAgHtD
+xxqGLFzGOqSkloXaclIbIaleBQPQB/I6qQOhbmMwpA4E8N8lltIMQADhBFprFiDAS6DMBAR4AZTZ
+gAC2L+rIaUYggHhSRzQrEGBRKDMDAcbenpLU7ECACZLcohWAAO0ml6xWAQLUm1zSWgkIUPfclbRW
+AwJMBiDVcZ6vsxykteIImVobiJg2EDFtIGLaQMS0gYhpAxHTf9wwCfFqnCEaAAAAAElFTkSuQmCC</ImageBytes>
+              <Margins>0,0,0,0</Margins>
+              <Name>Image_Logo</Name>
+              <Page isRef="3" />
+              <Parent isRef="4" />
+              <Stretch>True</Stretch>
+            </Image_Logo>
+            <Text11 Ref="6" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>None;[182:182:182];1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <CanGrow>True</CanGrow>
+              <ClientRectangle>3.3,0.2,3.3,0.3</ClientRectangle>
+              <ComponentStyle>Data1</ComponentStyle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,16</Font>
+              <Guid>6c7634a3900a4f03b14640843902390a</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>3,3,3,3</Margins>
+              <Name>Text11</Name>
+              <Page isRef="3" />
+              <Parent isRef="4" />
+              <ShiftMode>None</ShiftMode>
+              <Text>مجوز خروج سفارشات مشتری</Text>
+              <TextBrush>[74:74:74]</TextBrush>
+              <TextOptions>,,,Trimming=Character,,A=0</TextOptions>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text11>
+            <Text17 Ref="7" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>Bottom;[182:182:182];1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <CanGrow>True</CanGrow>
+              <ClientRectangle>0,0,2.1,0.2</ClientRectangle>
+              <ComponentStyle>Data1</ComponentStyle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,9</Font>
+              <Guid>11e8dde0f1774b6a8eb3add4026345c9</Guid>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>3,3,3,3</Margins>
+              <Name>Text17</Name>
+              <Page isRef="3" />
+              <Parent isRef="4" />
+              <ShiftMode>None</ShiftMode>
+              <Text>FO-ST-16-03 : کد مدرک</Text>
+              <TextBrush>[74:74:74]</TextBrush>
+              <TextOptions>,,,Trimming=Character,,A=0</TextOptions>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text17>
+            <Text39 Ref="8" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>Bottom;[182:182:182];1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <CanGrow>True</CanGrow>
+              <ClientRectangle>0,0.2,2.1,0.2</ClientRectangle>
+              <ComponentStyle>Data1</ComponentStyle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,9</Font>
+              <Guid>54776e78f9f849fc949000bfbae376e1</Guid>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>3,3,3,3</Margins>
+              <Name>Text39</Name>
+              <Page isRef="3" />
+              <Parent isRef="4" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{OperationCode} : شماره</Text>
+              <TextBrush>[74:74:74]</TextBrush>
+              <TextOptions>,,,Trimming=Character,,A=0</TextOptions>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text39>
+            <Text40 Ref="9" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>Bottom;[182:182:182];1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <CanGrow>True</CanGrow>
+              <ClientRectangle>0,0.4,2.1,0.2</ClientRectangle>
+              <ComponentStyle>Data1</ComponentStyle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,9</Font>
+              <Guid>8d8ca1ac48054cc9bcf5af60c364c7be</Guid>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>3,3,3,3</Margins>
+              <Name>Text40</Name>
+              <Page isRef="3" />
+              <Parent isRef="4" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{PageNumberThrough}</Text>
+              <TextBrush>[74:74:74]</TextBrush>
+              <TextOptions>,,,Trimming=Character,,A=0</TextOptions>
+              <Type>SystemVariables</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text40>
+            <Text41 Ref="10" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>Bottom;[182:182:182];1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <CanGrow>True</CanGrow>
+              <ClientRectangle>0,0.6,2.1,0.2</ClientRectangle>
+              <ComponentStyle>Data1</ComponentStyle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,9</Font>
+              <Guid>2770fb797c76441a849f9277a6dfb18e</Guid>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>3,3,3,3</Margins>
+              <Name>Text41</Name>
+              <Page isRef="3" />
+              <Parent isRef="4" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{DateTimeString} : تاریخ</Text>
+              <TextBrush>[74:74:74]</TextBrush>
+              <TextOptions>,,,Trimming=Character,,A=0</TextOptions>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text41>
+            <Image1 Ref="11" type="Image" isKey="true">
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0,-0.2,0,0</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <IconColor>68, 114, 196</IconColor>
+              <Margins>0,0,0,0</Margins>
+              <Name>Image1</Name>
+              <Page isRef="3" />
+              <Parent isRef="4" />
+            </Image1>
+            <Image3 Ref="12" type="Image" isKey="true">
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0,-0.2,0,0</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <IconColor>68, 114, 196</IconColor>
+              <Margins>0,0,0,0</Margins>
+              <Name>Image3</Name>
+              <Page isRef="3" />
+              <Parent isRef="4" />
+            </Image3>
+            <StartPointPrimitive8 Ref="13" type="Stimulsoft.Report.Components.StiStartPointPrimitive" isKey="true">
+              <ClientRectangle>0,-0.2,0,0</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Name>StartPointPrimitive8</Name>
+              <Page isRef="3" />
+              <Parent isRef="4" />
+              <ReferenceToGuid>d500e12f26274a2ca73eff8e4f540e13</ReferenceToGuid>
+            </StartPointPrimitive8>
+            <EndPointPrimitive8 Ref="14" type="Stimulsoft.Report.Components.StiEndPointPrimitive" isKey="true">
+              <ClientRectangle>2.1,0.9,0,0</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Name>EndPointPrimitive8</Name>
+              <Page isRef="3" />
+              <Parent isRef="4" />
+              <ReferenceToGuid>d500e12f26274a2ca73eff8e4f540e13</ReferenceToGuid>
+            </EndPointPrimitive8>
+            <StartPointPrimitive1 Ref="15" type="Stimulsoft.Report.Components.StiStartPointPrimitive" isKey="true">
+              <ClientRectangle>2.1,-0.2,0,0</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Name>StartPointPrimitive1</Name>
+              <Page isRef="3" />
+              <Parent isRef="4" />
+              <ReferenceToGuid>79693de26e0b44139d1562cd5eace43f</ReferenceToGuid>
+            </StartPointPrimitive1>
+          </Components>
+          <Conditions isList="true" count="0" />
+          <Expressions isList="true" count="0" />
+          <Name>PageHeaderBand1</Name>
+          <Page isRef="3" />
+          <Parent isRef="3" />
+        </PageHeaderBand1>
+        <Image5 Ref="16" type="Image" isKey="true">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>-0.5,4.8,3.9,1.9</ClientRectangle>
+          <Conditions isList="true" count="0" />
+          <Expressions isList="true" count="0" />
+          <IconColor>68, 114, 196</IconColor>
+          <ImageBytes>/9j/4AAQSkZJRgABAQEAYABgAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAEAAAAAAAD/
+2wBDAAIBAQIBAQICAgICAgICAwUDAwMDAwYEBAMFBwYHBwcGBwcICQsJCAgKCAcHCg0KCgsMDAwM
+BwkODw0MDgsMDAz/2wBDAQICAgMDAwYDAwYMCAcIDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM
+DAwMDAwMDAwMDAwMDAwMDAwMDAwMDAz/wAARCADcAZADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEA
+AAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJx
+FDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNk
+ZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJ
+ytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQF
+BgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMz
+UvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3
+eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna
+4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9/KKKKACiiigAooooAKKKKACiiigAoooo
+AKKKKACiiigAooooAKKKKACiiigAoprOFPNHnKTgfWgB1FZ+s+KdO8OQmTUL6y0+MKXLXM6xAKOp
+yxHFZc3xd8Nx2sc0esWV0k0BuYmtGN15sYONy+WG3ZPAxnJ6ZoA6SiuLsvi42s3RXTvDPjC8jBwZ
+pdN+wIPu9rponPXqFPQ+lTS+KfFFxcTR23hWGMRg7JbzVo40lPGMCNZGxzzkDGO9AHXM20U3eK4G
+W7+KE+pIq2HgO1smi+Z2vrueWKT2URIHX/gSk1H/AMIf8SNTW6jvPG/huxjdla3OleGHjmhx95Xe
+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
+6BearrGoWOk6Xp8LXF3e3s629vaxryzySOQqqB1JIArH8V/E+HSdWbRdNtZNc8RMiy/2fbyKhgiZ
+gvmzSN8sSDOecswB2K5GKp+FPhxqE+oTal4o1RNcvbmOFVski8vTNNKMX/cxNks+88yyEsQiYCYI
+NW6sCSy8V3vxH09JtDW40vT5kSSLUbyyw1wjqSDDE5DDAwcyqBzkBsGrfgj4XWHgx7i6SW81HVL5
+t91qV/O1xdTt7FvljTJJEUQSJdx2oM10piU/406pAZDH5a0+iigAooooAKKKKACiiigAooooAKKK
+KACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKaWwKACVtgzXz
+9HrunfEz/gpU0NjMtzL8JfAc1tqe35o7a71u8tZYY2OflmW30tn2kFvLu0Pyhxv6r9rT9p+3/Zt8
+BW8ljpbeKvHXiW4/srwf4Wt5hHdeI9SYfJECc+XBH/rZ5yCsEKSSEHaFaL9jP9muf9m34T3Nprms
+f8JR468VanP4j8Ya/wCXsOs6rcY3so/hghjSG2gT+C3toV5KknemnCLqd7pfq/0/pgevUUUVgAUU
+UUAFBOKKjkk4Ze+KAHeYvr1rjdU8QX/xFgNr4Zvfstm0jRXWtRhWNvtOCtsroyTPkbS5HlrnPzsC
+lYNv4pk/aE1XVNP09ZYfAdixsrvU43khl1ycFhLBaspUiBCFV51JEhLon3WavSNH0i10PTre1s7e
+CztLWJYYIIIxHHCgACqqjAVQBgAdKrYDP8GeBdN8CaT9i021MMTyGaZ3leaa6lIAMssrkvJIQBl3
+JY4HPArYSNYx8tOoqQCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoooo
+AKKKKACiiigAooooAKKKKACiiigAooooAKKR32CoLu/jsrWSaaSOGGFWkkkdgqxqASSSeAAB1NAE
+zSha8R/ah/bM0/4Da7png3w9pNx8QPi54ohabQPBmmzqt1NEG2G+vJDlbPT43I8y6kGP4UWSQrG3
+F6p+1R42/a41v+w/gDZrY+E33x6h8WdWs1m0eMcALo1szBtUlJL4uCBZoVB3XHMY9b/Z/wD2VvB/
+7N9lqEmg2txea9r8guNd8RapObzWvEMwziS6un+d8ZISMYiiU7I0RAFG6pqm71Vd9v8AP+r+m4HH
+fsw/so6t4D8WX/xG+JutWfjb4w+IojDdanBG8el+G7Q7SNK0mFyTBaKy5ZyPOuH+eVmwiJ7vGuxe
+n4Usce0Yp1ZVJucuZ/16AFFFFSAUUU0yBRQAO+yvIfijq2pfGf4kv8O9H86z0G1hSfxlq8UnlyRx
+SbTFpcBxnzbmMuZJUYNBCAVKyTRunXfGb4jSeBvDKx6ai3PiTWpf7O0O2aJ5ElvHUlWk28rCgBeR
+iQAinnJUHY8F+FYfB+gW9lHJJdSL89xdS8y3kpxvmc92YjPtwBwAKpaLmA0NK0m30XTreztYIba0
+tY1hghiQJHDGo2qiqOAoAAAHQCrQGKKKkAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKA
+CiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKQvikMyg/wCeaAHE4pjuU7E15z8Wv2nv
+C3wv16PQTLfeIvGNxGJLTwxoUH2zV7kH7pMeQkEZ/wCe1w8UK9WkUZNcZqfwj+Jf7TVvajxxrU3w
+18IMglm8MeFNSYaxqDc4jvdWTaYogCC0NkqMXQf6VJEWjelHXXRAaXxi/bX8P+BfiFJ4B8M6fqfx
+G+J4jSQ+F9A2PJpqupeOXUbliINPhZRuDTsHdQfKjmbCHmtK/ZK8VftAapb6x8fNd0rXLO3Iltvh
+94daWPwraPwc3byKk+rOpHBuEjgH3haq2GHtPws+EXhv4JeC7Tw74S0PTPDuh2ZZorKwhEUYZiWd
+2xyzsxLM7ZZmJJJJJrpEXaMYrT2yjpSVvPr8u3y18wIbWzjt7dY0VEjRQiIqgKoAwAB0Ax2FWAMC
+iisQDpRRRQAUUUUAFRy8CpKjk5dfc4pPXQD5v8A+L4fjl/wUN8WC7sfEM+nfCXTF0/Qr1LSVNFW9
+uVU35M/CSXgUxxeXhvLjVjlTIc/SKLgV84/8EtviRa/Fz9mS48QW/h/WtBOseKNav7htRtfIGpTX
+F7Jcvcwf34C0xjVjz+6K/wAOa+kccV25hDlrula3L7v3aN/N3fzBahRRRXGAUUUUAFFFFABRRRQA
+UUUUAFFFFABRRRQAUUUUAFFFFABRRmjOaACiiigAoozRQAUUUUAFFFFABRRmjNABQTtFNZsVi+O/
+iDofwy8L3WueJdY0rw/ounoZLq/1K7jtba3UAks8khCqAATye1EbvRAbZbb1pnmbxXh1t+2Be/F+
+3VvhB4N1Hx9YzAgeIL6VtE8PjKFkaO4mQyXaE4G+1ilT/bBqnafsn+KvjPYM/wAaPHt5rsMzEv4Y
+8JG40DQEjKgGGUpIbu85zuMsyxuDjyVGQd/Y2/ivl/P7v87AX/HP7fPgfw/8Q5fBfheHXPid46t5
+VhudC8H2X9oNpjEgE3t0StnZAblJ+0zxtg8Kx4qOL4dfFv426w0njLxJp/w/8ITQuh8OeE2kk1ed
+icA3GrsV2LtydlrBG6s3E5C/N6x8PfhzoPws8N2+i+GdD0fw7o1rkxWGl2cdpbRZ64jjAUZ+nNbo
+QAVPtIx/hr5vf/Jf1qBzfwz+EPhv4PeHZNL8N6Ta6TazzG5uPKBaW8nYKGnnlYmSaZgqhpJGZ2wM
+k4rpFXaKWisndu7AKKKKACiiigAooooAKKKKACo5fvr9RUlRy8qKlgfDP/BFL9sH/hcFl8WvgzqE
+MNr4g/Zv8QJ4VvIUt503oWuEE4kkZg6ST210EwQQiLlQCrN90htwr4k+FH7Pfg/9jb/gsP4+8XSr
+q1rd/tQaJbNpd3NflrCTVdO8172x8vgLM9uYJ4i+SVhughGHB+2UORxXpZtKnPEe1oq0ZJNerSv+
+NyY3tqPooorzygooooAKKKKACiiigAooooAKKKKACiiigAzimCdS2OaWVto/xr4//Y0/ak8XftL/
+APBSj9qLTRqjN8LfhHLong3RrEINsurCGW41Kfd5atuDSRwkF3GIgRgNVRi2m1sgPsKik3fLmkR9
+9SASLuH4jvXhv7KX7fHgH9r34ifFTwn4XuL2HxN8G/Es3hnxBp98qJOrofkuogrNut5Ssiqx2ndE
+4KjAJ9vublbZGd2VY0G5mY4CAckk+gFfIf8AwRM+CNj4C/YX8L+P7zRdJsfH3xyR/iH4pvreAC4v
+ZtUml1CCKSU5kdLeG6WKMOxKqmOuapcvK779ANn/AILQftiePP2Cv+Cd3jT4rfDXS/D+teKvDN1p
+UUFnrEE9xBMl1qVrZsFihZHkkP2gBVDr1JySArfSPgLWL/XvA2i32raedJ1S9sYJ72xLbvsczxq0
+kWe+1iVz3xSeOfAOh/ErQP7L8QaTp+t6at1bXv2W9gWeHz7a4jubeTawI3RzwxSKf4WjUjkCvE/2
+3v244v2WovDfhXwzobePvjN8SJ5LHwV4OguFhk1GVELS3dzIeLext1G+WYjgDABYgU6dOVSXJHcD
+s/20fiHZ/Cz9kT4qeJL3X7/wta6H4T1S8fWLHb9r0zZaSETwbsqZkOGQEEFgoxzXzt/wbxL8TL//
+AIJNfDHXPix4s8U+MPFXiyO41uK88QXkl5eRWM0zG0TzZB5joYQkil2Y4lwG2BQOV+L/APwTE/aI
+/bD0PR/D/wAbP2ivDevfDvXPEFlr3jPwVoXgcadZyW1s0c40e0u/tLTyWjTR7Xe4DO6hXwrAqfvr
+SNPt9I0+G0tLeG1tbVFhhhhQRxwooAVFUABVAAAA4AFXJU4w5U7yvv0t93cWpaoBzTXbaKb5uB8v
+PNYDJCcUjPtXJryb4+ftyfCf9mS7tbTxv480LR9Uvsi10mN3vNVvCDg+VZwCS4kwSAdkZ61wtt+0
+58ZvjyJE+GXwhm8J6LcQBrbxV8TJzpqFieWj0eAteyKF523DWhJI5xzXXHB1nFTa5Yvq9F8m9/ld
+k8yPo4SbuRuz7V438TP29Phv8PvFsnhez1a68beNkBx4X8JWrazq2QCT5kcOUtwADl7h40HALZKg
+8bZ/8E+dU+K0hm+N3xc8dfFBJWcvoOmyt4V8L7WKny2sbKQS3EY2rhby4uB19SK9v+E3wH8EfAjw
+9HpPgfwf4Y8HaXGMLa6JpcNhCOcn5YlUcnk56nmqjHDQT525PpbRfe9fwXqUrnmEt78ePjdprx2d
+noHwO0+Zl/0m/aLxJ4gMeMtthjYWVvJnADNJdL1JTOKf4W/4J4/D6DxPpviHxlHrHxZ8XaSwltda
+8cXf9rSWcvJMttbELaWrEknNvBHjOBgAAe6pEENP2/Nn8Ky+tTWlP3V5f57v5sVkMji2Rqu1flGB
+jtTwMdqUDFFYDCiiigAooooAKKKKACiiigAooooAKKKKACmsm4U6igDgf2hf2ffD/wC0Z8OpPD+v
+R3Efk3EWo6ZqNk/k3+h6hC2+3vrWUcxzxP8AMrdCNysGRmU4Pwa+LXiDQtTh8FfEwWln4sgYW+m6
+1GUhsfG0aoCbi3TP7m44YyWhyyYJQyR/OPWyu6ud+Jvwr0P4w+C9Q8PeJNPg1XRtSiaKa3kLIwyM
+B0kUh4pFySskbK6NhlYEAjSNS8fZz2/L0/UDoFfPXgfWn5zXireE/iZ8AdPH/CP3k3xW8O25yula
+1erb+IbWLHCwXzfursgjCpd+W5zlrkkYbc8B/tY+EPFvi9vC97Nf+E/FyqHXQvEdudNvblSu4vbb
+/ku41wQ0lu8iKykFgQRR7F7x1XkB6dRUfn4OCCp96dv5rMB1FJu5pScCi4BRQDkUUAFFFFABRRRQ
+AU2SVYlLMyqq8kk4Ap2a8X/b88ZfC/4d/sk+NNf+MlxY2/w70O1TUtTF3cNDHcPbzRz28ICurTPJ
+cRxIsAJ85mEZVg5VhK7sB1H7T/x8039l79n7xb8QNWt5b638K6bJex2MMgSfVLjG23s4S3BmuJ2i
+hjHeSVB3r4//AGVP2jfgj/wS18L+Afgr448daLcfH74teJxfeKdM0hf7S1CXxPrU6zytdrbhhbxh
+50iiebYHiiVlBCsRrf8ABKHw/qGlf8EgPhDrn7RmpNbTeHI38YSXPjC9WNdJtYrue602S8lnchfs
+8DW8qeYwMJji+60Qx53+z/8Asw+Gf+Cg/wC1z4X+JfhXwr/wjv7OPwr8QXHi3Q9Qukm+3/GDxXIF
+Vdcmknzcy2doAyQTSuxmP3cwqoHoUKNGFWVOvJuCvdx622tfz+8mV7aH6Qatp6a3o93ZTNcRx3cT
+27tBO8EqhgVJSRCHRsHhlIYHBBB5r5p/4Jf/ABF+IyeF/Hvwp+L13Jq3xA+DniBtKGuMJP8AiqdF
+uV+06XqW5wcloGaB/wB5I/m2cu9y+4n6eGUTr1rwv9qb9vL4Z/sXfEXwHo/i+LxDeeKvifcS6bo9
+p4d8N3Wt6lcQ2yGWWRobWOScwReYM7VYgyZCkByOGnGU/cirv/L/AIBR6z8Vfh3Y/Fz4b+IPCuq+
+YdJ8S6fPpd8sbFHe3mjMcqhgQVLIzLuBBG7IIIzXxN/wUf8A22fit+yR/wAFJf2QfBfg+TRG+Gnx
+c1m78Pa/pL2cZuJWUwqjxyEbo1iSUMAhAJTBBBr7ytrtdQs45oxIEmRXXehjYA88qwBU+xAI74rx
+TS/2GfC8v7YEnxs8Sap4g8beNtOtJdN8KjWZIGsfBFpNnz4tOgiijVJJdxWS4k8y4aPEZl8sBaIS
+Sl7wHoHx5+Ofhv8AZn+Dfibx94y1KPSfCvhHT5dT1O7cbvLijXOFHVnY4VVHLMwA5Ir5I/4JcfAL
+xN8dPiFrX7X3xj0WTSviR8ULIWng/wAP3n7yT4f+Fc7rWyUlQVuJstPMwCkmbaVU7lHmfjDwzrH/
+AAWm/wCCgngXxBobQ337IvwF1q6j1l7rV5v7J+K2sxpIY5bW2iD295a6feW9sPNnIR984QuMg/Rn
+xd/4K9fCDwNe6tY+F7+8+KWo6Cgl1iXwn5V1o/h1DvG/UtWZ1sLFQY3GJp1clcBWPFehh6FZr2NC
+N5y38l2v0v1v6ETlGPvS2R9Sxgfj9OlcN8bv2mfh7+zVpNveePvHHhXwdb3jNHajVtSitZL6QKW8
+uCNmDzSEAkJGGY44Br8zfir8Xf2wP+Cr3xL8N+Afhfr2m/CX4Pa0Y9e1/wAf+F9M1mFrKxiuUaC3
+sdYvILVdQuJtm4mxiEIUANM8bsD+gnwB/wCCfvwp/Z1u7fVNC8K22peKYYo4pPFGvzSaz4guygID
+yX1yXmLHLHCsFG4gKBxWcsLSotxryu+0bfc5dPkmOMnJXicVZft3+NfjyUHwT+DPiXxRpMxQR+Kf
+Gc7+ENBkjcIVnhWaGS+uV2uzfu7UAmNhvUlTVrUP2N/iN8bbxpPip8cPE7aXIQ48O/Dy3bwhYAbc
+NHLdLLLqEw5I3LcQhuuwdK+kzCT1O6nCLBrN4vlf7iPL+L+99fRIOXueZ/s/fsbfC39lqzli+Hvg
+Pwz4Vmud32u9s7Jf7Q1AsQxa4umzPOxIBLSuzHA54FeleQMe/fjrUgG0UA5rGpVnUlzTbb89SrJb
+DUj2/wD6qdRSBs1mAtFGaKACiijNABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUNypoooAj
+Ee/71YPxE+Fvh34teGZdF8UaHpXiLSZzue01C2S4i3dmAYHDDsRgjtXRUURvF3joB4un7Jk/ga+t
+Zvh74+8Y+CLW2L7tIeddZ0eZWydpguw8kQDYI8iWLGMdGIptz4g+Onw7jlN14d8C/Eu1hRdsmkah
+L4f1KXoDi2uBNbsTycm6jHtXtWKCM1p7Vt3n73r/AFcDxmH9r6PR5Fj8U/Dz4reEWELSySS+HW1a
+3i29QZdOa5XJ7etbHhz9sn4V+KCI7X4h+EY7rYrtZ3epRWd3EGxjfBMUkQnphlBB4616YI9pHWs3
+xF4U0vxTZvb6pp1jqcMiGNo7u2SZHU9VIYEEHuKrmpPdP5P/ADX6gXrW6S6jEkciyRsMqyHcp/EV
+KGye/wCVeUXf7E3wtnsPstv4N03SYVZnUaRJNpbIxIJKtbvGVJI6gisX/hhbR9OvluNH+IHxs0R4
+2JjVPiBqV/FHkdBFeSTxkDsCpA+lTGNJr4nf0/yf6Ae4GUCgTKa8Ef8AZI8eaUJG0n9pH4xQyyPu
+A1Kw8PahCg6bQp0xW98l81Uj/Z5+PGj20DWP7RX9o3dvCU2634B06a3uZOcPKtq1u/pxG6DitPY0
+91UX/k3+QH0PvHqKUNmvnPUdI/as0WxhhsfEH7P/AIhmUN5txeaHq2l+Ye3yR3M4HvzVjS/F37Um
+kwTNqHgH4D6820eWLLxzqumtu+XORJpUwI++eoxgDnOaPq7vZSX3/wCdgPoKTlDjrXh3xy/Yq0n9
+pr46eGfEXxB1K48SeD/ArxajoHgx4Amlrq6s/wDxMr35j9skjUosEbhY4T5jlZHZGjaPjF8d7IM1
+38EPC1wq5+TTfiKs0jYHGBNYwrz7sMVQn/aa+M1tcRxt+zP4pm3E7pLfxnoTRp/33cox/BaPYyXv
+XX3x/wAwPZPH/wALfDvxV0yCx8TaDo/iKytblLyK21OzjuoY5k5SQJICu5Scg4yDyOa5f9qv40Q/
+s1/s3+MvHTQ2jR+FdKlvcXNx9mto9owGlkwfLiXhnbB2orHBxXC2/wC0/wDGBoC0n7MvjaN8lQi+
+LvDzH65+2AY/X2rlfjf8SPiJ8fPgz4q8DeJv2VfiBqHh7xjpV1omqW0Xi/w2rzW1xE0Um1jfDa21
+zg8EEA9hWapS7/iv8wPpiPVrOz8OLeSahDJYw2wma9llURvEE3GZn+7tK/MW6Y56V+eP/BPvwlff
+8FEv+ClHjr9sDVre4X4beF7J/AXwcS5t9q6jaRuy3utxMdpKTSm4SMlcFJSOTGpr568P/snf8FAv
+G/7O3hv9nzxv4ajk+A2gytpeqXFh4h0yDxp4m8PxM32fS7i689oI8wiOF5IQrMqAFyC5f9FvBPjz
+4w/D7wFpOj+FP2cvDuh+H9F0+3sdN0i4+IFtazWEMa+WsHlw2s0KqiKuNszAg+oxXvYjLXgILkqw
+nOafwTi1GL0d2nvLVW7GKqqW6dl5M+isbU9/5V81fHL4TeOv28Zbnwjf3WrfDb4IyNLba6sDPaeJ
+/HUYwDbRsMNpuns25ZH/AOPm4Xcqi3RhJJ5v+2b/AMFO/i/+xD8PNL8ReLP2f/D+of2/rdr4f0XR
+dC8fz6nreu30wdxBa20elYdxHG7nc6jCN1O0M/4f/GL9vP45eG7HWLf4Sfs//Bu2uijtpni7xPqO
+s6siq+5t6WcCwp5iYUAyFkOWIJwledHLa0KSrtxs20nzReq1eibfzt6GiqJvT8meS/tteOvCHwL/
+AG7fAXwZ+LupH4Y/sg6b8Kru80DS9PvX03RPE+oWJZbjTb54wkjJb2axPFZo+2U7dxlMhiHof7EX
+7KVp+2R4T8I/Ez4ieCtF8L/CPTVi1D4RfB+Gxji0nw7ZEMbfWdSgUCO41GdH81InUx2iuu0GcvIP
+kj/gqd8Ev2hP+Cuf7Wehfsg61qXwT8P/APCH6BH8TtS8Q6Na39yLPfNLYxWjGYF45WR/N2KVDqVJ
+bAAr3v8A4Je/HX9p74iWXiP4FeOvHXw08F/Fb4DfY9Ev9P1Pwne6teeI9JSBI7bXIrlr+H7QlwUb
+dIIxhxl1QyKo9mthXHL4TjVip9Y3d0m9Grbt31fZJbGcZXk1bQ/S0KGxuPPvT4yqDrXzxc/s7/H3
+VdQmmuP2jodPhkAKQaT8PdPjETd8NcSTEr7Hn3re1L9mrx94ktbyC8/aA+JNnFdWyQr/AGRpGg2c
+kDjGZVeSwlbccdM4APTvXzsqMIv40/Tm/VGik30/I9r35/vflRv+v5V8+2H/AATz0Odpn8Q/Ez4+
+eK5JlKObr4kappqEHr+606S1iGfZfpipLP8A4JmfBOC68248H3WsNnJ/tnxDqeqq/wDvLc3Mgb8c
+0Rjh+s38lp+MkVqeteN/jN4R+GWmm98SeKvDfh+yDbPP1PU4LSPd6bpGAzweM15Xr3/BUr9m3w3c
+vBdfHr4RNcRqXaC38V2VzMozj7kcjN+lXtD/AOCc3wA8N6z/AGhY/BP4VQ6gE8sXP/CL2bygHkjc
+0ZP616Novhfwt8GtBk/s3TvDvhTTMgy/ZreGwg9BnaFX2GaUfYcuzcvl/wAEWp5CP+Cnnwl1DUZ7
+HSbrx34ivowfLi0f4f69fLdEdBFKlmYpM9mD7T6185/G3/gtf45i/al+H/wn+Fv7NfxQ1LU/F08M
+97rnjzTZ/COlWFkrB7to2uEzK8cOcncoDsqgSN8h+ofFH/BRT4JeF/EEOk/8LK8P61q01w1qbDw+
+8mu3UUq5zHJFZLK8bcHhwpJBArmvFP7V1j8XrGO1039n74ufECEj7Rbf2r4Ut9ItVkBAGf7WltzG
+3JOdh4zW9PDqTvyNLu3b8WkvkM911D4leHtJs5rm71/RLa1txukmmvokSMerEtgfU1FZfF7wvqkF
+zLZ+JNDvY7ONJZvs19HOYlf7jEIScN29e1eJ+HvDHxNvbhpfD/wU+Dvw7Vim271XVBe3uzncGtrK
+1WMMOOl0Rya6mP4O/FzWtT3al8WdP0TThGEW38LeEba2nz/eMt692vHQARgAHnPbGVGC+0l87/km
+B6VpPxG0fXLv7Pa3yzTb/L2iJx8xGccj0qD4j/Fbw/8ACXw5Jq3iTVrPR9NhaNHmuGwFLuEXjrjJ
+GTjAGScAE1wFv+xxpeq6N9m8VeNPih42LIUkfUvE09isw3hxuh0/7LCSCAAfL6cV2Hh39n/wX4Y1
+ubUrPwtocWpXTiSW8a1WW5dgxYEyPluGZj14JrNezW7f9ef/AAAN3wV41034heG7bWNIuftmnXgY
+wzeW8e8Bip+VwGHIPUfpWsKaqbT3P1p1Z9dACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoo
+ooAKKKKACiiigAxRQTgUwTqR3/KgB9GM0A7hXln7X/7V/hf9i34LX3jjxV/aF1ax3EGn6fpWmJHN
+quv388gjt7GxhkdBPcyscLGGGQGPAUkGvQD08vhsYo6n3r88v+C737QnxY0v9lD4gW/wV8SXHgfV
+fhVotr448U63HEsk8QS5ie10mJslFlkVJZ5s7gIoYoyrpdZH0L4L/wCCrXwB+If7Uej/AAa0P4ja
+TqvxG1yze8ttMtEknjG23Fy0LXCqYVnEBMnlb94CtxxiulYOo6XtYK61vbpbXUXMr2PoDWtUh0LS
+Lq8nEhhs4Xnk8tDI5VVLHCjJY4HAHJNfFn7Vf7cWs6N+zx8N/wBqj4TeOZNc+EMl/pFlrvhC/wBJ
+ghh12w1HU4tONzDLJCt3bX9vNcoQjSeSwhZTHuO4/ajmHVLR1by54Zl2sMhldW+nYg/ka/Ev9kr9
+lH40fGb9juT4a/DzxZ4I8S+G/wBjz45axBP4N1vT57eTxzd6PrZu7e1N4HdbW3aGTdHH5TjzgokY
+xn5Hh8OqkW27Wt6Wen52+8JOx+3qHnHpThXi37Gf7c/gH9t7wNLqng/U5INc01fL8ReF9SC2+veE
+roTTwSWmoWuS8EqTW9xHz8rmBypZcMfaa5505QlyyWoxuzFG3FOqJmY/UelQBlat4F0nW/E2laze
+abp9zq2g+cNNvJoFknsPOUJL5TEZTeoCsVwSOOhIq5qeqWvh/Sri8vrm3s7Oyiee4uJpBHHBEoLM
+7MThVUAkknAAJrzj43ftsfB/9muW4j+IHxR8A+Dbi1CNLbavrtta3Kh8Ff3TOH5yCPl71+dn7eP/
+AAU3t/8Agp2ln8Ef2cfC/wAU/i18M9WuYk+LHi7wPpot/I0rl5NHsbi8e3i+03ChBKzOFWGQqvmM
+7CPvwmW169pKLUereiXXd2XorkSqJHtn/BErR5v2hNU+N/7V2pWtzbN+0P4q/wCKVivI1S5tvC+m
+BrTT967FMckpE0jKrupUQncTk0740s3jz/g4X+Btv4Rt5G1LwD8MdevPiBexXH7s6VfSJHplpIuS
+N/2yKSYLhWKsGyQorlvDv7af7UvxAXSfhv8As9/sy+B/Aui6HbNpA13xP4mjvNA8JR2xa2W3dbEA
+STxGMI1vbPMUK4Zh8xXe/ZM/4Ix+PPgrN4y1rxX+1N8UtS8VfEzUTrPi288NWWnaU2qXXliOMC4m
+t7i5SGFMrHGkiIgPyqnIPpVsKqc51MTVjFuK5Y35m01ZL3bpNLvbpsQpXsoo+99Q1O30axkuLyaG
+0t4VLPLNII0RQMkljwMf0NeC67/wVR+AOma1Npem/EnSfGmr2/Eun+DLe48VXcR5+V49OjnZGO1u
+GweKo6H/AMEk/gDD9jk8R+BF+JN5Zcx3nxA1W88XXAYqFZgdRlmCZA6IFUZOABxX0H4U8H6P4E0O
+HTdD0vT9F022AWK0sbZLaCIAAAKiAKOABwO1ePH6vHe8vuX+ZtqfPUv7cnj3x/Lbx/Dn9nD4p61H
+NMudT8WTWfhHTRAd2ZALiR73dwMIbQE7hkqKrvo37XXxRtYVuNa+BXwfglG6VdPs9Q8ZX0QJHyiS
+Y2MIYDOSYnXPAyOT9O7MsfWiOJV524qvrUU/3dNL197821+AWPmq7/YR8afEG7jn8eftIfGTVo0b
+P9neGZLHwnp5GMEZs4BdkHr81yx9MDitjw3/AMEw/gX4e1Fb668A2virUF2gXfi3ULzxNPx0+fUJ
+ZyOecDAz2r6AooeMrWspWXlp+VhcqMbwV4F0b4eaBb6T4f0nS9B0myQRW9lp1pHa28CDoqRxgKoH
+YAVrhOeTTqK5RgRmjtRRQAAYooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoooo
+AKKKKACgnAoobpQBynxr+KmnfAz4R+KvG2rw6hc6V4N0W81y9hsIPtF3LBawPPIsMeRvkKoQq5GW
+IGea+Qf+CZ37Xvir/goZ4i0/4xeIvGHgfwp4Xu7W8g8HfDnw/wCII77UpbO6+zOl1rxWZ42vFWEN
+FDDHGYFu5Fk3t937mkjy27O3Ffk//wAFa/2aPgv8X/Fdx8Cf2f8A4F/C7XP2nPFMkU2oa7o+jxab
+/wAKwtJSsjazqV5ahGhm2uHijYmSUurbJBtSTuwEKVRunU0v9rt33aViZX6H6vGTgDvnGK/KH462
+n7Rn7On7Xup/Gz4jfCf4W/FrxlqfiKPwl8H7dvHb21j4dtbnMcdtpthJaNINSmVWuLy6Zx+5tptr
+RxxhT+i8/wALPGB1H4aPZ/EO8s7HwjE0XiWzbTIrr/hMlNqIl8yWUmS3KzATbkJZuVJwSa8W/bV/
+4Jhaf+3l8d/D+t/Ejx/4jHwl8KaPLbL4E0pm0231W7mcme5vrxX8x4WhVIxFGI2AD5kKSSRtrlNa
+hSrNYn4Gmno2+6tZxerSW+zZNSLcfd3PAPA9/qX7VP8AwQc/aGtW0EeL/HmpQeL7HXrnwxdJeWvj
+XXI2k8y902cIPPtWcJHCoXcsdusK5MYJd8Ev+CVOtaL8EP2BfD1j4T0bRdF+FMlxr/xEtZzExNzd
+aJKk6yRNg3Dz3Upjfg7VY5+VcV9SX37dH7Nv7K+m2fgPT/HXgPSW8N232Oz8J+F1GoXljHEMC3h0
++wSSUMoHEaR7jjhTVdP24/HHxMto5Php+zz8UNdt7hfMh1Txa9r4P05l3beY7tzfgkfMB9jwQeop
+1KleXN7KPLBvmtstrdbD5V1PZPgb8D/CP7NPwk0TwP4F0Gz8M+E/Dtv9m07TbXPl26ZLHkksSWJJ
+LEkkkkk15h+xv+ybrH7OnxZ/aA8RarqGm3kPxa8fHxVpsNm8jG0tf7Os7UJMGUASmS3lJ27htKfN
+nIGFL8P/ANqr4uW23VvH/wAKfg9byMVe38K6FceKNRCbcZS9vmggVzliM2TBcDO/JxqS/wDBNnwv
+448N3Gl/Evxx8V/i/Z3277XbeJ/EjQ2N4rDBjlstPS1tHj77GhK5A44rhjGMY2lP5K7/AMl+JRY8
+cftQ/s5fsf8AxB8TNqvi/wCHfhLxl4svIr/XbS1njk1jVZwi20c01vDunchY0jDFeAoFZqft/wCs
+fEW58r4X/Av4xeOrbKgavqWmxeEdKAO4Md2rSW904UgZMVtICGyu7Br1n4L/ALNvw7/Zt0R9N+Hv
+gfwj4HsZipli0PSILBZ2VdoZ/KQF2xxubJ96Z8dP2j/Av7M3hRda8feKdJ8MWEzGO2N7N+/v5QM+
+TbQrmW4mPaKJWdiQApNWnTvaEXJ+b/Ra/iM8nurf9rD4lvJGt58DvhFp829N0VvqHjPU0U4CsjM1
+hbxyAZPzJMmcZUjrwPxp/Zp8B/BXwldeLf2lv2lPih4k0e6jS1FvrHiiLwvpJnDKwW0stIjtXmlf
+aFEbNO7ZIUEsc91qfxi+N37S00MXwv8ACdn8MfB94Pn8Y+PbSQ6tcQnIL2OhgrIrd1e/eHB2k28i
+8HZ+B/8AwTr8E/C/4iQ+Otf1LxV8VPiVbNLJD4r8bX41G709pceZ9it1VLSwBCgYtIIvlyOQWz0+
+0ULSk1Hyilf79bfNt+RLWlj5Z+D37EMnx6t7jS/g38LfDP7K/wAA9VtZba68Sx+G4bf4j+N4JIxE
+/wBlWVC2l20sZlXz7oNdt8rrFFu3n7v+AX7Png39mL4RaP4E8A+HbHwv4S0OMxWWm2oPlxhmLuzM
+xLSO7szM7lmdmJYkk12ohx3p4GBWOIx1aquRv3b3td6vu+7838rIcYpakS2y4A52r0GelPMWfWnA
+YorjGFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABR
+RRQAUU15AlIkoxSuA/PFNSTca89+M/7V/wANf2fFePxl428O+H7pYfPFnc3i/bJI8gbkt1zK4yQP
+lU9RXny/treIPiLI0fw0+C/xK8WW74+z6zrUMPhXRpAUJ3lr5lvdm7C5js3PcAgZraOHqtc1tO/T
+73oB9Bs+CKbJJj6eteA2Xg79o/4lzFte8YfDn4X6axz9l8L6XNr+qAcEf6be+Xbr3BH2Jugw1Qxf
+8E3PBPigRt8RfEHxE+LzLnzIvF/iSefTbgkYO/TbfybBgQB8ptyuVDY3c1fsYL45/cr/AOS/FgdJ
+8Tf2+fhD8KddttJ1Txzpl3rV47xRaVokU2uaizIVVwbaySaUbWZQSUHJA61ycf7T3jHxPfyXXwx/
+Z78Y3ya5Lvuta8VPa+D7eZ1xCjyxT7tRbCpj57QMI0XbuBUV7d8PPhT4a+EXhy30fwn4c0HwvpNq
+gigstJsIrK3iUdAqRqqgcdAK3CmV+br+dS50o25Y/e9/krNfew1Pnyw+Gf7RnxPe6Hir4jeBfhvp
+dwGWKy8DaE+o6pArAYzqOoMYSy8jIsQDnPGBVKb/AIJa/DfxuI2+JWoePvjNJHKsoXxx4luL6yJU
+ggGwi8qxK8AFfs+GGdwbJz9JiVRwOa5rXfjP4T8ParPp914h0lNTtQDLYpcLLdx5KgZhTL8ll/h7
+irWMqrSn7vokn961/EBfhp8IvCfwY0BNI8H+F/DvhPS4gEjs9F02Gwt0AzgCOJVUYye3rXQsMdfx
+9682ufjlrniS5vLfwj4D8Rat9lA2X+sY0LTpmI4VWmBuW6/eS3ZMA4Y8ApF4N+J/jBYzrXi7RfCU
+LCUS2nhrTvtVwueExeXYKnHJOLVSSeCMVhq9ZMDvtf8AEWn+EtGuNS1W+s9L02zXfPdXc6wQQjpl
+3YhQMkDJPevK7X9tHw98QTqtr8OdN1/4l3+mhlD6PZPFpM8o/gXVJglm2M5PlyuQOxOBWon7HXw9
+vvFVhr2t+H08Xa7pf/HnqHiW4k1iazbezhoRcM6RMCxw0aqQDgYHFemR2qxRKiKsccYCqqjAUDoA
+O1EeRef9f12A8L1XwD8b/je00ereMNL+D+g+f+7tPCkcera5dQdCst9dxGCAtzxDbuy5BEwIyei+
+C37Fnw8+Bviq68SaTocmoeLtRXZd+JNcvZtX1q4Xrt+1XLPIiE87IyqZx8vAr1dV20tV7aVuVaLy
+/r8wGFMDmlRdtOorKwBRRRTAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKK
+ACiiigAooooAKKKKACkLY60OcIfpXyt+2t+2T4s+Av7SHwv8CaDBow0/4gRXgvby4geS8szHFIyN
+Ad4jBBUf6yNwfShauwH1Bq2qW+kWElzdXEFrbQrukmmkEccY9SxIAH1rxjWP+Cgfw+l8RtoPhF9e
++KHiAFk+w+C9Km1aKN1dUZJr5QthasGYZFzcxcc9KtWP7I/hHxzc2OueOUv/AIlahIiXVuvimVb6
+y05/kcG3sgq2kTBhkSCHzeAN+FUD13TLSHT7COG3hhghjGEjjQIiD0AHAqlKPX+v6+QHic3jD49f
+FAMmi+E/BfwrsZEyt/4ovW8QalEdrcHT7J4oOG2nP288Z+U9qun/ALEepeM47aT4k/F/4oeOpFgM
+V1Y2eoL4Z0m5LAbgbfTlhkZOCAks0nysQxfrXv2Mt0FCdKr2zWkUl6f57/iBwfwe/Zf+HP7P0DJ4
+H8CeE/CLPGkUkulaTBazTqowPMkVQ8h93JOSTmu6WPI5NeW/tOfG3Vvgx/wi/wDZdvp9x/bmqJYz
+/akdtiHqU2suG+uR7VreDrPUfH+nzSXXiDWLf7Pduqi0MMIZRjCnEeSPxz71L5nrJ3A7xm8oHptX
+JJPauT8TfG3wt4WSQ3WsW000Iz9mske+un9khgV5Hb/ZVST6VqDwZppmRri1F/JDMJYnvXa6aFyN
+pZDIW2cdlwPatKwsINLTybWCG3iUcJEgRR17CkogcTo/xn1PxaN2i+B/FMlk0TPFearEmkRyMHC7
+PJnYXSEglgXgUYX3GbElr46183CT3nh3w3bsSkbWUMmpXW0n7weURxowXjBjlXJzyBg9vtGegoA4
+pcyYHB2fwJjvrTZr3ijxh4iZ4zHKJ9SNlHJnrmO0EK/gQRziul8LfD/Q/BEMkeiaPpWjxzMXdbGz
+jtw7Hkk7AMknkk9a2KKOZsBghwafRRQAGiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAK
+KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//2Q==</ImageBytes>
+          <Margins>0,0,0,0</Margins>
+          <Name>Image5</Name>
+          <Page isRef="3" />
+          <Parent isRef="3" />
+        </Image5>
+        <HeaderBand1 Ref="17" type="HeaderBand" isKey="true">
+          <Border>Left, Right;White;1;Solid;False;4;Black</Border>
+          <Brush>EmptyBrush</Brush>
+          <ClientRectangle>0,1.6,7.49,0.2</ClientRectangle>
+          <Components isList="true" count="3">
+            <Text6 Ref="18" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;[0:0:0];1;Solid;False;4;Black</Border>
+              <Brush>EmptyBrush</Brush>
+              <ClientRectangle>1.1,0,6,0.4</ClientRectangle>
+              <ComponentStyle>Header3</ComponentStyle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text6</Name>
+              <Page isRef="3" />
+              <Parent isRef="17" />
+              <ShiftMode>None</ShiftMode>
+              <Text>نام کالا</Text>
+              <TextBrush>[0:0:0]</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text6>
+            <Text15 Ref="19" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;[0:0:0];1;Solid;False;4;Black</Border>
+              <Brush>EmptyBrush</Brush>
+              <ClientRectangle>7.1,0,0.39,0.4</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text15</Name>
+              <Page isRef="3" />
+              <Parent isRef="17" />
+              <ShiftMode>None</ShiftMode>
+              <Text>ردیف</Text>
+              <TextBrush>[0:0:0]</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text15>
+            <Text10 Ref="20" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;[0:0:0];1;Solid;False;4;Black</Border>
+              <Brush>EmptyBrush</Brush>
+              <ClientRectangle>0,0,1.1,0.4</ClientRectangle>
+              <ComponentStyle>Header3</ComponentStyle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text10</Name>
+              <Page isRef="3" />
+              <Parent isRef="17" />
+              <ShiftMode>None</ShiftMode>
+              <Text>مقدار
+</Text>
+              <TextBrush>[0:0:0]</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text10>
+          </Components>
+          <ComponentStyle>Header3</ComponentStyle>
+          <Conditions isList="true" count="0" />
+          <Expressions isList="true" count="0" />
+          <Name>HeaderBand1</Name>
+          <Page isRef="3" />
+          <Parent isRef="3" />
+        </HeaderBand1>
+        <DataBand1 Ref="21" type="DataBand" isKey="true">
+          <Brush>Transparent</Brush>
+          <BusinessObjectGuid isNull="true" />
+          <ClientRectangle>0,2.2,7.49,0</ClientRectangle>
+          <Components isList="true" count="3">
+            <Text8 Ref="22" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>Left, Right, Bottom;[0:0:0];1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <CanGrow>True</CanGrow>
+              <ClientRectangle>7.1,0,0.4,0.17</ClientRectangle>
+              <ComponentStyle>Data1</ComponentStyle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,9</Font>
+              <Guid>11a751099d82421084ff92b57ed9d64a</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>3,3,3,3</Margins>
+              <Name>Text8</Name>
+              <Page isRef="3" />
+              <Parent isRef="21" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{Line}</Text>
+              <TextBrush>[74:74:74]</TextBrush>
+              <TextOptions>,,,Trimming=Character,,A=0</TextOptions>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text8>
+            <Text4 Ref="23" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>Left, Right, Bottom;[0:0:0];1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <CanGrow>True</CanGrow>
+              <ClientRectangle>1.1,0,6,0.17</ClientRectangle>
+              <ComponentStyle>Data1</ComponentStyle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10</Font>
+              <Guid>c7112eecf6d54c3685b150aa17599f5d</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>3,3,3,3</Margins>
+              <Name>Text4</Name>
+              <Page isRef="3" />
+              <Parent isRef="21" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{TagMovementPrintDto.ProductName}</Text>
+              <TextBrush>[74:74:74]</TextBrush>
+              <TextOptions>,,RightToLeft=True,Trimming=Character,,A=0</TextOptions>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text4>
+            <Text13 Ref="24" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>Left, Right, Bottom;[0:0:0];1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <CanGrow>True</CanGrow>
+              <ClientRectangle>0,0,1.1,0.17</ClientRectangle>
+              <ComponentStyle>Data1</ComponentStyle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10</Font>
+              <Guid>7d482390dc0742bc99f23e9fa76c89fd</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>3,3,3,3</Margins>
+              <Name>Text13</Name>
+              <Page isRef="3" />
+              <Parent isRef="21" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{TagMovementPrintDto.SumCount}</Text>
+              <TextBrush>[74:74:74]</TextBrush>
+              <TextFormat Ref="25" type="NumberFormat" isKey="true">
+                <DecimalDigits>2</DecimalDigits>
+                <GroupSeparator>,</GroupSeparator>
+                <NegativePattern>1</NegativePattern>
+              </TextFormat>
+              <TextOptions>,,,Trimming=Character,,A=0</TextOptions>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text13>
+          </Components>
+          <Conditions isList="true" count="0" />
+          <DataRelationName isNull="true" />
+          <DataSourceName>TagMovementPrintDto</DataSourceName>
+          <Expressions isList="true" count="0" />
+          <Filters isList="true" count="0" />
+          <Name>DataBand1</Name>
+          <Page isRef="3" />
+          <Parent isRef="3" />
+          <PrintOnAllPages>True</PrintOnAllPages>
+          <Sort isList="true" count="0" />
+        </DataBand1>
+        <FooterBand1 Ref="26" type="FooterBand" isKey="true">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,2.6,7.49,5.5</ClientRectangle>
+          <Components isList="true" count="54">
+            <Image2 Ref="27" type="Image" isKey="true">
+              <Brush>Transparent</Brush>
+              <ClientRectangle>5,4,1.79,0.87</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <IconColor>68, 114, 196</IconColor>
+              <ImageBytes>/9j/4AAQSkZJRgABAQEAYABgAAD/4RD4RXhpZgAATU0AKgAAAAgABAE7AAIAAAAPAAAISodpAAQA
+AAABAAAIWpydAAEAAAAeAAAQ0uocAAcAAAgMAAAAPgAAAAAc6gAAAAgAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEFsaXJlemEgVGFoZXJp
+AAAABZADAAIAAAAUAAAQqJAEAAIAAAAUAAAQvJKRAAIAAAADNTIAAJKSAAIAAAADNTIAAOocAAcA
+AAgMAAAInAAAAAAc6gAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAADIwMjM6MDQ6MjUgMTM6MTI6MjIAMjAyMzowNDoyNSAxMzoxMjoy
+MgAAAEEAbABpAHIAZQB6AGEAIABUAGEAaABlAHIAaQAAAP/hCyFodHRwOi8vbnMuYWRvYmUuY29t
+L3hhcC8xLjAvADw/eHBhY2tldCBiZWdpbj0n77u/JyBpZD0nVzVNME1wQ2VoaUh6cmVTek5UY3pr
+YzlkJz8+DQo8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIj48cmRmOlJERiB4bWxu
+czpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPjxyZGY6
+RGVzY3JpcHRpb24gcmRmOmFib3V0PSJ1dWlkOmZhZjViZGQ1LWJhM2QtMTFkYS1hZDMxLWQzM2Q3
+NTE4MmYxYiIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIi8+PHJk
+ZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9InV1aWQ6ZmFmNWJkZDUtYmEzZC0xMWRhLWFkMzEtZDMz
+ZDc1MTgyZjFiIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iPjx4bXA6
+Q3JlYXRlRGF0ZT4yMDIzLTA0LTI1VDEzOjEyOjIyLjUxOTwveG1wOkNyZWF0ZURhdGU+PC9yZGY6
+RGVzY3JpcHRpb24+PHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9InV1aWQ6ZmFmNWJkZDUtYmEz
+ZC0xMWRhLWFkMzEtZDMzZDc1MTgyZjFiIiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2Vs
+ZW1lbnRzLzEuMS8iPjxkYzpjcmVhdG9yPjxyZGY6U2VxIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53
+My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+PHJkZjpsaT5BbGlyZXphIFRhaGVyaTwv
+cmRmOmxpPjwvcmRmOlNlcT4NCgkJCTwvZGM6Y3JlYXRvcj48L3JkZjpEZXNjcmlwdGlvbj48L3Jk
+ZjpSREY+PC94OnhtcG1ldGE+DQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAog
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgIDw/eHBhY2tldCBlbmQ9J3cnPz7/2wBDAAcFBQYFBAcGBQYIBwcIChEL
+CgkJChUPEAwRGBUaGRgVGBcbHichGx0lHRcYIi4iJSgpKywrGiAvMy8qMicqKyr/2wBDAQcICAoJ
+ChQLCxQqHBgcKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioq
+Kir/wAARCAItA2UDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QA
+tRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkK
+FhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJ
+ipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx
+8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcF
+BAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygp
+KjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJma
+oqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oA
+DAMBAAIRAxEAPwD6RooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAC
+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKK
+KKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooo
+oAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiig
+AooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAC
+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKK
+KKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooo
+oAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiig
+AooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAC
+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiqt/qVlpkHn
+ahcx28f96RsUAWqK8/1f40+EdJuntzeG4dRn90Mg1yN38ctZ1Kfb4X8Nzzx84d1PNaqjN9BXR7dR
+Xz7Frvxg8SXW60tWskz0KYAp954b+Md8V87UAoX+4+Kr2Nt5ILnv+RRXzv8A8IX8Xf8AoJv/AN/K
+fHdfGDwq372N76FeTkbs0exXSSC59C0V4XYfHjVtPvxF4s0GS2h6NIqkYNelaB8SPC/iNVFhqcQk
+b/lnIdpqJU5R3QXOqopAwZQVIIPQilrMYUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAB
+RRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFF
+FFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUU
+UAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAVXvb+006AzX1xHB
+GBnc7YrlfG3xI0rwha7d4u76TIjt4juYn8K850nwv4o+Keqf2n4qllsdKDZW2BI3D0rSMLq70Qjo
+fEHxphN4+m+ELKTVLzoHQZUGsCL4a+MPHpN94u1N7SN2yttk8D6V6n4d8B+H/C8hk0mxWOUjBkPJ
+ro6r2ij8CA4XQfhB4U0S3KGxW7dsEvNzzXY2mm2VhGI7O1hhUDACIBVmis3KUt2MAAOgxRRRUgFF
+FFAFDUdC0zV4TFqNjDOp/voK891b4DeHLy5e502WfT52bcpibAWvUaKqM5R2YHz+us+OvhLePDqU
+UmraKHwsrHJA+tew+FPGOleL9MS70udWYrl4s/Mh+lbF5ZW2oWr217Ck0TjDI4yK8B8X+FtS+FHi
+VPEnhmRzp0j5lhB4GeorVWqabMR9C0VieE/FFj4t0GHUdPkVgwHmKOqt6Vt1i1Z2YwooopAFFFFA
+BRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRSM6opZyFUDJJPSvPPGPxX0/R4WtdDZb/UecInIXHem
+ouWwHolFcN8LPF+o+MNAnu9UiVJI5dqlRjIruaJJxdmAUUUUgCiiigAooooAKKKKACiiigAooooA
+KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAo
+oooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACii
+igAooooAK4X4neO4vCOhtFbsH1C4UrEg6jPeu1urmOztJbidgscSlmJ7AV856aL34l/FcXsyNLZQ
+T4B25QIpralBN3eyEzuvhZ4BgbT18ReIE+1X938483kKM+9erKqooVFCqOgAximxRJBCsUKhEQYV
+QOAKfWcpOTuMKKKKkAooooAKKKKACiiigAooooAKp6tpdtrOlzWF9GHhmXaQRnHvVyigD598IXM3
+wx+Kk3h+7dl068YiMscDPY19BAggEcg9K8c+PPhxmsbTxHZqRPaOBIw9K9J8Iamur+EtPvEkEheF
+dxB74rep70VMRtUUUVgMKKKKACiiigAooooAKKKKACiiigAoornvEXjfQ/DKkaleIJdpIiU5JppN
+6IDoawfEfjLR/DFuX1G5UP2iU5Y15tc+O/GXjKc23hPTZLOAn/XupB2+tbei/CC2af7d4qvJdTu3
+O4hj8qnuK09mo/ExGHLqfi34lX5TSRJp2kE48w8bhXceHPhvo2hWbLJCtzcyqVkmcZJz1xXVWdnb
+2FqltaRLFFGMKqjpU1KU21ZaIDN0LQLHw5p/2LTI/Li3FjnuTWlRRWe4wooooAKKKKACiiigAooo
+oAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiig
+AooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAC
+iiigAooooAKKKKACiiigDjfivK0Pw31N0YodnUHFcl+z/pN7ZeH7u7ukKQ3DDygR19TXZ/E7T5dT
++HeqW9uMuYicVzvwM8Qz6v4NNndKFexbywR3HvXRF/uXbuLqenUUUVzjCiiigAooooAKKKKACiii
+gAooooAKKKKAMPxnZR6h4O1K3lTeDASB7ivPf2f9Rkl8PX2nybsWs525PQeles3UXn2ksR/jQr+Y
+rxP4OTtpfxA17RpGb5nZlBHvW8NackLqe40UUVgMKKKKACiiigAooooAKKxta8W6JoEbNqWoQxso
+5TdlvyrgL340jUDJa+EtJub25J2o+zKg+p9KuNOUtkK56uzKilnIVRySTjFch4k+Jvh3w5EfNu1u
+ZuQIoTuOa4qTQ/id4riWPU7uPTbWQfOqH5sGul8P/B3w7pCLJeRG/ugQxlmOeavkhH4nf0A4+78c
++NvG8otvDOmS2Fs5wZmUg49c1v8Ah/4OwpepqXim8k1K74Yo5yoNemwwRW0Yjt41jRRgKowKkpOp
+0joFiK3toLWJY7aJIkUYARcVLRRWQwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiii
+gAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKA
+CiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAK
+KKKAGyxpNE0cqhkcYYHuK8AvY734R/FEXaMw0PUpcuq/dGa+ga5/xn4VtPF3h2fT7qNWkK5ic/wt
+9a1pz5XZ7MTNq0uob6ziurZ98UqhkYdwamrw3wt401f4dakvhvxfGz2UZ2xXOOg7V7Rp+p2eqWq3
+FhcJNGwyCpzSnBx9ATuWqKKKzGFFFFABRRRQAUUUUAFFFFABRRRQAV4HbTyaD+0ZIsh2pdEjjoc1
+75XgnxDCaP8AHDSb9w2yVlJJ6Zreju15CZ73RTVlRo1fcNrDIOe1Zeo+KdE0r/j+1K3iPpvBNYpN
+7DNaivM9S+OfhqzaRLVZrp1OBtHBrB/4W34s1m5Efh/w3IFb7rSKea1VGb6Cuj2lmVRliAPUmsLV
+fG3h7Ro2a91OBSo5VWya8zHg74keJroS6zq32CB/vJG33R6VrW3wH0RbqOa+vbm72nLK7Z3U+SC+
+KX3BqQ6h8dbR5PK8PaVcX7Zxu2nFUFl+J3jjLw7dGsmPAPDYr1XS/DWj6NAsWn6fBEq9DsBP51qd
+OlHtIr4YhY8s0n4JWLv9q8UXs2pXTHLZY7a7/RvDWk+H4PK0qyjgB6kDk/jWpRWcpyluxhRRRUAF
+FFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUU
+UUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRR
+QAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQBla74b0zxFZ
+tb6papKGGAxHzL+NeT33w/8AFXgi8N34NvJbi1yT9nLdB6V7bRWkako6dBHjulfGa906++x+MtMe
+1IwDIFIxXp+m+ItJ1a2E9hfwypjn5wCKXVfD+la1E0epWUM4YYJZRn864e5+CWheYW0y7vbDJO5Y
+ZSAfwqr05eQano6TRyjMciuP9k5p9eRy/CbxDps4bw94quETOdsxzipT4M+JOePFUX/fB/xo9nHp
+ILnq9FeM3em/FjQpx9jv49TRxzxjb+tRrqPxfzzaR/lT9jfaSC57VRXjEV58X5phH5EKBuNx7Uh8
+OfFiVzv1aNd3XDdKPZd5ILnskk8MX+tlRP8AeYCqFx4k0a1VzPqdsgT737wcV5nafCDXL9hJ4i8T
+3TnqVibGKsP8BNGkB36leMT1JfOaOSmt5BqdmfiD4XHXWLf/AL6rH1L4xeEtPLKL03Dg4xEuaow/
+ArwokKpKk0rDqxbrWtpHwn8KaO7PFp6zM3eX5sUfuV3DU5S8+Plkd66VpNxcEcKxBwa8w+JXiLxJ
+4huLDUdT0s2KhgIGPGeeK+m7bw5o9nHst9NtkXrxGK8r/aDRU0nSljUACXAAGMVrRnDnSSE0UvD3
+gbxz4jsY7nVPEElpbSRDYI2ySPSt22+BGmu6Savqd1eODltzda77wj/yKOmf9e6/yrZrKVad9NB2
+Ryej/DTwxo0JSHTo5STndKN1dPDbQWyBLeFI1AwAigVLRWTk3uxhRRRUgFFFFABRRRQAUUUUAFFF
+FABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUU
+AFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQA
+UUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABR
+RRQAUUUUAFFFFABRRRQAUUUUAFeT/tAWyP4Pt7jH7yKb5TXrFee/GyCOX4cXLOuSjAqfQ1rSdpoT
+2Nz4d3Ml34B0uSXBbyQMiumrk/hj/wAk70v/AK5V1lTP4mMKKKKgAooooAKKKKACiiigAooooAKK
+KKACiiigAooooAKKr3l9a2EDTXk6QxqMkscVyF38VNDjuDb6es+oTdAsCE5NNRb2A7eiq2nXUl7Y
+RXE0DW7yDJjbqKs0gCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA
+KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAo
+oooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACii
+igAooooAKKKKACiiigArgvjMM/De8+orva5X4lWou/h/qSNHv2x7gMdKunpNAzM+DN+198OLPewY
+xEpx2rva8p/Z/G3wVOO3nmvVqqsrVGhLYKKKKyGFFFFABRRRQAUUUUAFFFFABRVG+1rTdNH+nXsM
+PGcM3OK5O++LOgxM0WmedqNwDxFAhJ+vFUoyeyA7qoLi+tbVS1zcRxBRk7mAxXmUniXx54ld4NI0
+j+zoJRhZp+Co9ajtfhDqF7L53iLXp5mY/OkbHBq/ZpfExXOq1b4l+HtNQiK5+1zchYoBuJNcxL4h
+8c+LP3Wi6cdLhIz50vBIrttF8E6DoKqbGwiEgABkZcsa3wAowBgegpc0Y7IDzaw+GV7qarN4w1ee
+6kzkwRthMehrstJ8LaNof/INsIoT/eC81r0VLm2MKKKKkAooooAKKKKACiiigAooooAKKKKACiii
+gAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKA
+CiiigAooqC8vbbT7dp7yZIY1GSznFAE9QXd9a2MRkvLiOBAMkuwFeReIPjNc6jeS6T4KsJLqdsoL
+gDgHpkVHpvwk1zxEqXfjTW7hvMXd5CMRtJrf2NlebsK50upfGvwrYXRt4ZZryQNtIhQtXPX3xvvp
+roroPhu6uIV6s6EGuu8LfCjw34Wk863tvtE//PSYZxXXxWVrBnybeJM9dqAU3KlF6K4anjyfGPxM
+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
+102MuwxlxmugtbG1sk22lvHCvoigVPRWbk3uMKKKKQBRRRQAV5h8X9BuUgtPFGjqBe6Y+9sDllr0
++oL20jvrGa1nAMcyFGBHrVwlyyuBh+BvFlv4v8NQX8LDzQNsyd1aujrwrwrcTfCz4h3OkauCmmag
++YZj90E17mjrLGrxsGVhkEHgiqqxUZabCQ6iiishhRRRQAUVQ1TW9O0a1e41G6jhRBk5YZP4V5/f
+fGqwllFv4c0+41Kc9lXpVxhKWyFc9Nd1jQvIwVRySxwBXIa58UfDWieZG94LidOPLi5ya4iPSvHX
+xCnlk1C4k0exPAjxjNdX4Z+Emg6GolvI/t90fvSS881fLCPxMDjn8bePfF2oCLw7YtZ2zN8rumOP
+c10Ph74So14NU8X3TajeNyY2OUU16VFDFBGEhjWNQMAKMYp9Dq6WirBYq2GmWWl24g0+2jgjHZBi
+rVFFYjCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigA
+ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCC+sbfUbOS1vY
+llhkGGVhXkniD4T6los7aj4EvpYX3bmtt3H4CvYqK0hUlDYTVzybwN8V5JLz+xPGSG0vkOxZXGA5
+r1hWV1DIQykZBB61zfifwHovimDF7brHODlZoxhgfXNeeJb/ABF8D3kkdkraxp6fc3nJxWjjCprH
+R9g2PaKK868O/F3TL0m18Qo2lXyHDRyjArt7TWtNvrU3FrfQSRDqwcYFZShKO6GXqzvEETzeHb+O
+MZZoGAH4VzetfFjwrorFJL8TuOoh5ritS+KfinxAkkXhPw9IbWQFPPlQ8j1FXCjNu9hXRL8E9Ysd
+J8L6kNTuorZo7psiRsHitLXvjlo9rvt9Dgkv7oHC7V+XP4V5x8LfhzF4t1LVv+Egnmje3mPmRIxA
+LH2r3nR/Avh3Q4UjstMhygwHdck1vW9nGo3LViV7HlkP/Cy/iA00iynSLJvuqRtyK2dD+BNgk32r
+xLeyahOTkjPGa9aVQqhVAAHQAUtZOvLaOg7GfpehaZo1qlvp1nFDGvTCjP51oUUVg23uMKKKKQBR
+RRQAUUUUAFFIWCjLEAe5rE1Hxp4e0kSfbtVtojH94GQZ+lNJvYDcory28+NtjI7Q6Bpd3qMucJsQ
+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
+jzVUcuta06y+BK3+Ymjb0j4TeFNJKuLAXEo/jmOc119taW9nEI7WCOFB/CigVj+D/FFr4r0CG+tm
+G/AEqd1at6uable0igoooqACiiigAooooAKKKKACiiigAooooAKKKKACiiigArP1bQNH1+GOLXdJ
+sdTjibdGl5bJMEPTIDA4NaFFAGfpOgaPoEMkWhaTY6ZHK26RLO2SEOemSFAya0KKKACiiigAoooo
+AKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigA
+ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACi
+iigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKy9W8SaTokJk1K+ihA7FufyrgL74wtqF+L
+DwdpcmozNwJCMKPxq405S2Qrnp808VvGZJ5FjQdWY4ri9f8Aiz4b0T5VuftcuSNsPNchL4N8d+Nt
+Qz4nvP7Ps1HCQt+ldZ4Y+EugeHsyTRC+uGGC8wzWnLTj8Tv6Bqct/wALH8Z+KIWXwzoJhikbatw+
+ePerNv8ACbWNbdZfGOvTXClc+VGcAGvV7e2htIRFbRJFGvRUGAKkpe1t8CsFjkdC+GXhnQVPkWCz
+O2MvMN1dXFDHBGI4Y1jReiqMAU+is3Jy3YwoooqQCmTQpcQvFMoZHG1ge4p9FAHiDQXvwo8fvdsr
+nQL5/mKfdQn19K9ps7yC/s47m0kEkMi7lYd6q65o1rr+kT6ffIHilUjkdD615H4Z1q/+Gnio+H/E
+DyNpkzYt5nPCjtzXQ/3qv1Qtj2yimQzR3EKTQOskbjKspyCKfXOMKKKKACiiigAooooAKKKKACii
+igAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKK
+ACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA
+KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKCcDJ6VQ1nWb
+LQdMlvtRlWKKMZ5PX2FeT/8ACQ+MviLdSR+HwdP0pjt88jqM9a0jTclfoK53vij4h6H4YtS01wtx
+PnasERyxNcBdeLvHHjqN08Mac1jZ9DK+QxrrfDfwn0TR/LudRT+0L8ZLzSnOTXcwwRW8YjgjWNB0
+VRgVfNCHwq7DU8q0v4LRXcEc/inUbi7uWwzpuyB7V6NpHh7S9DgWLTLOKAKMblXk/jWlRUSqSnuw
+sFFFFZjCiiigAooooAKKKKACiiigArD8V+E9P8W6Q9lqEalsfu5Mcoa3KKabTugPFdE8R618MNSO
+jeJopJ9KZ8QXPUKPrXsdneQahaR3NpIssMgyrKaq65oNh4h017LU4Flib16j6V5HcReKvhTqBNlv
+v/D+/Oz7xRfSt7Krto/zFse20Vi+GvFel+KdPW50ydWOPmjJ+ZTW1WDTTsxhRRRSAKKKKACiiigA
+ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACi
+iigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKK
+KACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAPBdev5fGvx
+TbRNduhaaZbPhYycB+a9r0qHTbCxjs9MaFYYlwFRhWF4p+HOh+KX8+6iMN1g4miOD+PrXHzfBSa1
+t3bSNduIpsfKu7AP1rplKE4pXtYnVHrW9f7y/nTq8NHwu8br93Wm/wC/xq0ngH4ixoETxFIFUYA8
+41Pso/zId2ezlgoyxAHvSebH/fX868auvAPxDvFCz66CB0w+Krr8LfHLMN2u7Vzz+9ORT9lDrJBd
+ntvmx/31/OjzY/76/nXllr8JdXMebzxTdh/SNv8A61WP+FS3n/Q03/8A30P8Knkh/MF2eiPqVkjE
+PdwgjqC44qk3inQ0Yq2qWwI6/OK4BPglE1wHuddvJATlvnOTVo/A/wAPn7090fq9PlpfzBqdp/wl
+ehf9BS2/77rPl+IvhaKRkfVocqcHBrKj+DvhRIwrW0jEDqZDzTv+FPeEv+fJv++qVqXdhqLcfF/w
+lbzGM3pbHdV4qL/hcvhL/n7f/vmr1n8LfClmrBdNR8/3zmrifD7wvG4ZdJgyDkcU/wB15hqYNz8a
+PDEUW6F5Z2J4VVqoPjhoR/5dLr/viu4HhjRB00y2/wC/Ypf+Ea0Uf8wy2/79ilel2DU4sfGfSSMj
+Tr4j1ERqK5+NFksWbTSL2V/QxkV6IunWSKFW0hAHQBBS/YLT/n2i/wC+BS5qfYNTy7/hdj/9C/df
+98mo5vjMtzC0M/hu4kjcYZWQkGvVf7Ps/wDn1h/74FH9n2f/AD6w/wDfAp81P+ULM+YdX1iW01v+
+1PCOnXuluxy8Sg7TXaab8e7izsY4da0mUzqMM+CN3vXtX9n2f/PrD/3wKztU8J6JrFu8V7p8Lbhj
+cEAIrV1oSSUois0edWvx3hvJVitdHmmkchVSPksT2rXPxO1NWIfwrfKw6hlwRWHd/BCXS7oX/hTU
+2huo5BJGr9ARyKvD4l6r4YYWnjjRHjZeBdwjKyY7+1Eo03/DVw16l3/hatzCwa88N30cX8TBc4qe
+3+L+kSSbZ7G/hT++0BxXR6D4p0PxPYLPYTwsrcGN8ZH4VrfYLT/n2h/74FZNxWjiM43/AIW94X3Y
+M8wPvE3+FO/4W54W43XMig92jIrpW8OaOzlm023JPU+WKiuPCehXUJjm0y3Kn/YxSvT7MNSvaeO/
+DV7AZYtXtgi/e3uBj61a/wCEq0L/AKClt/38FZs3w48Kzxsj6TDgjGQMH86of8Kk8Kf8+R/76pfu
+/MNTpIfEejzyBItSt2Y9AHFXI722lYLHcRsx6AODmuKufg/4amUeRHLbsP4o3warP8IbSBkk0vV7
+61mQ5DiQn+dFodw1PRaK85uPBnjCzfzdL8USTFRwk6jn26CqC6t8R9BDy31gmoxDqE6/UU/Z32YX
+PVaK8avPj2NJxFq2izQT91YYzXTeB/i5o3jW8FlBG9vdEZCMeDSdOaV7Bc7+iiisxhRRRQAUUUUA
+FFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAU
+UUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRR
+RQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFF
+ABRRRQAUUUUAFVb/AE2z1S3MN/bxzxns4zirVFAHmes/BuxeRrnw3eTaZcfeCox2k/SsNtP+J/hl
+nmiuRqMKDJXOcj6V7RRWyrS66isePRfGfUNLgij8QaFPHMfvNsIBHtW5Z/GvwxcQhp2lgfoUZea7
+u70uxvtv2y0hm29N6A4rJm8C+G7iUySaTb7j1wtNypP7Ng1Ktr8SvCt1s2apGpfoG4rS/wCEs0H/
+AKClt/33WNd/CvwndsC2mJHj+4cZqs/wf8KNGVW0kQkcMJDxS/deYanRf8JZoX/QUtv++6mt/Eej
+3TFYNRt3I6gSCuJPwR8On/lrc/8AfVCfBLQI23R3N2h9VkIo5aXdhqd6dV09VJa8gAHU+YKov4u0
+BAd2q2wA6/PXGJ8FtNF8JJNSvJLfPMJkPPtnNaq/CLwkGBNizYOcGQ80rU11DUxfGOu/DfxBb/Z9
+ZkjnPUSRL8y/jXk/iTS9A8L65Z3Hw91CWeVSGZoyWHPbPrX0LF8P/C8TApo9uCP9mtJPDujxsCmm
+24I6fuxWkKsYPS4WbDw7dXN74dsbi+GLiSFWfIxzitKgAAAAYA6AUVzvVjCiiikAUUUUAFFFFABR
+RRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFF
+FABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUU
+AFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQA
+UUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABR
+RRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFF
+FABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUU
+AFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQA
+UUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABR
+RRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFF
+FABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUU
+AFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQA
+UUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABR
+RRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFF
+FABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUU
+AFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQA
+UUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABR
+RRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFF
+FABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUU
+AFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQA
+UUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABR
+RRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFF
+FABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUU
+AFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQA
+UUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABR
+RRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQB/9k=</ImageBytes>
+              <Margins>0,0,0,0</Margins>
+              <Name>Image2</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <Stretch>True</Stretch>
+            </Image2>
+            <Text69 Ref="28" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>5.1,4.1,2.4,0.7</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text69</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>: مسئول ارسال
+تاریخ و امضا
+{DateTimeString}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+            </Text69>
+            <Image4 Ref="29" type="Image" isKey="true">
+              <Brush>Transparent</Brush>
+              <ClientRectangle>2.6,4,1.71,0.85</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <IconColor>68, 114, 196</IconColor>
+              <ImageBytes>/9j/4AAQSkZJRgABAQEAYABgAAD/4RD4RXhpZgAATU0AKgAAAAgABAE7AAIAAAAPAAAISodpAAQA
+AAABAAAIWpydAAEAAAAeAAAQ0uocAAcAAAgMAAAAPgAAAAAc6gAAAAgAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEFsaXJlemEgVGFoZXJp
+AAAABZADAAIAAAAUAAAQqJAEAAIAAAAUAAAQvJKRAAIAAAADMDcAAJKSAAIAAAADMDcAAOocAAcA
+AAgMAAAInAAAAAAc6gAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAADIwMTg6MTI6MjQgMTA6NDk6MDkAMjAxODoxMjoyNCAxMDo0OTow
+OQAAAEEAbABpAHIAZQB6AGEAIABUAGEAaABlAHIAaQAAAP/hCyFodHRwOi8vbnMuYWRvYmUuY29t
+L3hhcC8xLjAvADw/eHBhY2tldCBiZWdpbj0n77u/JyBpZD0nVzVNME1wQ2VoaUh6cmVTek5UY3pr
+YzlkJz8+DQo8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIj48cmRmOlJERiB4bWxu
+czpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPjxyZGY6
+RGVzY3JpcHRpb24gcmRmOmFib3V0PSJ1dWlkOmZhZjViZGQ1LWJhM2QtMTFkYS1hZDMxLWQzM2Q3
+NTE4MmYxYiIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIi8+PHJk
+ZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9InV1aWQ6ZmFmNWJkZDUtYmEzZC0xMWRhLWFkMzEtZDMz
+ZDc1MTgyZjFiIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iPjx4bXA6
+Q3JlYXRlRGF0ZT4yMDE4LTEyLTI0VDEwOjQ5OjA5LjA3MjwveG1wOkNyZWF0ZURhdGU+PC9yZGY6
+RGVzY3JpcHRpb24+PHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9InV1aWQ6ZmFmNWJkZDUtYmEz
+ZC0xMWRhLWFkMzEtZDMzZDc1MTgyZjFiIiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2Vs
+ZW1lbnRzLzEuMS8iPjxkYzpjcmVhdG9yPjxyZGY6U2VxIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53
+My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+PHJkZjpsaT5BbGlyZXphIFRhaGVyaTwv
+cmRmOmxpPjwvcmRmOlNlcT4NCgkJCTwvZGM6Y3JlYXRvcj48L3JkZjpEZXNjcmlwdGlvbj48L3Jk
+ZjpSREY+PC94OnhtcG1ldGE+DQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAog
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgIDw/eHBhY2tldCBlbmQ9J3cnPz7/2wBDAAcFBQYFBAcGBQYIBwcIChEL
+CgkJChUPEAwRGBUaGRgVGBcbHichGx0lHRcYIi4iJSgpKywrGiAvMy8qMicqKyr/2wBDAQcICAoJ
+ChQLCxQqHBgcKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioq
+Kir/wAARCAFjAX0DASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QA
+tRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkK
+FhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJ
+ipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx
+8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcF
+BAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygp
+KjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJma
+oqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oA
+DAMBAAIRAxEAPwD6RooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAC
+iiigAooooAKKKKACiiigAooooAKKKKACiiigAoozRQAUUZozQAYooooAKKKKACiiigAooooAKKKK
+ACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA
+KKKKACiisPxR4y8PeDLFbvxPq1vp8bZ8tZCWkkwQDsjXLPjcudoOAcnAoA3M1h+KPGXh7wZYrd+J
+9Wt9PjfPlrIS0kmCAdka5Z8blztBwDk4FeZXHj74k/EOQW3w08NSeHtMkRJBrmvRhCysodWjQhlI
+O1lyolyHU/J1roNG+C2kDVDrfjm+uPGetNkfaNUGYIgWc7Y7fJVV/efdO4AjKhelAGHP8TvHHjr7
+Tb/Cfwrs04zCGLxHqj+XEyHchljiYDO1wTx5hAXDJlto2LD4R6sJJbnWvid4vubySVnLWd4LaEbh
+yBCQ6jknAGABgADGa9MxilxigDzh/g6XdnPxG8fAscnbrYA/ACPArk/ih4JvvBHwx1bXdK8f+NZ7
+q0MJjW61gsuXmRDnaqnox4zivc685+PgRvgjromYrGWtQ7AZIH2qLJoA9GFFAooAKKKKACiiigAo
+oooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoooNAGJ4u8X6P
+4H8Nz634guPJtovlRFAMkzkHbGi/xMcHjoACSQASOR/4XJ/1Tn4gf+CP/wCzqhrej2viH9p/SYNW
+Ms9vpHh0anaQGQiOO4F1t37emcbT7lFznGK9XxmgDF8I+L9H8ceHINa8P3HnW0vyujACSBxjdG6/
+wsMj2IIIJBBO3XjfiXRLr4c/GTSfF+g3WNL8V6nDpeq6UMRq00gISYYUg4ILknDbt3zYkbb7HQAt
+FUdW1zStBtVudc1Oz023d/LWW8nWJWbBO0FiBnAJx7GvMr7462uu340X4UaTceKtZlhaVXZTbW0A
+Ab5naTaThtnHyg7wA4bigD1uuN8YfFjwb4Hkkt9d1iP7ciM32G2UzTEhQwUqvCFgy7d5UHPXAJHG
+w/DX4heNoVm+JHji4020m83zNE0JREoikQfunlHDYPykMJRgHDHcTXU+D/gz4J8FxRtYaRHe3iOs
+gv8AUVWeYMrFlZSRtQjPVAucLnJGaAOah1f4w+Po7ebR9Ms/h/pwdDJLqP8ApF3INzq+2NkwAAAd
+rqhJAIfBOOg8J/Bzw94dv11jVXuPEniE7Gk1bV3M0gdQmCitkJgoCp5dQcbiK9AooATFLRRQAUUU
+UAFeWfHSa51PSdA8GabcvFdeJtUS2lVLUzH7KozLJjHAQtG55U4B5wGr1OvMtZSXWP2l/Ddm0vlR
+aDodzqijbu84zN9nK9tuOGzz0xgZzQB6YBiloooAKKKKACiiigAooooAKKKKACiiigAooooAKKKK
+ACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA8o+JNl4s8MeOrP4h+DtLj14Jp66Tf6WI
+3M3kmfzN8e05JJO3odvXawztvD4ycc/Djx//AOCP/wCzr0k0UAeAfEvxvceNB4T0qw8P+KPDF2fE
+tm9vqWr6SI4o5PnVSMuQzAtu2nqFNdt/whPxO/6K5/5bVt/8VR8ZP+ZC/wCxz0//ANqV6TQB5Jov
+7P8ApH/CR3PiHx5qtx4u1aebzS1zH5MHBUrmME7sbSNpOzaQuzAFem6Voml6FatbaHplnptu7mRo
+bO3WFGYgDcQoAzgAZ9hV6igAooooAKKKKACiiigAooooAK82/wCbpv8AuTP/AG9r0mvNs/8AGU3/
+AHJn/t7QB6TRRmkzQAtFZur+JND8P+T/AG9rOn6Z5+7yvtt0kPmbcZ27iM4yM49RWlQAUUUUAFFF
+FABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQB5t8Y
+lZz4DCgk/wDCZaeeB0A8zNek15v8Yx/yIhyOPGWncev369IFABRRRQAUUUUAFFFFABRRRQAUUUUA
+Feb+PPAXia/8b6V4z8A6zbWOsWkAsri2v932a5ttzPtO1SfvHBHfggqVBPpFFAHm2Pjd/wBSB/5O
+1nXfh743a3qaLeeLvDugae8RjmGkWzzMOD8yiVN24kgcSLgDI56+tUUAfP2rfAa+1Dxx9gijJ0S4
+hWS/8TX1+91qN182Wh2khFbhQG8s4Vc7ySY6+gRSYpRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQ
+AUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRQaAPNviR/xM/iR8N/D8/y2k+pz6mzp
+xIJbSHfGATxtJc7hjJGMEV6QK8uey/4ST9pxLuO5uJLTwloyiSNZMRw3lwXAUq3XdC24svdEBPGK
+9SFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUU
+UUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUhpaiubmCztZbq7mjgt4UMkssrBUjQ
+DJZieAABkk0AebfDaV9V+KnxL1uCCSOxk1C205HkKgtNaxNHKMAk4yVIJ6hh3BA9Orzb4L/vbHxj
+fRfPaX3iy/uLW4XmO4iJQB0boy5VhkZGQa9JoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAC
+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKK
+KKACuW+J9zBa/CjxTJdTRwo2k3MYaRgoLvEyquT3LMAB3JArqa82/aC/5IV4h/7dv/SmKgDb+FOn
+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
+snkNwioRmeMlsEMD0OMfhWz4bmvvBfj6Xwrql20tjegm0ef5gDzjr+Fdd448F3GueINF1rR1VL6x
+fbJLv27os52+/Jb8zW9q3hPTNdvrK81GHdcWbBo3BxyKt1bofKzy6bTPEWtvrVp4l8P32p38wNtY
+3boqQQoc/NxgehyBk4Fej+AvDV14V8MRade3X2mVTncBgD2rpsY6UVi5tqxSikFFFFZlBRRRQAUU
+UUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRR
+QAUUUUAFFFFABRRRQAVleJdCg8SeH7rS7liqXCFd46qfUVq0U02tUBh6N4Zt9M8Hp4euJHvLUQvA
+5ckF0bOQSOnBPSsO0+FWj27WiXeo6vqNnaOHisL26D24IBx8gUdM9O/Q5BIruKKfM0KyEApaKKkY
+UUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABR
+RRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFF
+FABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAf/Z</ImageBytes>
+              <Margins>0,0,0,0</Margins>
+              <Name>Image4</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <Stretch>True</Stretch>
+            </Image4>
+            <Text67 Ref="30" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>2.7,4.1,2.4,0.7</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text67</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>: مجوز مدیریت
+تاریخ و امضا
+</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+            </Text67>
+            <Text5 Ref="31" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>6,0,1.5,0.3</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text5</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>: صورت جلسه تحویل بار </Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text5>
+            <Text1 Ref="32" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;[0:0:0];1;Solid;False;4;Black</Border>
+              <Brush>EmptyBrush</Brush>
+              <ClientRectangle>4.8,0.3,2.69,0.5</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text1</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>مشخصات تحویل دهنده</Text>
+              <TextBrush>[0:0:0]</TextBrush>
+              <Type>Expression</Type>
+            </Text1>
+            <Text21 Ref="33" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;[0:0:0];1;Solid;False;4;Black</Border>
+              <Brush>EmptyBrush</Brush>
+              <ClientRectangle>2.5,0.3,2.29,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text21</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>نام و نام خانوادگی</Text>
+              <TextBrush>[0:0:0]</TextBrush>
+              <Type>Expression</Type>
+            </Text21>
+            <Text22 Ref="34" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;[0:0:0];1;Solid;False;4;Black</Border>
+              <Brush>EmptyBrush</Brush>
+              <ClientRectangle>0.1,0.3,2.39,0.7</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text22</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>:تاریخ و امضای سرپرست انبار</Text>
+              <TextBrush>[0:0:0]</TextBrush>
+              <Type>Expression</Type>
+            </Text22>
+            <Text23 Ref="35" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;[0:0:0];1;Solid;False;4;Black</Border>
+              <Brush>EmptyBrush</Brush>
+              <ClientRectangle>2.5,0.5,2.29,0.3</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text23</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>سعید شیروانی</Text>
+              <TextBrush>[0:0:0]</TextBrush>
+              <Type>Expression</Type>
+            </Text23>
+            <Text7 Ref="36" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;[0:0:0];1;Solid;False;4;Black</Border>
+              <Brush>EmptyBrush</Brush>
+              <ClientRectangle>2.5,0.8,4.99,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text7</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>اقلام فوق در ساعت               مورخ               بصورت صحیح و سالم تحویل مسئول ارسال گردید</Text>
+              <TextBrush>[0:0:0]</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text7>
+            <Text28 Ref="37" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>6,1,1.5,0.3</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text28</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>: اطلاعات بارنامه و راننده</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text28>
+            <Text30 Ref="38" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>6.4,1.3,1.1,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text30</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>فرستنده</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text30>
+            <Text33 Ref="39" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>6.4,1.5,1.1,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text33</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>شماره تماس گیرنده</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text33>
+            <Text42 Ref="40" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>6.4,1.7,1.1,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text42</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>شماره مجوز</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text42>
+            <Text43 Ref="41" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>6.4,1.9,1.1,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text43</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>مبلغ بیمه</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text43>
+            <Text44 Ref="42" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>6.4,2.1,1.1,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text44</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>مبلغ کرایه</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text44>
+            <Text46 Ref="43" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>3.3,1.3,3.1,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,11,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text46</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>شرکت فن آوران تهویه پیام</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text46>
+            <Text47 Ref="44" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>3.3,1.5,3.1,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text47</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{شماره_تماس_گیرنده}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text47>
+            <Text48 Ref="45" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>3.3,1.7,3.1,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,9,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text48</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{Document}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text48>
+            <Text49 Ref="46" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>3.3,1.9,3.1,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text49</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{ارزش_محموله}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text49>
+            <Text50 Ref="47" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>3.3,2.1,3.1,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text50</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{کرایه_حمل}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text50>
+            <Text52 Ref="48" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>2.4,1.3,0.9,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text52</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>گیرنده</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text52>
+            <Text53 Ref="49" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>2.4,1.5,0.9,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text53</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>نوع وسیله حمل</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text53>
+            <Text54 Ref="50" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>2.4,1.7,0.9,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text54</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>شماره شهربانی</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text54>
+            <Text55 Ref="51" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>2.4,1.9,0.9,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text55</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>نحوه ارسال</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text55>
+            <Text56 Ref="52" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>2.4,2.1,0.9,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text56</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>باربری/پایانه</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text56>
+            <Text57 Ref="53" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0.1,1.3,2.3,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,11,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text57</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{نام_تحویل_گیرنده}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextOptions>,,RightToLeft=True,,,A=0</TextOptions>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text57>
+            <Text58 Ref="54" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0.1,1.5,2.3,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text58</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{TruckType}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextOptions>,,RightToLeft=True,,,A=0</TextOptions>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text58>
+            <Text59 Ref="55" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0.1,1.7,2.3,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text59</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{TruckPlaque}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextOptions>,,RightToLeft=True,,,A=0</TextOptions>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text59>
+            <Text60 Ref="56" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0.1,1.9,2.3,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text60</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{نحوه_ارسال}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextOptions>,,RightToLeft=True,,,A=0</TextOptions>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text60>
+            <Text61 Ref="57" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0.1,2.1,2.3,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text61</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text61>
+            <Text45 Ref="58" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>6.4,2.3,1.1,0.4</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text45</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>آدرس گیرنده</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+            </Text45>
+            <Text51 Ref="59" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0.1,2.3,6.3,0.4</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text51</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{آدرس_گیرنده}
+</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+            </Text51>
+            <Text62 Ref="60" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>Top;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>6.2,2.7,1.3,0.4</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text62</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>مشخصات راننده</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text62>
+            <Text68 Ref="61" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0.1,3.1,2.5,0.5</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text68</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>: تاریخ و امضا راننده</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+            </Text68>
+            <Text72 Ref="62" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>5.2,2.7,1,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text72</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>نام و نام خانوادگی</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text72>
+            <Text73 Ref="63" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>5.2,2.9,1,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text73</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>شماره تلفن همراه</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text73>
+            <Text74 Ref="64" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>2.6,3.1,4.9,0.5</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text74</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>اینجانب راننده خودرو با مشخصات ذکر شده بالا کالای فوق الذکر را سالم تحویل گرفته و با نهایت دقت
+ ضمن استفاده از لوازم مناسب (چادر،نایلون و ...) جهت محافظت از و حمل صحیح آن قبول می نمایم 
+هرگونه مسئولیت ناشی از آسیب دیدن کالا در حین حمل را عهده دار و جوابگو خواهم بود
+</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+            </Text74>
+            <Text78 Ref="65" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>2.6,2.7,1.3,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text78</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>شماره گواهینامه</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text78>
+            <Text79 Ref="66" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>2.6,2.9,1.3,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text79</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>کد ملی</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text79>
+            <Text83 Ref="67" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0.1,2.7,2.5,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text83</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{TruckDriverLicenseCode}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text83>
+            <Text84 Ref="68" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0.1,2.9,2.5,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text84</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{TruckDriverNationalCode}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text84>
+            <Text63 Ref="69" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>3.9,2.7,1.3,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text63</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{TruckDriverName}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text63>
+            <Text64 Ref="70" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>3.9,2.9,1.3,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text64</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{TruckDriverPhone}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text64>
+            <Text65 Ref="71" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0.1,3.6,7.4,0.4</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,14,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text65</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>" مشتری گرامی لطفا در تحویل گرفتن کالای خود از راننده دقت لازم را مبذول فرمایید"
+</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text65>
+            <Text66 Ref="72" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0.2,4.1,2.5,0.7</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text66</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>: نگهبانی
+تاریخ و امضا</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+            </Text66>
+            <Text70 Ref="73" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>6.4,4.8,0.9,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text70</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>: توزیع نسخ</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text70>
+            <Text71 Ref="74" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>4.1,4.8,1.3,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text71</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>: ارسال و دریافت (بایگانی)</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text71>
+            <Text76 Ref="75" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0.3,4.8,1.3,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text76</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>: نگهبانی</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text76>
+            <Text75 Ref="76" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>2.1,4.8,1.3,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text75</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>: تحویل گیرنده</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text75>
+            <Text3 Ref="77" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0.1,2.1,2.3,0.2</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text3</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{عنوان_باربری}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextOptions>,,RightToLeft=True,,,A=0</TextOptions>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text3>
+            <Text2 Ref="78" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>6.4,5,0.9,0.3</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,10</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text2</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>:کوتاژها</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text2>
+            <Text9 Ref="79" type="Text" isKey="true">
+              <Anchor>Top, Right</Anchor>
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0.2,5,6.6,0.3</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Font>Calibri,8</Font>
+              <HorAlignment>Right</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text9</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ShiftMode>None</ShiftMode>
+              <Text>{کوتاژهای_ارسال_شده}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text9>
+            <StartPointPrimitive7 Ref="80" type="Stimulsoft.Report.Components.StiStartPointPrimitive" isKey="true">
+              <ClientRectangle>0,0,0,0</ClientRectangle>
+              <Conditions isList="true" count="0" />
+              <Expressions isList="true" count="0" />
+              <Name>StartPointPrimitive7</Name>
+              <Page isRef="3" />
+              <Parent isRef="26" />
+              <ReferenceToGuid>30190b6e657b409b8afdeb627268b301</ReferenceToGuid>
+            </StartPointPrimitive7>
+          </Components>
+          <Conditions isList="true" count="0" />
+          <Expressions isList="true" count="0" />
+          <Name>FooterBand1</Name>
+          <Page isRef="3" />
+          <Parent isRef="3" />
+          <PrintAtBottom>True</PrintAtBottom>
+        </FooterBand1>
+        <RectanglePrimitive1 Ref="81" type="RectanglePrimitive" isKey="true">
+          <BottomSide>False</BottomSide>
+          <ClientRectangle>0,2.6,7.5,8.3</ClientRectangle>
+          <Color>Black</Color>
+          <Conditions isList="true" count="0" />
+          <Expressions isList="true" count="0" />
+          <Guid>30190b6e657b409b8afdeb627268b301</Guid>
+          <Name>RectanglePrimitive1</Name>
+          <Page isRef="3" />
+          <Parent isRef="3" />
+        </RectanglePrimitive1>
+        <EndPointPrimitive7 Ref="82" type="Stimulsoft.Report.Components.StiEndPointPrimitive" isKey="true">
+          <ClientRectangle>7.5,10.9,0,0</ClientRectangle>
+          <Conditions isList="true" count="0" />
+          <Expressions isList="true" count="0" />
+          <Name>EndPointPrimitive7</Name>
+          <Page isRef="3" />
+          <Parent isRef="3" />
+          <ReferenceToGuid>30190b6e657b409b8afdeb627268b301</ReferenceToGuid>
+        </EndPointPrimitive7>
+        <RectanglePrimitive2 Ref="83" type="RectanglePrimitive" isKey="true">
+          <ClientRectangle>0,0,2.1,1.1</ClientRectangle>
+          <Color>Black</Color>
+          <Conditions isList="true" count="0" />
+          <Expressions isList="true" count="0" />
+          <Guid>d500e12f26274a2ca73eff8e4f540e13</Guid>
+          <Name>RectanglePrimitive2</Name>
+          <Page isRef="3" />
+          <Parent isRef="3" />
+        </RectanglePrimitive2>
+        <RectanglePrimitive3 Ref="84" type="RectanglePrimitive" isKey="true">
+          <ClientRectangle>2.1,0,5.4,0.93</ClientRectangle>
+          <Color>Black</Color>
+          <Conditions isList="true" count="0" />
+          <Expressions isList="true" count="0" />
+          <Guid>79693de26e0b44139d1562cd5eace43f</Guid>
+          <Name>RectanglePrimitive3</Name>
+          <Page isRef="3" />
+          <Parent isRef="3" />
+        </RectanglePrimitive3>
+        <HorizontalLinePrimitive1 Ref="85" type="HorizontalLinePrimitive" isKey="true">
+          <ClientRectangle>0,10.9,7.5,0.01</ClientRectangle>
+          <Color>Black</Color>
+          <Conditions isList="true" count="0" />
+          <EndCap Ref="86" type="Cap" isKey="true">
+            <Color>Black</Color>
+          </EndCap>
+          <Expressions isList="true" count="0" />
+          <Name>HorizontalLinePrimitive1</Name>
+          <Page isRef="3" />
+          <Parent isRef="3" />
+          <StartCap Ref="87" type="Cap" isKey="true">
+            <Color>Black</Color>
+          </StartCap>
+        </HorizontalLinePrimitive1>
+        <EndPointPrimitive1 Ref="88" type="Stimulsoft.Report.Components.StiEndPointPrimitive" isKey="true">
+          <ClientRectangle>7.5,0.93,0,0</ClientRectangle>
+          <Conditions isList="true" count="0" />
+          <Expressions isList="true" count="0" />
+          <Name>EndPointPrimitive1</Name>
+          <Page isRef="3" />
+          <Parent isRef="3" />
+          <ReferenceToGuid>79693de26e0b44139d1562cd5eace43f</ReferenceToGuid>
+        </EndPointPrimitive1>
+        <EndPointPrimitive9 Ref="89" type="Stimulsoft.Report.Components.StiEndPointPrimitive" isKey="true">
+          <ClientRectangle>7.5,5.4,0,0</ClientRectangle>
+          <Conditions isList="true" count="0" />
+          <Expressions isList="true" count="0" />
+          <Name>EndPointPrimitive9</Name>
+          <Page isRef="3" />
+          <Parent isRef="3" />
+          <ReferenceToGuid>b4add9a9935c4fc9bdc9b6c34c22ee91</ReferenceToGuid>
+        </EndPointPrimitive9>
+      </Components>
+      <Conditions isList="true" count="0" />
+      <Expressions isList="true" count="0" />
+      <Guid>d8f0745f1519452a916daf3a2d51d12f</Guid>
+      <Margins>0.39,0.39,0.39,0.39</Margins>
+      <Name>Page1</Name>
+      <PageHeight>11.69</PageHeight>
+      <PageWidth>8.27</PageWidth>
+      <PaperSize>A4</PaperSize>
+      <Report isRef="0" />
+      <RightToLeft>True</RightToLeft>
+    </Page1>
+  </Pages>
+  <ReferencedAssemblies isList="true" count="8">
+    <value>System.Dll</value>
+    <value>System.Drawing.Dll</value>
+    <value>System.Windows.Forms.Dll</value>
+    <value>System.Data.Dll</value>
+    <value>System.Xml.Dll</value>
+    <value>Stimulsoft.Controls.Dll</value>
+    <value>Stimulsoft.Base.Dll</value>
+    <value>Stimulsoft.Report.Dll</value>
+  </ReferencedAssemblies>
+  <ReportAlias>Report</ReportAlias>
+  <ReportChanged>1/20/2026 10:39:30 AM</ReportChanged>
+  <ReportCreated>5/22/2022 11:49:22 AM</ReportCreated>
+  <ReportFile>C:\inetpub\wwwroot\Client_0116\wwwroot\reports\ExitAction-Detail_6_Main.mrt</ReportFile>
+  <ReportGuid>a8fdfd4b2c7142448df8b98367aa1dc1</ReportGuid>
+  <ReportName>Report</ReportName>
+  <ReportUnit>Inches</ReportUnit>
+  <ReportVersion>2022.1.1.0</ReportVersion>
+  <Script>using System;
+using System.Drawing;
+using System.Windows.Forms;
+using System.Data;
+using Stimulsoft.Controls;
+using Stimulsoft.Base.Drawing;
+using Stimulsoft.Report;
+using Stimulsoft.Report.Dialogs;
+using Stimulsoft.Report.Components;
+
+namespace Reports
+{
+    public class Report : Stimulsoft.Report.StiReport
+    {
+        public Report()        {
+            this.InitializeComponent();
+        }
+
+        #region StiReport Designer generated code - do not modify
+		#endregion StiReport Designer generated code - do not modify
+    }
+}
+</Script>
+  <ScriptLanguage>CSharp</ScriptLanguage>
+  <Styles isList="true" count="0" />
+</StiSerializer>

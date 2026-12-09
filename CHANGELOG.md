@@ -9,6 +9,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - `FastReportImporter` in `AReport.Core` (`Import`, `ImportAllPages`, `ImportFile`, `ImportAllPagesFile`), returning the same `ImportResult` as the Stimulsoft importer.
 
 ### Fixed
+- Stimulsoft import, found with a real report: a data band whose own height is 0 (it grows with its cells) now gets the height of its lowest cell instead of producing an invalid design; the columns of a business-object data source (`Name,System.Type`) are read into the dictionary; the page variables `PageNumberThrough`, `TotalPageCountThrough` and `PageNofMThrough` are mapped like their plain forms; and an empty picture placeholder without a size is skipped quietly instead of being reported.
 - FastReport import no longer warns about the empty script skeleton that FastReport writes into every report; only a script with real code is reported, with the names of its methods.
 - FastReport import: a data band without a data source in the file (applications often set it in code) now repeats over the source its fields refer to (for example `[Table.Size]`), adds that source to the dictionary (its description says it was inferred, so no import message is needed). Fields of several sources are reported. It used to print once.
 
@@ -18,6 +19,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The designer's prompt about saving the other pages of an imported report no longer names Stimulsoft.
 
 ### Tests
+- A real Stimulsoft report (`tests/AReport.Core.Tests/Fixtures/ExitAction-Detail_6_Main.mrt`: A4, Persian right-to-left text, logo and stamps, a business-object list, a large signature form as the footer, 28 variables) is imported, laid out, saved, loaded and rendered in `StimulsoftRealWorldTests`, with small synthetic tests for each fix it led to.
 - A real FastReport report (`tests/AReport.Core.Tests/Fixtures/RepRegisterTab2.frx`: landscape, Persian right-to-left text, a logo, page header and footer, a data source set in code) is imported, laid out, saved, loaded and rendered in `FastReportRealWorldTests`, so the importer is checked against a real file on every test run.
 - Importer tests for the FastReport format (synthetic reports modeled on the real files), view-model tests for the FastReport import workflow, and tests for the shared color names.
 

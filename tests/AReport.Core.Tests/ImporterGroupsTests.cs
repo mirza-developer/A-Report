@@ -303,3 +303,145 @@ public class StimulsoftMultiPageImportTests
         Assert.Throws<ReportException>(() => _importer.ImportAllPages("""<StiSerializer><Pages/></StiSerializer>"""));
     }
 }
+
+/// <summary>What a real Stimulsoft report (see <see cref="StimulsoftRealWorldTests"/>) showed the importer to handle, as small cases.</summary>
+public class StimulsoftRealWorldFindingsTests
+{
+    private readonly StimulsoftImporter _importer = new();
+
+    private static string Mrt(string components, string dictionary = "") => $"""
+        <?xml version="1.0" encoding="utf-8" standalone="yes"?>
+        <StiSerializer version="1.02" type="Net" application="StiReport">
+          <Dictionary Ref="1" type="Dictionary" isKey="true">{dictionary}</Dictionary>
+          <ReportName>Demo</ReportName>
+          <ReportUnit>Inches</ReportUnit>
+          <Pages isList="true" count="1">
+            <Page1 Ref="2" type="Page" isKey="true">
+              <Components isList="true" count="1">{components}</Components>
+              <Margins>0.39,0.39,0.39,0.39</Margins>
+              <PageHeight>11.69</PageHeight>
+              <PageWidth>8.27</PageWidth>
+            </Page1>
+          </Pages>
+        </StiSerializer>
+        """;
+
+    private static string Cell(string name, string rect, string text, string extra = "") =>
+        $"""<{name} Ref="9" type="Text" isKey="true"><ClientRectangle>{rect}</ClientRectangle><Name>{name}</Name><Text>{text}</Text>{extra}</{name}>""";
+
+    private static string DataBand(string rect, string children, string name = "DataBand1") =>
+        $"""<{name} Ref="7" type="DataBand" isKey="true"><ClientRectangle>{rect}</ClientRectangle><Components isList="true" count="1">{children}</Components><DataSourceName>Items</DataSourceName><Name>{name}</Name></{name}>""";
+
+    // ---------- a data band of height 0 ----------
+
+    [Fact]
+    public void A_data_band_of_height_zero_is_as_tall_as_the_lowest_of_its_cells()
+    {
+        string cells = Cell("A", "0,0,1,0.17", "{Items.Name}") + Cell("B", "1,0.05,1,0.2", "{Items.Price}");
+        var result = _importer.Import(Mrt(DataBand("0,2.2,7.49,0", cells)));
+
+        var repeater = Assert.IsType<RepeaterElement>(Assert.Single(result.Design.Elements));
+        Assert.Equal(0.25 * 25.4, repeater.Row.HeightMm, 2);                       // the second cell ends at 0.05 + 0.2 inches
+        Assert.Empty(result.Messages);
+
+        var check = AReport.Services.ReportServiceFactory.CreateChecker().Check(result.Design, new ReportData().AddDataSource("Items", new object?[] { new { Name = "a", Price = 1 } }));
+        Assert.False(check.HasErrors, string.Join("; ", check.Issues.Select(i => i.Message)));   // used to be "needs a row height greater than zero"
+    }
+
+    [Fact]
+    public void A_data_band_with_its_own_height_keeps_it()
+    {
+        var repeater = Assert.IsType<RepeaterElement>(Assert.Single(_importer.Import(Mrt(DataBand("0,2.2,7.49,0.5", Cell("A", "0,0,1,0.17", "{Items.Name}")))).Design.Elements));
+        Assert.Equal(0.5 * 25.4, repeater.Row.HeightMm, 2);
+    }
+
+    // ---------- business objects ----------
+
+    [Fact]
+    public void A_business_object_source_lists_its_columns_as_name_and_type()
+    {
+        const string dictionary = """
+            <DataSources isList="true" count="1">
+              <TagMovement Ref="3" type="Stimulsoft.Report.Dictionary.StiBusinessObjectSource" isKey="true">
+                <Alias>TagMovement</Alias>
+                <Columns isList="true" count="3"><value>Code,System.String</value><value>Count,System.Decimal</value><value>Day,System.DateTime</value></Columns>
+                <Name>TagMovement</Name>
+              </TagMovement>
+            </DataSources>
+            """;
+
+        var source = Assert.Single(_importer.Import(Mrt("", dictionary)).Design.Dictionary.DataSources);
+
+        Assert.Equal("TagMovement", source.Name);
+        Assert.Equal([("Code", VariableType.Text), ("Count", VariableType.Number), ("Day", VariableType.Date)], source.Fields.Select(f => (f.Name, f.Type)));
+    }
+
+    [Fact]
+    public void A_table_source_still_reads_its_longer_column_format()
+    {
+        const string dictionary = """
+            <DataSources isList="true" count="1">
+              <Items Ref="3" type="DataTableSource" isKey="true">
+                <Columns isList="true" count="2"><value>,Name,Name,,System.String,key1</value><value>,Price,Price,,System.Decimal,key2</value></Columns>
+                <Name>Items</Name>
+              </Items>
+            </DataSources>
+            """;
+
+        Assert.Equal([("Name", VariableType.Text), ("Price", VariableType.Number)],
+            Assert.Single(_importer.Import(Mrt("", dictionary)).Design.Dictionary.DataSources).Fields.Select(f => (f.Name, f.Type)));
+    }
+
+    // ---------- "Through" system variables ----------
+
+    [Theory]
+    [InlineData("{PageNumberThrough}", "{PageNumber}")]
+    [InlineData("{TotalPageCountThrough}", "{PageCount}")]
+    [InlineData("{PageNofMThrough}", "{PageNumber}/{PageCount}")]
+    [InlineData("{PageNofM}", "{PageNumber}/{PageCount}")]
+    [InlineData("{PageNumber} of {TotalPageCount}", "{PageNumber} of {PageCount}")]
+    public void The_through_variants_of_the_page_variables_are_page_numbers(string source, string expected)
+    {
+        var result = _importer.Import(Mrt(Cell("T", "0,0,2,0.3", source)));
+        Assert.Equal(expected, Assert.IsType<TextElement>(Assert.Single(result.Design.Elements)).Text);
+        Assert.Empty(result.Messages);
+    }
+
+    // ---------- empty picture placeholders ----------
+
+    private static string Image(string rect, string extra = "") =>
+        $"""<Image1 Ref="9" type="Image" isKey="true"><ClientRectangle>{rect}</ClientRectangle><Name>Image1</Name>{extra}</Image1>""";
+
+    [Fact]
+    public void An_empty_picture_without_a_size_is_a_leftover_and_is_skipped_quietly()
+    {
+        var result = _importer.Import(Mrt(Image("0,-0.2,0,0")));
+        Assert.Empty(result.Design.Elements);
+        Assert.Empty(result.Messages);
+    }
+
+    [Fact]
+    public void An_empty_picture_that_has_a_size_is_still_reported()
+    {
+        var result = _importer.Import(Mrt(Image("0,0,1,1")));
+        Assert.Empty(result.Design.Elements);
+        Assert.Contains(result.Messages, m => m.Severity == ImportSeverity.Warning && m.Text.Contains("'Image1'") && m.Text.Contains("no picture data"));
+    }
+
+    [Fact]
+    public void A_picture_with_data_but_no_size_is_reported_not_added_as_an_invalid_element()
+    {
+        string png = Convert.ToBase64String(AReport.Core.Tests.Support.TestImages.Png(2, 2, 2, (x, y) => [(byte)x, (byte)y, 9]));
+        var result = _importer.Import(Mrt(Image("0,0,0,0", $"<ImageBytes>{png}</ImageBytes>")));
+
+        Assert.Empty(result.Design.Elements);
+        Assert.Contains(result.Messages, m => m.Severity == ImportSeverity.Warning && m.Text.Contains("'Image1'") && m.Text.Contains("no size"));
+    }
+
+    [Fact]
+    public void A_column_bound_picture_is_still_reported_whatever_its_size()
+    {
+        var result = _importer.Import(Mrt(Image("0,0,0,0", "<DataColumn>Items.Photo</DataColumn>")));
+        Assert.Contains(result.Messages, m => m.Text.Contains("Items.Photo") && m.Text.Contains("ImageKey"));
+    }
+}

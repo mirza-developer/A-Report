@@ -110,10 +110,12 @@ public sealed partial class StimulsoftImporter
             var definition = new DataSourceDefinition { Name = FirstNonEmpty(Text(source, "Name"), source.Name.LocalName) };
             foreach (var column in source.Element("Columns")?.Elements("value") ?? [])
             {
-                // "ORIGINAL,Name,NameInSource,Alias,System.Type,key"
+                // a table column is "ORIGINAL,Name,NameInSource,Alias,System.Type,key"; a business object column is "Name,System.Type"
                 var parts = column.Value.Split(',');
-                if (parts.Length < 5 || parts[1].Length == 0) continue;
-                definition.Fields.Add(new DataFieldDefinition { Name = Decode(parts[1]), Type = TypeOfColumn(parts[4]) });
+                if (parts.Length >= 5 && parts[1].Length > 0)
+                    definition.Fields.Add(new DataFieldDefinition { Name = Decode(parts[1]), Type = TypeOfColumn(parts[4]) });
+                else if (parts.Length is >= 2 and < 5 && parts[0].Length > 0)
+                    definition.Fields.Add(new DataFieldDefinition { Name = Decode(parts[0]), Type = TypeOfColumn(parts[^1]) });
             }
             design.Dictionary.DataSources.Add(definition);
         }
@@ -333,6 +335,13 @@ public sealed partial class StimulsoftImporter
 
         foreach (var child in dataBand.Element("Components")?.Elements() ?? [])
             AddComponent(child, 0, 0, repeater.Row.Elements, state, bandRelative: true);
+
+        // Stimulsoft lets a data band have height 0 and grow with its cells; a row needs a height, so it is as tall as what is in it.
+        if (repeater.Row.HeightMm <= 0 && repeater.Row.Elements.Count > 0)
+        {
+            repeater.Row.HeightMm = Round(repeater.Row.Elements.Max(e => e.Y + e.Height));
+            repeater.Height = Round(repeater.Header.HeightMm + repeater.Row.HeightMm * 2);
+        }
 
         groupSlots.Clear();
         foreach (var groupHeader in groupHeaders)
@@ -629,11 +638,19 @@ public sealed partial class StimulsoftImporter
     private ImageElement? ImportImage(XElement c, string name, double x, double y, (double X, double Y, double W, double H) rect, State state)
     {
         var bytesElement = c.Element("ImageBytes");
+        bool noSize = rect.W <= 0 || rect.H <= 0;
         if (bytesElement is null || string.IsNullOrWhiteSpace(bytesElement.Value))
         {
             if (!string.IsNullOrWhiteSpace(Text(c, "DataColumn")))
                 state.Warn($"Image '{name}' is bound to the data column '{Text(c, "DataColumn")}'; add an image with that key at run time (ImageKey).");
-            else state.Warn($"Image '{name}' has no picture data and was skipped.");
+            else if (!noSize)
+                state.Warn($"Image '{name}' has no picture data and was skipped.");
+            // else: an empty picture without a size is a leftover placeholder of the designer; nothing visible is lost
+            return null;
+        }
+        if (noSize)
+        {
+            state.Warn($"Image '{name}' has no size and was skipped.");
             return null;
         }
 
@@ -763,13 +780,13 @@ public sealed partial class StimulsoftImporter
     {
         switch (expression)
         {
-            case "PageNumber": return "PageNumber";
-            case "TotalPageCount" or "PageCount": return "PageCount";
+            case "PageNumber" or "PageNumberThrough": return "PageNumber";
+            case "TotalPageCount" or "PageCount" or "TotalPageCountThrough": return "PageCount";
             case "Line": return "Line";
             case "Date" or "Today": return "Now:d";
             case "DateTimeString" or "Now" or "DateTime.Now": return "Now:g";
             case "TimeString" or "Time": return "Now:t";
-            case "PageNofM": return "PageNumber}/{PageCount";
+            case "PageNofM" or "PageNofMThrough": return "PageNumber}/{PageCount";
         }
 
         var aggregate = AggregatePattern().Match(expression);
