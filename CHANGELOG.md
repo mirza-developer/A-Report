@@ -2,6 +2,14 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- `.art` files now keep Persian, Arabic and every other non-ASCII text readable. The serializer used the default JSON encoder, which wrote each such character as a `\uXXXX` escape (`\u062A\u0627\u0631\u06CC\u062E ...` instead of `تاریخ`). Text is now written as it is in UTF-8 without a byte order mark; quotes, backslashes and control characters are still escaped as JSON requires. Files written by earlier versions still load, and become readable the next time they are saved.
+
+### Tests
+- `ArtSerializerUnicodeTests` (Persian everywhere in a design, strict UTF-8 files without a byte order mark, old escaped files, tricky characters such as the zero-width non-joiner, emoji and control characters), plus saved-file checks for the imported real Stimulsoft and FastReport reports and for saving from the designer.
+
 ## [1.4.0]
 
 ### Added

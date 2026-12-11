@@ -214,6 +214,31 @@ public class FastReportRealWorldTests
     }
 
     [Fact]
+    public async Task The_saved_art_file_shows_the_persian_text_as_it_is_not_as_unicode_escapes()
+    {
+        var design = Import().Design;
+        var serializer = new ArtSerializer();
+        var path = Path.Combine(Path.GetTempPath(), "areport-real-" + Guid.NewGuid().ToString("N") + ".art");
+        try
+        {
+            await serializer.SaveToFileAsync(design, path);
+            var text = await File.ReadAllTextAsync(path);
+
+            Assert.DoesNotContain("\\u06", text);
+            var persianTexts = AllTexts(design).Select(t => t.Text)
+                .Where(t => t.Any(c => c is >= '\u0600' and <= '\u06FF') && t.All(c => c is not ('\n' or '\r' or '"' or '\\'))).Distinct().ToList();
+            Assert.True(persianTexts.Count >= 10, $"{persianTexts.Count} persian texts");
+            Assert.All(persianTexts, persian => Assert.Contains(persian, text));
+
+            Assert.Equal(AllTexts(design).Select(t => t.Text), AllTexts(await serializer.LoadFromFileAsync(path)).Select(t => t.Text));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void The_text_the_file_path_and_the_compressed_file_all_give_the_same_design()
     {
         var folder = Path.Combine(Path.GetTempPath(), "areport-real-" + Guid.NewGuid().ToString("N"));

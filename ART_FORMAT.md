@@ -4,7 +4,7 @@ This is a guide to the implemented JSON model, not a separate formal JSON Schema
 
 ## File and version
 
-Files are UTF-8 JSON with camel-case properties. `format` identifies `art` and `schemaVersion` is currently `2`; version 1 is readable, version 2 added bands, dictionary, shapes, barcodes, repeaters and richer text. Saving stamps `art` and the current version on the supplied model. Versions below 1 or above the current version and other format identifiers are rejected. Deserialization uses model defaults for omitted fields, accepts case-insensitive property names, comments and trailing commas. `type` is the polymorphic discriminator for elements. Property defaults and serialization omission rules are defined in the model, not this guide.
+Files are UTF-8 JSON (without a byte order mark) with camel-case properties. Text is written as it is, so Persian, Arabic and other scripts stay readable in the file; only quotes, backslashes and control characters are escaped, as JSON requires. Files written by earlier versions, which escaped every non-ASCII character as `\uXXXX`, are still read and become readable the next time they are saved. `format` identifies `art` and `schemaVersion` is currently `2`; version 1 is readable, version 2 added bands, dictionary, shapes, barcodes, repeaters and richer text. Saving stamps `art` and the current version on the supplied model. Versions below 1 or above the current version and other format identifiers are rejected. Deserialization uses model defaults for omitted fields, accepts case-insensitive property names, comments and trailing commas. `type` is the polymorphic discriminator for elements. Property defaults and serialization omission rules are defined in the model, not this guide.
 
 ```json
 {
