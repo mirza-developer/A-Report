@@ -690,6 +690,40 @@ public class FastReportRuntimeDataImportTests
     }
 
     [Fact]
+    public void A_data_band_without_a_source_infers_nested_fields_inside_container_objects()
+    {
+        const string nestedCell = """
+            <ContainerObject Name="Outer" Width="200" Height="30">
+              <ContainerObject Name="Inner" Width="200" Height="30">
+                <TextObject Name="City" Width="100" Height="18.9" Text="[Table.Address.City]"/>
+              </ContainerObject>
+            </ContainerObject>
+            """;
+
+        var result = _importer.Import(Report(DataBandWithoutSource(nestedCell)));
+
+        var repeater = Assert.IsType<RepeaterElement>(Assert.Single(result.Design.Elements));
+        Assert.Equal("Table", repeater.DataSource);
+        Assert.Equal("{Table.Address.City}", Assert.IsType<TextElement>(Assert.Single(repeater.Row.Elements)).Text);
+        var source = Assert.Single(result.Design.Dictionary.DataSources);
+        Assert.Equal(["Address.City"], source.Fields.Select(f => f.Name));
+        Assert.Empty(result.Messages);
+
+        var data = new ReportData().AddDataSource("Table", new object?[]
+        {
+            new { Address = new { City = "Tehran" } },
+            new { Address = new { City = "Shiraz" } },
+        });
+        var cities = TestKit.Layout().Layout(result.Design, data).Pages
+            .SelectMany(page => page.Items)
+            .OfType<TextItem>()
+            .SelectMany(item => item.Lines)
+            .Select(line => line.Text)
+            .Where(text => text is "Tehran" or "Shiraz");
+        Assert.Equal(["Tehran", "Shiraz"], cities);
+    }
+
+    [Fact]
     public void An_imported_report_like_this_prints_a_row_for_every_item_of_the_source_it_is_given()
     {
         var design = _importer.Import(Report(DataBandWithoutSource(), Parameters)).Design;

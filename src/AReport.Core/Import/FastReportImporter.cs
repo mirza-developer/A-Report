@@ -564,7 +564,7 @@ public sealed partial class FastReportImporter
         var references = new Dictionary<string, (int Count, List<string> Fields)>(StringComparer.OrdinalIgnoreCase);
         foreach (var band in columnHeaders.Concat([data]).Concat(data.Elements("DataHeaderBand")).Concat(data.Elements("DataFooterBand")).Concat(data.Elements("ChildBand")))
         {
-            foreach (var obj in band.Elements().Where(e => e.Name.LocalName.EndsWith("Object", StringComparison.Ordinal)))
+            foreach (var obj in SourceInferenceObjects(band))
             {
                 var texts = new List<string>();
                 if (!IsFalse(Attr(obj, "AllowExpressions"))) texts.Add(Attr(obj, "Text") ?? "");
@@ -605,6 +605,17 @@ public sealed partial class FastReportImporter
         if (references.Count > 1)
             state.Warn($"Data band '{Attr(data, "Name")}' shows fields of several data sources ({string.Join(", ", references.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase))}). It repeats over '{canonical}', the one used most; fields of the others are read from each row of '{canonical}'.");
         return canonical;
+    }
+
+    private static IEnumerable<XElement> SourceInferenceObjects(XElement parent)
+    {
+        foreach (var obj in ObjectsOf(parent))
+        {
+            yield return obj;
+            if (obj.Name.LocalName == "ContainerObject")
+                foreach (var nested in SourceInferenceObjects(obj))
+                    yield return nested;
+        }
     }
 
     /// <summary>The expressions between the outermost brackets of a text.</summary>
