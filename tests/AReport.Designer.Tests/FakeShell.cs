@@ -21,7 +21,14 @@ internal sealed class FakeShell : IDesignerShell, IDisposable
 
     public string Path_(string name) => Path.Combine(Directory, name);
 
-    public string? PickOpenFile(string title, string filter) => OpenAnswers.Count > 0 ? OpenAnswers.Dequeue() : null;
+    /// <summary>The title and filter of every open-file dialog that was shown.</summary>
+    public List<(string Title, string Filter)> OpenRequests { get; } = [];
+
+    public string? PickOpenFile(string title, string filter)
+    {
+        OpenRequests.Add((title, filter));
+        return OpenAnswers.Count > 0 ? OpenAnswers.Dequeue() : null;
+    }
 
     public string? PickSaveFile(string title, string filter, string suggestedFileName) => SaveAnswers.Count > 0 ? SaveAnswers.Dequeue() : null;
 

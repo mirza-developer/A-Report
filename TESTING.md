@@ -49,9 +49,9 @@ dotnet run --project src\AReport.Designer\AReport.Designer.csproj -c Release
 
 Record OS/SDK, app revision and worktree state, window sizes, inputs, steps, expected and actual results, warnings and any defects. Do not put sensitive reports or customer data in a public issue or repository.
 
-## Stimulsoft and font verification
+## Stimulsoft, FastReport and font verification
 
-If the external 26-report corpus and a licensed reference renderer become available, obtain permission for files and inputs. Import each report, record conversion warnings and failures, generate PDFs with matching data and fonts, then compare representative pages, pagination, text, images and barcode scanability against the reference. A warning-free import is not proof of equivalence. Record renderer/version, font inventory, input and results; do not claim that comparison was performed until it was.
+If the external 26-report corpus and a licensed reference renderer become available, obtain permission for files and inputs. Import each report, record conversion warnings and failures, generate PDFs with matching data and fonts, then compare representative pages, pagination, text, images and barcode scanability against the reference. A warning-free import is not proof of equivalence. Do the same for FastReport (the test suite already imports one real report from `tests/AReport.Core.Tests/Fixtures`; add more real `.frx` and `.mrt` files there as they come in): import real `.frx` reports (check that page 1 opens and the other pages are offered as separate files), compare the exported PDFs with the FastReport output for the same data, and check groups, sorting, totals, barcodes and any text rotation direction against the original. Record renderer/version, font inventory, input and results; do not claim that comparison was performed until it was.
 
 For deployment fonts, test actual target operating systems, installed font faces and required scripts, including combining marks. Capture missing glyph/fallback warnings and inspect generated PDFs. CFF/CFF2 and mark positioning are currently unsupported; see [STATUS.md](STATUS.md). Availability on the last Windows test host is not evidence for a server or another OS.
 

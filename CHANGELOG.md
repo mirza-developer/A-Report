@@ -2,6 +2,35 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- `.art` files now keep Persian, Arabic and every other non-ASCII text readable. The serializer used the default JSON encoder, which wrote each such character as a `\uXXXX` escape (`\u062A\u0627\u0631\u06CC\u062E ...` instead of `تاریخ`). Text is now written as it is in UTF-8 without a byte order mark; quotes, backslashes and control characters are still escaped as JSON requires. Files written by earlier versions still load, and become readable the next time they are saved.
+
+### Tests
+- `ArtSerializerUnicodeTests` (Persian everywhere in a design, strict UTF-8 files without a byte order mark, old escaped files, tricky characters such as the zero-width non-joiner, emoji and control characters), plus saved-file checks for the imported real Stimulsoft and FastReport reports and for saving from the designer.
+
+## [1.4.0]
+
+### Added
+- FastReport import: the designer reads FastReport `.frx` reports (also gzip-compressed ones) from the Import menu and the Data tab, like the Stimulsoft import. Every report page becomes a design (page 1 opens, the others are offered as separate `.art` files), and bands, data sources and totals, data-band sorting, groups by a plain field, text with expressions and formats, pictures, lines, shapes and barcodes are converted. Anything that is not converted (conditional formatting, tables, charts, groups by an expression, master-detail, scripts and more) is listed in the import report.
+- `FastReportImporter` in `AReport.Core` (`Import`, `ImportAllPages`, `ImportFile`, `ImportAllPagesFile`), returning the same `ImportResult` as the Stimulsoft importer.
+
+### Fixed
+- Stimulsoft import, found with a real report: a data band whose own height is 0 (it grows with its cells) now gets the height of its lowest cell instead of producing an invalid design; the columns of a business-object data source (`Name,System.Type`) are read into the dictionary; the page variables `PageNumberThrough`, `TotalPageCountThrough` and `PageNofMThrough` are mapped like their plain forms; and an empty picture placeholder without a size is skipped quietly instead of being reported.
+- FastReport import no longer warns about the empty script skeleton that FastReport writes into every report; only a script with real code is reported, with the names of its methods.
+- FastReport import: a data band without a data source in the file (applications often set it in code) now repeats over the source its fields refer to (for example `[Table.Size]`), adds that source to the dictionary (its description says it was inferred, so no import message is needed). Fields of several sources are reported. It used to print once.
+
+### Changed
+- The Import menu entry for FastReport is enabled; it was shown as "coming soon".
+- Both importers share one table of all .NET colour names. Stimulsoft reports that use names such as `Firebrick` or `WhiteSmoke` now keep those colors instead of becoming transparent.
+- The designer's prompt about saving the other pages of an imported report no longer names Stimulsoft.
+
+### Tests
+- A real Stimulsoft report (`tests/AReport.Core.Tests/Fixtures/ExitAction-Detail_6_Main.mrt`: A4, Persian right-to-left text, logo and stamps, a business-object list, a large signature form as the footer, 28 variables) is imported, laid out, saved, loaded and rendered in `StimulsoftRealWorldTests`, with small synthetic tests for each fix it led to.
+- A real FastReport report (`tests/AReport.Core.Tests/Fixtures/RepRegisterTab2.frx`: landscape, Persian right-to-left text, a logo, page header and footer, a data source set in code) is imported, laid out, saved, loaded and rendered in `FastReportRealWorldTests`, so the importer is checked against a real file on every test run.
+- Importer tests for the FastReport format (synthetic reports modeled on the real files), view-model tests for the FastReport import workflow, and tests for the shared color names.
+
 ## [1.3.0]
 
 ### Fixed

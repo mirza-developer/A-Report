@@ -60,8 +60,8 @@
                             <ContextMenu x:Name="ImportMenu">
                                 <MenuItem Header="From Stimulsoft report (.mrt)…" Command="{Binding ImportStimulsoftCommand}"
                                           ToolTip="Convert a Stimulsoft .mrt report into this designer" AutomationProperties.Name="Import from Stimulsoft" />
-                                <MenuItem Header="From FastReport (.frx) — coming soon" IsEnabled="False"
-                                          ToolTip="FastReport import is not available yet" AutomationProperties.Name="Import from FastReport, coming soon" />
+                                <MenuItem Header="From FastReport report (.frx)…" Command="{Binding ImportFastReportCommand}"
+                                          ToolTip="Convert a FastReport .frx report into this designer" AutomationProperties.Name="Import from FastReport" />
                             </ContextMenu>
                         </Button.ContextMenu>
                     </Button>
@@ -383,6 +383,8 @@
                                         ToolTip="Use a JSON file as the data shown in the PDF preview" AutomationProperties.Name="Load sample data" Margin="{StaticResource Inset.1}" />
                                 <Button Style="{StaticResource Button.Action}" local:Tile.Icon="{StaticResource Icon.Import}" Content="Import Stimulsoft…" Command="{Binding ImportStimulsoftCommand}"
                                         ToolTip="Convert an .mrt report into this designer" AutomationProperties.Name="Import Stimulsoft report" Margin="{StaticResource Inset.1}" />
+                                <Button Style="{StaticResource Button.Action}" local:Tile.Icon="{StaticResource Icon.Import}" Content="Import FastReport…" Command="{Binding ImportFastReportCommand}"
+                                        ToolTip="Convert a FastReport .frx report into this designer" AutomationProperties.Name="Import FastReport report" Margin="{StaticResource Inset.1}" />
                                 <TextBlock Text="Insert a placeholder" Style="{StaticResource Text.Section}" />
                                 <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="{StaticResource Inset.1}"
                                            Text="Select a text box or barcode on the page, then click a name to put it in." />

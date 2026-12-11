@@ -62,6 +62,7 @@ public sealed partial class DesignerViewModel : ObservableObject
         EditColumnsCommand = new RelayCommand(EditColumns, () => _selected is TableElement);
         EditDictionaryCommand = new RelayCommand(EditDictionary);
         ImportStimulsoftCommand = new RelayCommand(ImportStimulsoft);
+        ImportFastReportCommand = new RelayCommand(ImportFastReport);
         InsertPlaceholderCommand = new RelayCommand(p => InsertPlaceholder(p as string ?? ""));
         ActivateBodyCommand = new RelayCommand(() => Activate(Container.Body));
         ToggleRepeaterFooterCommand = new RelayCommand(ToggleRepeaterFooter, () => CurrentRepeater is not null);
@@ -179,6 +180,7 @@ public sealed partial class DesignerViewModel : ObservableObject
     public ICommand EditColumnsCommand { get; }
     public ICommand EditDictionaryCommand { get; }
     public ICommand ImportStimulsoftCommand { get; }
+    public ICommand ImportFastReportCommand { get; }
     public ICommand InsertPlaceholderCommand { get; }
     public ICommand ActivateBodyCommand { get; }
     public ICommand ToggleRepeaterFooterCommand { get; }
@@ -671,11 +673,24 @@ public sealed partial class DesignerViewModel : ObservableObject
         if (path is not null) ImportFile(path);
     }
 
-    public void ImportFile(string path)
+    public void ImportFastReport()
+    {
+        if (!CanClose()) return;
+        var path = _shell.PickOpenFile("Import FastReport report", FileFilters.FastReport);
+        if (path is not null) ImportFastReportFile(path);
+    }
+
+    /// <summary>Imports a Stimulsoft report (.mrt): every page becomes a design, page 1 opens.</summary>
+    public void ImportFile(string path) => ImportPages(path, new StimulsoftImporter().ImportAllPagesFile);
+
+    /// <summary>Imports a FastReport report (.frx): every report page becomes a design, page 1 opens.</summary>
+    public void ImportFastReportFile(string path) => ImportPages(path, new FastReportImporter().ImportAllPagesFile);
+
+    private void ImportPages(string path, Func<string, IReadOnlyList<ImportResult>> import)
     {
         try
         {
-            var pages = new StimulsoftImporter().ImportAllPagesFile(path);
+            var pages = import(path);
             var result = pages[0];
             if (pages.Count > 1) result = result.WithMessages(SaveOtherPages(path, pages));
 

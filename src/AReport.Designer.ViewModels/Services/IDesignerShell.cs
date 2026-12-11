@@ -40,4 +40,5 @@ public static class FileFilters
     public const string Image = "Images (*.png;*.jpg;*.jpeg;*.gif;*.bmp)|*.png;*.jpg;*.jpeg;*.gif;*.bmp";
     public const string SampleData = "Sample data (*.json)|*.json";
     public const string Stimulsoft = "Stimulsoft report (*.mrt)|*.mrt";
+    public const string FastReport = "FastReport report (*.frx)|*.frx";
 }

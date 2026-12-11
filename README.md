@@ -7,7 +7,7 @@ Design reports in a Windows app, render them to PDF inside your .NET 9 / Blazor 
 | [**`AReport.Core`** (NuGet)](https://www.nuget.org/packages/AReport.Core/) | Loads `.art` report files, binds your data, paginates tables and writes PDF. No third-party dependencies. |
 | [**`AReport.Blazor`** (NuGet)](https://www.nuget.org/packages/AReport.Blazor/) | `AddAReport()` for DI, a `<ReportViewer>` component and a browser download helper for Blazor Server. |
 | **`AReport.Designer.ViewModels`** | Platform-independent designer state, commands, editing and undo/redo. |
-| **`AReport.Designer`** | Windows (WPF) designer that creates and edits `.art` files. Follows [DESIGN.md](DESIGN.md). |
+| **`AReport.Designer`** | Windows (WPF) designer that creates and edits `.art` files and imports Stimulsoft (`.mrt`) and FastReport (`.frx`) reports. Follows [DESIGN.md](DESIGN.md). |
 
 ```
 designer (.art file) ──► AReport.Core ──► PDF bytes ──► <ReportViewer> / download in the browser

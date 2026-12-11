@@ -229,16 +229,24 @@ public class DesignSystemTests
     }
 
     [Fact]
-    public void The_command_bar_has_an_import_menu_with_stimulsoft_connected_and_fastreport_disabled()
+    public void The_command_bar_has_an_import_menu_with_stimulsoft_and_fastreport_both_connected()
     {
         var window = File.ReadAllText(Path.Combine(DesignerDir, "Views", "MainWindow.xaml"));
         Assert.Contains("x:Name=\"ImportButton\"", window);
-        Assert.Contains("Command=\"{Binding ImportStimulsoftCommand}\"", window);
+
+        var stimulsoft = Regex.Match(window, "<MenuItem[^>]*Stimulsoft[^>]*/>", RegexOptions.Singleline);
+        Assert.True(stimulsoft.Success, "the Stimulsoft menu item is missing");
+        Assert.Contains("Command=\"{Binding ImportStimulsoftCommand}\"", stimulsoft.Value);
 
         var fastReport = Regex.Match(window, "<MenuItem[^>]*FastReport[^>]*/>", RegexOptions.Singleline);
         Assert.True(fastReport.Success, "the FastReport menu item is missing");
-        Assert.Contains("IsEnabled=\"False\"", fastReport.Value);
-        Assert.DoesNotContain("Command=", fastReport.Value);
+        Assert.Contains("Command=\"{Binding ImportFastReportCommand}\"", fastReport.Value);
+        Assert.DoesNotContain("IsEnabled=\"False\"", fastReport.Value);
+        Assert.DoesNotContain("coming soon", fastReport.Value, StringComparison.OrdinalIgnoreCase);
+
+        // the Data tab offers the same two imports
+        Assert.Contains("Command=\"{Binding ImportStimulsoftCommand}\"", window[(window.IndexOf("Icon.Dictionary", StringComparison.Ordinal))..]);
+        Assert.Contains("Command=\"{Binding ImportFastReportCommand}\"", window[(window.IndexOf("Icon.Dictionary", StringComparison.Ordinal))..]);
     }
 
     [Fact]

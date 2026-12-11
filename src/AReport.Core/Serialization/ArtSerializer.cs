@@ -1,13 +1,20 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using AReport.Model;
 
 namespace AReport.Serialization;
 
-/// <summary>.art = UTF-8 JSON with <c>"format": "art"</c> and a <c>schemaVersion</c>.</summary>
+/// <summary>
+/// .art = UTF-8 JSON with <c>"format": "art"</c> and a <c>schemaVersion</c>. Text is written as it is (Persian, Arabic, emoji ...), so the
+/// file stays readable and diffable; files written by earlier versions with <c>\uXXXX</c> escapes are still read.
+/// </summary>
 public sealed class ArtSerializer : IDesignSerializer
 {
     private static readonly JsonSerializerOptions Options = new()
     {
+        // The default encoder writes every non-ASCII character as \uXXXX. The relaxed one writes them as they are; quotes, backslashes and
+        // control characters are still escaped, and the file is plain JSON either way (it is never put into HTML).
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         PropertyNameCaseInsensitive = true,
