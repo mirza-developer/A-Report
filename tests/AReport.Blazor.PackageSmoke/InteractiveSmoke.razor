@@ -1,0 +1,19 @@
+@using AReport.Blazor
+@using AReport.Services
+@using Microsoft.AspNetCore.Components.Web
+@inject CircuitCounter Circuits
+
+<ReportViewer Report="Report" />
+<button id="circuit-check" @onclick="Increment">Circuit clicks: @Clicks; circuits opened: @Opened</button>
+
+@code {
+    private ReportResult Report { get; } = new([1, 2, 3], "smoke.pdf", "application/pdf", 1, []);
+    private int Clicks { get; set; }
+    private int Opened { get; set; }
+
+    private void Increment()
+    {
+        Clicks++;
+        Opened = Circuits.Opened;
+    }
+}
