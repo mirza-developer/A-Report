@@ -17,7 +17,7 @@ designer (.art file) ──► AReport.Core ──► PDF bytes ──► <Repor
 
 ## Quick start (Blazor Server)
 
-Reference `AReport.Blazor` 1.2.1 or later and add `@using AReport.Blazor` and `@using AReport.Services` to your Razor imports. Version 1.2.0 did not include the viewer or its JavaScript asset. The viewer imports `_content/AReport.Blazor/areport.js` automatically; ensure your app serves static web assets.
+Reference `AReport.Blazor` 1.2.1 or later and add `@using AReport.Blazor` and `@using AReport.Services` to your Razor imports. Version 1.2.0 did not include the viewer or its JavaScript asset. The viewer imports `_content/AReport.Blazor/areport.js` automatically after interactive rendering; ensure your app serves static web assets. Prerendering can show the toolbar, but the PDF preview needs an interactive Blazor render mode and an active circuit. Call `IReportBrowser` methods only after interactivity is available.
 
 ```csharp
 // Program.cs
@@ -92,7 +92,7 @@ dotnet test  A-Report.slnx          # the designer needs Windows to build
 
 * `tests/AReport.Core.Tests` – model, serializer, binding, layout, PDF structure (every xref offset is verified), services, the sample report and the design-system rules.
 * `tests/AReport.Designer.Tests` – the designer's view-model (undo/redo, drag, property editing, files, preview, theme choice, welcome card and hints, update check) without any UI.
-* `tests/AReport.Blazor.Tests` – DI registration.
+* `tests/AReport.Blazor.Tests` – DI registration and viewer lifecycle tests with fake browser interop.
 
 For contributors and agents: [architecture and code map](ARCHITECTURE.md), [format reference](ART_FORMAT.md), [testing and handoff](TESTING.md), [designer rules](DESIGN.md), and [current status](STATUS.md). These documents are guides; the source and tests remain authoritative.
 

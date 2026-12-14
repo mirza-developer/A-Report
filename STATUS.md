@@ -19,6 +19,8 @@ This is a record of the last reported local verification, not a live CI result o
 
 The baseline uncovered a parallel-test race: `PropertyRow` shared a mutable `NullabilityInfoContext`. It now creates the context per property row; the formerly failing designer test and the complete suite pass.
 
+A later Blazor viewer change was checked on Windows with .NET SDK 9.0.321: all 11 Blazor tests passed, and a headless Chrome package-consumer check observed one circuit while loading the preview, opening its blob URL in a new tab and handling two host events. This smoke app uses placeholder PDF bytes and no authentication; it does not verify PDF display or authenticated host behavior.
+
 ## Stimulsoft compatibility boundaries
 
 The importer supports a defined subset; “no warnings” means only that the importer did not identify a known unsupported item. It does **not** establish visual equivalence. Review and preview every imported report before production use.

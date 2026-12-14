@@ -49,8 +49,8 @@ try {
     }
     if (-not $address) { throw 'Package consumer did not start listening in time.' }
     $page = Invoke-WebRequest -Uri $address -UseBasicParsing
-    if ($page.Content -notmatch 'class="areport-viewer"') {
-        throw 'The package consumer did not render ReportViewer.'
+    if ($page.Content -notmatch 'class="areport-viewer"' -or $page.Content -notmatch 'smoke.pdf') {
+        throw 'The package consumer did not prerender ReportViewer with its report.'
     }
     $script = Invoke-WebRequest -Uri "$address/_content/AReport.Blazor/areport.js" -UseBasicParsing
     if ($script.Content -notmatch 'export async function createObjectUrl') {

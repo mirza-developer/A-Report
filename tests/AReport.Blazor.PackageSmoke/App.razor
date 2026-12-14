@@ -1,9 +1,13 @@
 @page "/"
-@using AReport.Blazor
-@using AReport.Services
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
 
-<ReportViewer Report="Report" />
-
-@code {
-    private ReportResult? Report { get; set; }
-}
+<!DOCTYPE html>
+<html>
+<head>
+    <base href="/" />
+</head>
+<body>
+    <InteractiveSmoke @rendermode="InteractiveServer" />
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>

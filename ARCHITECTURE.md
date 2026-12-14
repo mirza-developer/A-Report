@@ -12,7 +12,7 @@ This guide maps the current implementation for contributors and agents. Source a
 | `src/AReport.Designer` | `net9.0-windows`; WPF application and dialogs | Designer.ViewModels, transitively Core |
 | `tests/AReport.Core.Tests` | Core, PDF, font, import and design-system tests | Core |
 | `tests/AReport.Designer.Tests` | View-model tests using a fake shell, not WPF UI tests | Designer.ViewModels |
-| `tests/AReport.Blazor.Tests` | Blazor service-registration tests | Blazor |
+| `tests/AReport.Blazor.Tests` | Blazor service-registration and viewer lifecycle tests | Blazor |
 
 `A-Report.slnx` includes all seven projects. `global.json` requests SDK 9.0.200 with `latestFeature` roll-forward. `Directory.Packages.props` centralizes package versions; `Directory.Build.props` sets C# 13, nullable and analyzer settings. `src/Directory.Build.props` contains shared packaging metadata. CI sets warnings as errors by default, but several project files explicitly opt out; consult the files rather than assuming uniform policy.
 
@@ -50,7 +50,7 @@ This guide maps the current implementation for contributors and agents. Source a
 
 ## Blazor
 
-`ServiceCollectionExtensions.AddAReport` registers singleton options, time provider, report service and legacy adapter, plus scoped `IReportBrowser`; an `IDesignSource` may be registered before calling it. `ReportViewer.razor` manages the viewer iframe and browser object URL. `ReportBrowser.cs` imports `wwwroot/areport.js` to stream/download bytes and create/revoke URLs. Viewer changes must consider URL cleanup and disconnected circuits; the package smoke test checks server rendering and asset delivery, not browser interaction.
+`ServiceCollectionExtensions.AddAReport` registers singleton options, time provider, report service and legacy adapter, plus scoped `IReportBrowser`; an `IDesignSource` may be registered before calling it. `ReportViewer.razor` creates its iframe URL after interactive rendering, not during prerendering, and cleans up stale URLs when reports change or the component is disposed. `ReportBrowser.cs` imports `wwwroot/areport.js` to stream/download bytes and create/revoke URLs. Viewer changes must consider overlapping updates, URL cleanup and disconnected circuits; the package smoke test checks server rendering with a report and asset delivery, not browser interaction.
 
 ## Operational boundaries
 

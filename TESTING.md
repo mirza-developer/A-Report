@@ -20,7 +20,7 @@ dotnet test tests\AReport.Designer.Tests\AReport.Designer.Tests.csproj -c Releas
 dotnet test tests\AReport.Blazor.Tests\AReport.Blazor.Tests.csproj -c Release
 ```
 
-Use `--filter` with the relevant fully qualified test name when narrowing further. Core tests cover model and serialization, binding, layout, PDF structure, imaging, fonts, barcodes, import and service behavior. Designer tests exercise view-models using a fake shell, not the WPF window; Blazor tests currently cover service registration, not browser interaction. Design-system tests check token rules R1 and R2 and selected shortcut and automation-name bindings; they do not prove full design or accessibility compliance. Font tests that depend on installed fonts are environment-dependent; a passing run alone does not establish glyph coverage on another machine.
+Use `--filter` with the relevant fully qualified test name when narrowing further. Core tests cover model and serialization, binding, layout, PDF structure, imaging, fonts, barcodes, import and service behavior. Designer tests exercise view-models using a fake shell, not the WPF window; Blazor tests cover service registration and viewer prerendering, updates and disposal using fake browser interop, not a real browser or circuit. Design-system tests check token rules R1 and R2 and selected shortcut and automation-name bindings; they do not prove full design or accessibility compliance. Font tests that depend on installed fonts are environment-dependent; a passing run alone does not establish glyph coverage on another machine.
 
 CI (`.github/workflows/ci.yml`) runs restore, full Release build and tests with coverage on `windows-latest`, uploads a coverage artifact, and runs Core and Designer tests separately on `ubuntu-latest`. To reproduce the portable checks on Linux:
 
@@ -29,7 +29,7 @@ dotnet test tests/AReport.Core.Tests -c Release
 dotnet test tests/AReport.Designer.Tests -c Release
 ```
 
-CI and the release workflow pack Core and Blazor and run `.github\scripts\test-blazor-package.ps1` against those artifacts. The check restores a separate Blazor consumer from an isolated local package cache, compiles its `ReportViewer` markup, and verifies that the published app renders the viewer and serves the JavaScript asset over HTTP. It does not test browser interaction.
+CI and the release workflow pack Core and Blazor and run `.github\scripts\test-blazor-package.ps1` against those artifacts. The check restores a separate Blazor consumer from an isolated local package cache, compiles its `ReportViewer` markup, and verifies that the published app prerenders the viewer with a report and serves the JavaScript asset over HTTP. It does not test browser interaction. For a manual browser check, run the package consumer as an interactive Server app, wait for the viewer iframe, click its open-in-new-tab link, and click the circuit-check button before and after; the circuit count should remain one. The smoke report contains placeholder bytes, not a valid PDF, so this check does not verify PDF rendering or authentication.
 
 The release workflow runs on pushes to `master`, pushes packages to nuget.org using trusted publishing, publishes a Windows designer archive and creates a GitHub release. **Do not push to `master` merely to test CI**; publishing requires explicit authorization and its configured secret.
 
