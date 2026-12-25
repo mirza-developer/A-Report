@@ -3,7 +3,6 @@
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
     <File Path="global.json" />
-    <File Path="ProductGuarantee.art" />
   </Folder>
   <Folder Name="/Solution Items/Docs/">
     <File Path="AGENTS.md" />
