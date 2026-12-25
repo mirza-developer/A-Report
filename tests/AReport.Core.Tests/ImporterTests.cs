@@ -2,6 +2,7 @@ using System.Text;
 using AReport.Core.Tests.Support;
 using AReport.Data;
 using AReport.Import;
+using AReport.Layout;
 using AReport.Model;
 using AReport.Serialization;
 
@@ -185,7 +186,6 @@ public class StimulsoftImporterTests
     [InlineData("{DateString}", "{DateString}")]
     [InlineData("{Date}", "{Now:d}")]
     [InlineData("{Today}", "{Now:d}")]
-    [InlineData("{DateTimeString}", "{Now:g}")]
     [InlineData("{TimeString}", "{Now:t}")]
     [InlineData("{Time}", "{Now:t}")]
     [InlineData("{Now}", "{Now:g}")]
@@ -248,7 +248,6 @@ public class StimulsoftImporterTests
     [Theory]
     [InlineData("Date", "Now:d")]
     [InlineData("Today", "Now:d")]
-    [InlineData("DateTimeString", "Now:g")]
     [InlineData("TimeString", "Now:t")]
     [InlineData("Time", "Now:t")]
     public void Reserved_date_names_are_converted_even_when_declared(string name, string expected)
@@ -394,6 +393,32 @@ public class StimulsoftImporterTests
         Assert.Equal("{Sum(DataBand1, Items.Price)}", Assert.IsType<TextElement>(Assert.Single(rep.Footer.Elements)).Text);
     }
 
+
+    [Fact]
+    public void Data_band_footers_keep_their_horizontal_offsets_after_save_and_reopen()
+    {
+        string comps =
+            Band("DataBand", "DataBand1", "1,2,6,0.3", TextComponent("D1", "0.2,0,1,0.3", "row"), "<DataSourceName>Items</DataSourceName>")
+          + Band("FooterBand", "Footer1", "0.5,2.3,7,0.4", TextComponent("F1", "0.7,0.1,1,0.2", "first"))
+          + Band("ColumnFooterBand", "Footer2", "1.5,2.7,6,0.4", TextComponent("F2", "0.2,0.1,1,0.2", "second"));
+        var serializer = new ArtSerializer();
+        var design = serializer.Deserialize(serializer.Serialize(_importer.Import(Mrt(comps)).Design));
+        var rep = Assert.IsType<RepeaterElement>(Assert.Single(design.Elements));
+        var cells = rep.Footer!.Elements.Cast<TextElement>().ToArray();
+
+        Assert.Equal(2, cells.Length);
+        Assert.Equal((0.5 + 0.7) * 25.4 + design.Page.MarginLeftMm, rep.X + cells[0].X, 2);
+        Assert.Equal((1.5 + 0.2) * 25.4 + design.Page.MarginLeftMm, rep.X + cells[1].X, 2);
+        Assert.Equal(0.1 * 25.4, cells[0].Y, 2);
+        Assert.Equal((0.4 + 0.1) * 25.4, cells[1].Y, 2);
+
+        var document = TestKit.Layout().Layout(design, new ReportData().AddDataSource("Items", new[] { new { Name = "item" } }));
+        var textItems = document.Pages.SelectMany(p => p.Items).OfType<TextItem>().ToList();
+        var first = Assert.Single(textItems, t => t.Lines.Any(line => line.Text == "first"));
+        var second = Assert.Single(textItems, t => t.Lines.Any(line => line.Text == "second"));
+        Assert.Equal(rep.X + cells[0].X, first.XMm, 2);
+        Assert.Equal(rep.X + cells[1].X, second.XMm, 2);
+    }
 
     [Fact]
     public void Stacked_header_bands_keep_their_gap_and_the_header_prints_once_by_default()

@@ -169,11 +169,7 @@ public sealed class DesignSurface : FrameworkElement
                 break;
 
             case TextElement t:
-                dc.PushClip(new RectangleGeometry(rect));
-                DrawText(dc, t.Text, t.FontFamily, t.FontSize, t.Bold, t.Italic, Color(t.Color), rect,
-                    t.HorizontalAlignment, t.VerticalAlignment, t.WordWrap,
-                    t.Direction == TextDirection.RightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight);
-                dc.Pop();
+                DrawTextElement(dc, t, rect);
                 break;
 
             case ImageElement i:
@@ -186,9 +182,13 @@ public sealed class DesignSurface : FrameworkElement
 
             case RepeaterElement repeater:
                 var bandPen = new Pen(Res("Brush.PageBorder"), 1) { DashStyle = DashStyles.Dash };
-                dc.DrawRectangle(Res("Brush.PageMuted"), bandPen, rect);
-                DrawText(dc, $"Data band · {repeater.DataSource}", "Helvetica", CaptionSizePt, true, false,
-                    Res("Brush.PageTextSecondary"), rect, HAlign.Left, VAlign.Top, false);
+                dc.DrawRectangle(null, bandPen, rect);
+                double rowTop = rect.Y + repeater.Header.HeightMm * Scale;
+                double footerTop = rowTop + repeater.Row.HeightMm * Scale;
+                if (repeater.Header.HeightMm > 0)
+                    dc.DrawLine(bandPen, new Point(rect.X, rowTop), new Point(rect.Right, rowTop));
+                if (repeater.Footer is not null)
+                    dc.DrawLine(bandPen, new Point(rect.X, footerTop), new Point(rect.Right, footerTop));
                 break;
 
             case ShapeElement shape:
@@ -201,10 +201,37 @@ public sealed class DesignSurface : FrameworkElement
         }
     }
 
-    private void DrawText(DrawingContext dc, string text, string family, double sizePt, bool bold, bool italic,
-        Brush brush, Rect box, HAlign horizontal, VAlign vertical, bool wrap, FlowDirection flowDirection = FlowDirection.LeftToRight)
+    private void DrawTextElement(DrawingContext dc, TextElement text, Rect rect)
     {
-        double inset = Scale; // 1 mm of padding, like the PDF layout
+        dc.DrawRectangle(Optional(text.FillColor), null, rect);
+        var border = text.Borders == BorderSides.None ? null : Stroke(text.BorderColor, text.BorderWidthMm);
+        if (border is not null)
+        {
+            if (text.Borders.HasFlag(BorderSides.Left)) dc.DrawLine(border, rect.TopLeft, rect.BottomLeft);
+            if (text.Borders.HasFlag(BorderSides.Top)) dc.DrawLine(border, rect.TopLeft, rect.TopRight);
+            if (text.Borders.HasFlag(BorderSides.Right)) dc.DrawLine(border, rect.TopRight, rect.BottomRight);
+            if (text.Borders.HasFlag(BorderSides.Bottom)) dc.DrawLine(border, rect.BottomLeft, rect.BottomRight);
+        }
+
+        double rotation = ((text.Rotation % 360) + 360) % 360;
+        bool swapped = Math.Abs(rotation - 90) < 1e-9 || Math.Abs(rotation - 270) < 1e-9;
+        double width = swapped ? rect.Height : rect.Width, height = swapped ? rect.Width : rect.Height;
+        var center = new Point(rect.X + rect.Width / 2, rect.Y + rect.Height / 2);
+        var box = new Rect(center.X - width / 2, center.Y - height / 2, width, height);
+        dc.PushTransform(new RotateTransform(-rotation, center.X, center.Y));
+        dc.PushClip(new RectangleGeometry(box));
+        DrawText(dc, text.Text, text.FontFamily, text.FontSize, text.Bold, text.Italic, Color(text.Color), box,
+            text.HorizontalAlignment, text.VerticalAlignment, text.WordWrap,
+            text.Direction == TextDirection.RightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight, text.PaddingMm);
+        dc.Pop();
+        dc.Pop();
+    }
+
+    private void DrawText(DrawingContext dc, string text, string family, double sizePt, bool bold, bool italic,
+        Brush brush, Rect box, HAlign horizontal, VAlign vertical, bool wrap, FlowDirection flowDirection = FlowDirection.LeftToRight,
+        double paddingMm = 1)
+    {
+        double inset = Math.Max(0, paddingMm) * Scale;
         var typeface = new Typeface(new FontFamily(FamilyName(family)), italic ? FontStyles.Italic : FontStyles.Normal,
             bold ? FontWeights.Bold : FontWeights.Normal, FontStretches.Normal);
 

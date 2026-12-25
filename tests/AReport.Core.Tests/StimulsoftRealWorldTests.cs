@@ -97,7 +97,7 @@ public class StimulsoftRealWorldTests
         Assert.Equal(6, header.Elements.Count);                                                           // logo, title, document code, number, page, date
         var texts = header.Elements.OfType<TextElement>().Select(t => t.Text).ToList();
         Assert.Contains("{PageNumber}", texts);                                                           // {PageNumberThrough}
-        Assert.Contains(texts, t => t.StartsWith("{Now:") && t.Contains(':'));
+        Assert.Contains(texts, t => t.StartsWith("{DateTimeString}"));
         Assert.Contains(texts, t => t.Contains("{OperationCode}"));
     }
 
@@ -127,7 +127,7 @@ public class StimulsoftRealWorldTests
         var texts = footer.Elements.OfType<TextElement>().Select(t => t.Text).ToList();
         foreach (var variable in new[] { "{Document}", "{TruckType}", "{TruckPlaque}", "{TruckDriverName}", "{TruckDriverPhone}", "{TruckDriverNationalCode}", "{TruckDriverLicenseCode}" })
             Assert.Contains(variable, texts);
-        Assert.Contains(texts, t => t.Contains("{Now:"));
+        Assert.Contains(texts, t => t.Contains("{DateTimeString}"));
     }
 
     [Fact]

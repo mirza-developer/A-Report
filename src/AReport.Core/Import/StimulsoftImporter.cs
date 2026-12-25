@@ -439,8 +439,9 @@ public sealed partial class StimulsoftImporter
         var rect = RectOf(footer, state);
         repeater.Footer ??= new Band { HeightMm = 0 };
         double offset = repeater.Footer.HeightMm;
+        double dataBandX = repeater.X - state.MarginLeft;
         foreach (var child in footer.Element("Components")?.Elements() ?? [])
-            AddComponent(child, 0, offset, repeater.Footer.Elements, state, bandRelative: true);
+            AddComponent(child, rect.X - dataBandX, offset, repeater.Footer.Elements, state, bandRelative: true);
         repeater.Footer.HeightMm = Round(offset + rect.H);
     }
 
@@ -784,7 +785,7 @@ public sealed partial class StimulsoftImporter
             case "TotalPageCount" or "PageCount" or "TotalPageCountThrough": return "PageCount";
             case "Line": return "Line";
             case "Date" or "Today": return "Now:d";
-            case "DateTimeString" or "Now" or "DateTime.Now": return "Now:g";
+            case "Now" or "DateTime.Now": return "Now:g";
             case "TimeString" or "Time": return "Now:t";
             case "PageNofM" or "PageNofMThrough": return "PageNumber}/{PageCount";
         }

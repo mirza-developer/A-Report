@@ -234,7 +234,7 @@ R22: if the page view cannot show something exactly as the PDF will, the Checks 
 * Cursors: move (`SizeAll`) over an element, the matching resize cursor over a handle, arrow elsewhere.
 * Text placeholders such as `{Customer.Name}` are shown exactly as typed; **Preview PDF** shows the result with real or generated sample data.
 * Page/report bands are drawn in their page positions. The Sections tab enables/disables each band, edits its height and selects where new elements go; the Add palette names the current target ("Adding to: body").
-* Data bands show their header, one representative row and optional footer. Header/row/footer elements are edited in their own section; the canvas uses page coordinates for hit testing and dragging while the model stores section-relative coordinates.
+* Data bands show their header, one representative row and optional footer, with dashed section boundaries. Header/row/footer elements are edited in their own section; the canvas uses page coordinates for hit testing and dragging while the model stores section-relative coordinates. Group headers and footers are not currently displayed or editable on the canvas; inspect a PDF preview for grouped reports.
 * Tables show a header and sample rows. Data bands grow with their data at runtime; their displayed height is the header + one row + optional footer, not a runtime height setting.
 * Shapes are previewed as their geometric paths. Literal barcode content is rendered as a barcode; placeholder content is labeled as a preview placeholder rather than presented as a scannable result.
 * The format bar, Data tab and Add palette expose font settings, placeholders, shapes and supported barcode types. The canvas is not a pixel-perfect PDF renderer.
